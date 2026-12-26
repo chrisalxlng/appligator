@@ -553,3 +553,32 @@ test("leaves the AI out of the automatic option without an AI access", async () 
     }),
   ).toBeInTheDocument();
 });
+
+test("shows the own text of a reply and the earlier messages on request", async () => {
+  createFakeMailApi(mailAccountFixture, [
+    {
+      ...mailMessageFixture,
+      body: [
+        "<p>Ich habe eine Rückfrage.</p>",
+        "<p>Am 30. Oktober 2026 um 10:14 schrieb HR &lt;jobs@acme.example&gt;:</p>",
+        "<p>Wir laden Sie ein.</p>",
+      ].join(""),
+    },
+  ]);
+  renderApp(messagePath);
+
+  const detail = await screen.findByRole("article");
+  expect(within(detail).getByText("Ich habe eine Rückfrage.")).toBeVisible();
+  expect(within(detail).queryByText("Wir laden Sie ein.")).toBeNull();
+
+  const toggle = within(detail).getByRole("button", { name: "Show earlier message" });
+  expect(toggle).toHaveAttribute("aria-expanded", "false");
+  await userEvent.click(toggle);
+
+  expect(toggle).toHaveAttribute("aria-expanded", "true");
+  expect(toggle).toHaveAccessibleName("Hide earlier message");
+  expect(within(detail).getByText("Wir laden Sie ein.")).toBeVisible();
+  expect(
+    within(detail).getByText("Am 30. Oktober 2026 um 10:14 schrieb HR <jobs@acme.example>"),
+  ).toBeVisible();
+});

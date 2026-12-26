@@ -368,6 +368,12 @@ export const en = {
       to: "To",
       sentAt: "Sent",
       body: "Text",
+      thread: {
+        show_one: "Show earlier message",
+        show_other: "Show {{count}} earlier messages",
+        hide_one: "Hide earlier message",
+        hide_other: "Hide earlier messages",
+      },
       noSubject: "No subject",
       dropHere: "Drop an .eml file here to import it",
     },
