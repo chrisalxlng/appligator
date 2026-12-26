@@ -480,7 +480,9 @@ test.each([
 
   await userEvent.click(await screen.findByRole("button", { name: "Assign to application" }));
   const popover = await screen.findByRole("dialog", { name: "Assign to application" });
-  await userEvent.click(within(popover).getByRole("button", { name: "Assign automatically" }));
+  await userEvent.click(
+    await within(popover).findByRole("option", { name: /^Assign automatically/ }),
+  );
 
   await waitFor(() => expect(popover).not.toBeInTheDocument());
   expect(api.requestsWith("POST")[0]!.path).toBe(
@@ -500,9 +502,38 @@ test("keeps the popover open when the automatic assignment fails", async () => {
 
   await userEvent.click(await screen.findByRole("button", { name: "Assign to application" }));
   const popover = await screen.findByRole("dialog", { name: "Assign to application" });
-  await userEvent.click(within(popover).getByRole("button", { name: "Assign automatically" }));
+  await userEvent.click(
+    await within(popover).findByRole("option", { name: /^Assign automatically/ }),
+  );
 
   expect(await within(popover).findByRole("alert")).toHaveTextContent(
     "The automatic assignment failed.",
   );
+});
+
+test("offers the automatic assignment as the first option until the user searches", async () => {
+  createFakeMailApi(mailAccountFixture, [mailMessageFixture]);
+  renderApp(messagePath);
+
+  await userEvent.click(await screen.findByRole("button", { name: "Assign to application" }));
+  const popover = await screen.findByRole("dialog", { name: "Assign to application" });
+  const options = await within(popover).findAllByRole("option");
+
+  expect(options[0]).toHaveTextContent("Assign automaticallyDetect through replies and senders");
+  expect(options[1]).toHaveTextContent(application.position);
+
+  await userEvent.type(within(popover).getByRole("combobox"), "Lead");
+
+  await waitFor(() =>
+    expect(within(popover).queryByRole("option", { name: /^Assign automatically/ })).toBeNull(),
+  );
+});
+
+test("mentions the AI in the automatic option when the user agreed to it", async () => {
+  createFakeMailApi({ ...mailAccountFixture, aiAssignment: true }, [mailMessageFixture]);
+  renderApp(messagePath);
+
+  await userEvent.click(await screen.findByRole("button", { name: "Assign to application" }));
+
+  expect(await screen.findByRole("option", { name: /senders and AI/ })).toBeInTheDocument();
 });
