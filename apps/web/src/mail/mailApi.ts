@@ -1,6 +1,7 @@
 import {
   activitySchema,
   mailAccountSchema,
+  mailAutoAssignmentResultSchema,
   mailMessageListPageSchema,
   mailMessageSchema,
   mailMessageStatusCountsSchema,
@@ -20,6 +21,11 @@ export function createMailApi(api: ApiClient) {
     saveAccount: (input: MailAccountInput) =>
       api.request("/mail/account", mailAccountSchema, { method: "PUT", body: input }),
     deleteAccount: () => api.requestWithoutContent("/mail/account", { method: "DELETE" }),
+    setAiAssignment: (enabled: boolean) =>
+      api.request("/mail/account/ai-assignment", mailAccountSchema, {
+        method: "PUT",
+        body: { enabled },
+      }),
     sync: () => api.request("/mail/sync", mailSyncResultSchema, { method: "POST" }),
     listMessages: (cursor: string | null, status: MailMessageStatus | null) =>
       api.request(listPath("/mail/messages", { cursor, status }), mailMessageListPageSchema),
@@ -31,6 +37,12 @@ export function createMailApi(api: ApiClient) {
         method: "POST",
         body: input,
       }),
+    assignMessageAutomatically: (id: string) =>
+      api.request(`/mail/messages/${id}/auto-assignment`, mailAutoAssignmentResultSchema, {
+        method: "POST",
+      }),
+    unassignMessage: (id: string) =>
+      api.requestWithoutContent(`/mail/messages/${id}/assignment`, { method: "DELETE" }),
     dismissMessage: (id: string) =>
       api.requestWithoutContent(`/mail/messages/${id}`, { method: "DELETE" }),
   };

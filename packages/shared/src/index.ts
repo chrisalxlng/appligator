@@ -95,6 +95,7 @@ export { jobImportInputSchema, maxJobPageLength, type JobImportInput } from "./j
 export {
   mailAccountInputSchema,
   mailAccountSchema,
+  mailAiAssignmentInputSchema,
   mailErrorCodes,
   mailErrorSchema,
   mailHostSchema,
@@ -103,7 +104,10 @@ export {
   type MailErrorCode,
 } from "./mailAccount.ts";
 export {
+  activityInputFromMail,
+  attachmentFromMail,
   mailAssignmentInputSchema,
+  mailAutoAssignmentResultSchema,
   mailFolders,
   mailMessageListPageSchema,
   mailMessageSchema,
@@ -111,6 +115,7 @@ export {
   mailMessageStatuses,
   mailSyncResultSchema,
   type MailAssignmentInput,
+  type MailAutoAssignmentOutcome,
   type MailFolder,
   type MailMessage,
   type MailMessageListItem,

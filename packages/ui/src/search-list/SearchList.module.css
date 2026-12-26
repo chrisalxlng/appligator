@@ -27,20 +27,30 @@
   scroll-padding-block: var(--spacing-10);
 }
 
+/* A separate line stays straight, while the highlighted item keeps its rounded corners. */
 .item {
+  position: relative;
   display: flex;
   flex-direction: column;
   gap: var(--spacing-0-5);
   padding: var(--spacing-3);
-  border-top: var(--border-width-s) solid var(--separator);
   border-radius: var(--radius-m);
   cursor: pointer;
   outline: none;
 
-  &:first-child,
-  &[data-highlighted],
-  &[data-highlighted] + & {
-    border-top-color: transparent;
+  &::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    right: 0;
+    left: 0;
+    border-top: var(--border-width-s) solid var(--separator);
+  }
+
+  &:first-child::before,
+  &[data-highlighted]::before,
+  &[data-highlighted] + &::before {
+    content: none;
   }
 
   &[data-highlighted] {
