@@ -45,7 +45,11 @@ export function createMailSync({
   loadLanguageModel,
   log,
 }: MailSyncOptions) {
-  const assignNewMails = createMailAutoAssigner({ db, loadLanguageModel, log });
+  const { assignNewMails, assignMessageAgain } = createMailAutoAssigner({
+    db,
+    loadLanguageModel,
+    log,
+  });
 
   // The lease keeps other API instances away for the duration of the sync, without holding a
   // transaction open during the network requests, and lets them retry if this one crashes.
@@ -162,6 +166,20 @@ export function createMailSync({
       if (!account) return undefined;
       if (account.nextSyncAt === null) return { error: "loginRejected" };
       return syncAccount(account);
+    },
+
+    async assignAgain(userId: string, messageId: string) {
+      const [message] = await db
+        .select()
+        .from(mailMessages)
+        .where(and(eq(mailMessages.id, messageId), eq(mailMessages.userId, userId)));
+      if (!message) return undefined;
+
+      const [account] = await db
+        .select({ aiAssignment: mailAccounts.aiAssignment })
+        .from(mailAccounts)
+        .where(eq(mailAccounts.userId, userId));
+      return assignMessageAgain(message, account?.aiAssignment ?? false);
     },
 
     async syncDueAccounts(shouldStop: () => boolean = () => false) {

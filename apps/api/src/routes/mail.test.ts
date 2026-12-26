@@ -2,6 +2,7 @@ import { eq } from "drizzle-orm";
 import { beforeEach, expect, test, vi } from "vite-plus/test";
 import {
   activities,
+  aiSettings,
   applications,
   jobs,
   mailAccounts,
@@ -10,7 +11,8 @@ import {
 } from "../db/schema.ts";
 import type { VerifyMailAccess } from "../mail/mailAccess.ts";
 import type { ReadNewMail } from "../mail/mailReader.ts";
-import { buildTestApp, signToken, testMailPasswordCipher } from "../testAuth.ts";
+import { buildTestApp, signToken, testApiKeyCipher, testMailPasswordCipher } from "../testAuth.ts";
+import { failingModel } from "../testLanguageModel.ts";
 import { createTestDatabase } from "../testDatabase.ts";
 
 const db = await createTestDatabase();
@@ -28,6 +30,7 @@ beforeEach(async () => {
   // The rate limit of the connection checks counts per app instance.
   app = buildTestApp({ db, mail: { verifyMailAccess, readNewMail } });
   await db.delete(mailAccounts);
+  await db.delete(aiSettings);
   await db.delete(mailAssignments);
   await db.delete(mailMessages);
   await db.delete(activities);
@@ -643,4 +646,53 @@ test("DELETE /mail/account also forgets the assignments of the user only", async
 
   const links = await db.select().from(mailAssignments);
   expect(links.map(({ userId }) => userId)).toEqual(["other-user-id"]);
+});
+
+test("POST /mail/messages/:id/auto-assignment looks at an own email again", async () => {
+  await request("PUT", { body: input });
+  const application = await storedApplication();
+  await db.insert(mailAssignments).values({
+    userId: "user-id",
+    messageIdHash: "earlier",
+    sender: "jobs@acme.example",
+    applicationId: application.id,
+  });
+  const message = await storedMessage({ status: "dismissed" });
+  const foreign = await storedMessage({ userId: "other-user-id" });
+
+  const response = await request("POST", { url: `/mail/messages/${message.id}/auto-assignment` });
+
+  expect(response.statusCode).toBe(200);
+  expect(response.json()).toEqual({ outcome: "assigned" });
+  expect(
+    (await request("POST", { url: `/mail/messages/${foreign.id}/auto-assignment` })).statusCode,
+  ).toBe(404);
+});
+
+test("POST /mail/messages/:id/auto-assignment reports a failing provider", async () => {
+  await request("PUT", { body: input });
+  await request("PUT", { url: "/mail/account/ai-assignment", body: { enabled: true } });
+  await storedApplication();
+  const message = await storedMessage();
+  const failingApp = buildTestApp({
+    db,
+    mail: { verifyMailAccess, readNewMail },
+    ai: { createLanguageModel: () => failingModel(500) },
+  });
+  await db.insert(aiSettings).values({
+    userId: "user-id",
+    provider: "openai",
+    model: "gpt-6-astra",
+    encryptedApiKey: testApiKeyCipher.encrypt("sk-secret", "user-id"),
+    language: "de",
+  });
+
+  const response = await failingApp.inject({
+    method: "POST",
+    url: `/mail/messages/${message.id}/auto-assignment`,
+    headers: { authorization: `Bearer ${await signToken({ sub: "user-id" })}` },
+  });
+
+  expect(response.statusCode).toBe(502);
+  expect(response.json()).toEqual({ error: "providerUnavailable" });
 });

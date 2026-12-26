@@ -3,7 +3,9 @@ import {
   mailAccountInputSchema,
   mailAccountSchema,
   mailAiAssignmentInputSchema,
+  aiErrorSchema,
   mailAssignmentInputSchema,
+  mailAutoAssignmentResultSchema,
   mailErrorSchema,
   mailMessageListPageSchema,
   mailMessageSchema,
@@ -14,6 +16,7 @@ import {
 import { and, count, desc, eq, inArray, sql } from "drizzle-orm";
 import type { FastifyPluginAsyncZod } from "fastify-type-provider-zod";
 import { z } from "zod";
+import { aiErrorStatus, toAiErrorCode } from "../ai/aiError.ts";
 import type { SecretCipher } from "../crypto/secretCipher.ts";
 import {
   applications,
@@ -38,8 +41,8 @@ export interface MailOptions {
   readNewMail: ReadNewMail;
 }
 
-// Each check opens a connection to a server of the user's choice and attempts a login there. The
-// hook runs after the authentication.
+// Each check opens a connection to a server of the user's choice and attempts a login there, or asks
+// the AI provider of the user. The hook runs after the authentication.
 const connectionRateLimit = { max: 10, timeWindow: "1 minute", hook: "preHandler" } as const;
 
 function toMailAccount({
@@ -322,6 +325,34 @@ export const mailRoutes: FastifyPluginAsyncZod<MailOptions> = async (
       );
       if (!row) return reply.code(404).send({ error: "Not Found" });
       return reply.code(201).send(toActivity(row));
+    },
+  );
+
+  app.post(
+    "/mail/messages/:id/auto-assignment",
+    {
+      config: { rateLimit: connectionRateLimit },
+      schema: {
+        params: idParamsSchema,
+        response: {
+          200: mailAutoAssignmentResultSchema,
+          404: notFoundSchema,
+          409: aiErrorSchema,
+          422: aiErrorSchema,
+          502: aiErrorSchema,
+        },
+      },
+    },
+    async (request, reply) => {
+      try {
+        const outcome = await app.mailSync.assignAgain(request.userId, request.params.id);
+        if (!outcome) return reply.code(404).send({ error: "Not Found" });
+        return { outcome };
+      } catch (error) {
+        const code = toAiErrorCode(error);
+        request.log.info({ code }, "Assigning an email again failed");
+        return reply.code(aiErrorStatus(code)).send({ error: code });
+      }
     },
   );
 

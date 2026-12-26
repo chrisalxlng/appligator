@@ -1,4 +1,8 @@
-import { activityInputFromMail, type ActivityType } from "@appligator/shared";
+import {
+  activityInputFromMail,
+  type ActivityType,
+  type MailAutoAssignmentOutcome,
+} from "@appligator/shared";
 import { and, asc, desc, eq, inArray, isNull } from "drizzle-orm";
 import type { FastifyBaseLogger } from "fastify";
 import type { LoadLanguageModel } from "../ai/storedLanguageModel.ts";
@@ -134,14 +138,17 @@ export function createMailAutoAssigner({ db, loadLanguageModel, log }: AutoAssig
   async function processMessage(
     message: MailMessageRow,
     languageModel: Awaited<ReturnType<LoadLanguageModel>>,
-  ) {
+  ): Promise<MailAutoAssignmentOutcome> {
     const knownApplicationId =
       (await applicationOfThread(message)) ?? (await applicationOfSender(message));
 
     if (!languageModel) {
-      if (knownApplicationId) await assignAutomatically(message, knownApplicationId, "other");
-      else await markClassified(message);
-      return;
+      if (!knownApplicationId) {
+        await markClassified(message);
+        return "unassigned";
+      }
+      await assignAutomatically(message, knownApplicationId, "other");
+      return "assigned";
     }
 
     const candidates: ApplicationCandidate[] = await loadCandidates(message.userId);
@@ -165,10 +172,14 @@ export function createMailAutoAssigner({ db, loadLanguageModel, log }: AutoAssig
       } else {
         await assignAutomatically(message, knownApplicationId, "other");
       }
-    } else if (classification.category === "application" && classification.confident) {
+      return "assigned";
+    }
+    if (classification.category === "application" && classification.confident) {
       const { application, type, dates } = classification;
       await assignAutomatically(message, application.id, type, dates);
-    } else if (classification.category === "application") {
+      return "assigned";
+    }
+    if (classification.category === "application") {
       await markClassified(message, {
         suggestion: {
           applicationId: classification.application.id,
@@ -176,14 +187,21 @@ export function createMailAutoAssigner({ db, loadLanguageModel, log }: AutoAssig
           ...classification.dates,
         },
       });
-    } else if (classification.category === "irrelevant" && classification.confident) {
-      await markClassified(message, { status: "dismissed" });
-    } else {
-      await markClassified(message);
+      return "suggested";
     }
+    if (classification.category === "irrelevant" && classification.confident) {
+      await markClassified(message, { status: "dismissed" });
+      return "dismissed";
+    }
+    await markClassified(message);
+    return "unassigned";
   }
 
-  return async function assignNewMails({
+  function loadModelIfAllowed(userId: string, aiAssignment: boolean) {
+    return aiAssignment ? loadLanguageModel(userId, log) : undefined;
+  }
+
+  async function assignNewMails({
     userId,
     aiAssignment,
   }: {
@@ -202,7 +220,7 @@ export function createMailAutoAssigner({ db, loadLanguageModel, log }: AutoAssig
       )
       .orderBy(asc(mailMessages.createdAt))
       .limit(maxMailsPerRun + 1);
-    const languageModel = aiAssignment ? await loadLanguageModel(userId, log) : undefined;
+    const languageModel = await loadModelIfAllowed(userId, aiAssignment);
 
     for (const message of messages.slice(0, maxMailsPerRun)) {
       try {
@@ -214,5 +232,24 @@ export function createMailAutoAssigner({ db, loadLanguageModel, log }: AutoAssig
       }
     }
     return messages.length > maxMailsPerRun;
-  };
+  }
+
+  // A message the user asks about is looked at again, even if it was dismissed before.
+  async function assignMessageAgain(message: MailMessageRow, aiAssignment: boolean) {
+    const [reset] = await db
+      .update(mailMessages)
+      .set({ status: "pending", suggestion: null, classifiedAt: null })
+      .where(
+        and(
+          eq(mailMessages.id, message.id),
+          inArray(mailMessages.status, ["pending", "dismissed"]),
+        ),
+      )
+      .returning();
+    if (!reset) return undefined;
+
+    return processMessage(reset, await loadModelIfAllowed(reset.userId, aiAssignment));
+  }
+
+  return { assignNewMails, assignMessageAgain };
 }

@@ -817,6 +817,14 @@ export const de: Translations = {
         description: "Erstelle zuerst eine Bewerbung, um ihr E-Mails zuzuordnen.",
       },
     },
+    autoAssign: {
+      action: "Automatisch zuordnen",
+      assigned: "Bewerbung automatisch zugeordnet",
+      suggested: "KI-Vorschlag erstellt",
+      dismissed: "Als irrelevant verworfen",
+      unassigned: "Keine passende Bewerbung erkannt",
+      error: "Die automatische Zuordnung ist fehlgeschlagen. Bitte versuche es erneut.",
+    },
     suggestion: {
       label: "KI-Vorschlag",
       hint: "KI-Vorschlag: „{{type}}“ bei {{position}}",

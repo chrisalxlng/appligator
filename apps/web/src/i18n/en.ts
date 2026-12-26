@@ -803,6 +803,14 @@ export const en = {
         description: "Create an application first to assign emails to it.",
       },
     },
+    autoAssign: {
+      action: "Assign automatically",
+      assigned: "Application assigned automatically",
+      suggested: "AI suggestion created",
+      dismissed: "Dismissed as irrelevant",
+      unassigned: "No matching application detected",
+      error: "The automatic assignment failed. Please try again.",
+    },
     suggestion: {
       label: "AI suggestion",
       hint: "AI suggestion: “{{type}}” at {{position}}",

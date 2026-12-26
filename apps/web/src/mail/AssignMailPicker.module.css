@@ -1,0 +1,15 @@
+.content {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  padding-top: var(--spacing-3);
+}
+
+.automatic {
+  flex-shrink: 0;
+}
+
+.error {
+  flex-shrink: 0;
+  margin-top: var(--spacing-2);
+}

@@ -467,3 +467,42 @@ test("shows the emails page in the navigation once an inbox is connected", async
   const [navigation] = await screen.findAllByRole("navigation", { name: "Main navigation" });
   expect(await within(navigation!).findByRole("link", { name: /^Emails/ })).toBeVisible();
 });
+
+test.each([
+  ["assigned", "Application assigned automatically"],
+  ["suggested", "AI suggestion created"],
+  ["dismissed", "Dismissed as irrelevant"],
+  ["unassigned", "No matching application detected"],
+] as const)("assigns an email automatically again from the popover: %s", async (outcome, toast) => {
+  const api = createFakeMailApi(mailAccountFixture, [mailMessageFixture]);
+  api.answerAutoAssignmentWith(outcome);
+  renderApp(messagePath);
+
+  await userEvent.click(await screen.findByRole("button", { name: "Assign to application" }));
+  const popover = await screen.findByRole("dialog", { name: "Assign to application" });
+  await userEvent.click(within(popover).getByRole("button", { name: "Assign automatically" }));
+
+  await waitFor(() => expect(popover).not.toBeInTheDocument());
+  expect(api.requestsWith("POST")[0]!.path).toBe(
+    `/mail/messages/${mailMessageFixture.id}/auto-assignment`,
+  );
+  expect(await screen.findByText(toast)).toBeInTheDocument();
+});
+
+test("keeps the popover open when the automatic assignment fails", async () => {
+  const api = createFakeMailApi(mailAccountFixture, [mailMessageFixture]);
+  api.failWith(
+    `POST /mail/messages/${mailMessageFixture.id}/auto-assignment`,
+    502,
+    "providerUnavailable",
+  );
+  renderApp(messagePath);
+
+  await userEvent.click(await screen.findByRole("button", { name: "Assign to application" }));
+  const popover = await screen.findByRole("dialog", { name: "Assign to application" });
+  await userEvent.click(within(popover).getByRole("button", { name: "Assign automatically" }));
+
+  expect(await within(popover).findByRole("alert")).toHaveTextContent(
+    "The automatic assignment failed.",
+  );
+});

@@ -1,6 +1,14 @@
 import { attachmentFromMail, type ActivityType, type MailMessage } from "@appligator/shared";
-import { Button, Drawer, Popover, SearchList, Spinner, useSuccessToast } from "@appligator/ui";
-import { IconLink, IconPlus } from "@tabler/icons-react";
+import {
+  Button,
+  Drawer,
+  Popover,
+  SearchList,
+  Spinner,
+  useInfoToast,
+  useSuccessToast,
+} from "@appligator/ui";
+import { IconLink, IconMailQuestion, IconPlus } from "@tabler/icons-react";
 import { useRef, useState, type RefObject } from "react";
 import { useTranslation } from "react-i18next";
 import { ActivityForm } from "../activities/ActivityForm.tsx";
@@ -11,9 +19,11 @@ import { useApplicationSearch } from "../applications/applicationQueries.ts";
 import pickerStyles from "../applications/JobPicker.module.css";
 import { useApplicationStatus } from "../applications/useApplicationStatus.ts";
 import { useDebouncedValue } from "../collection/useDebouncedValue.ts";
+import formStyles from "../details/form.module.css";
 import { LoadError } from "../loading/LoadError.tsx";
 import { useIsDesktop } from "../shell/useMediaQuery.ts";
-import { useAssignMailMessage } from "./mailQueries.ts";
+import styles from "./AssignMailPicker.module.css";
+import { useAssignMailMessage, useAssignMailMessageAutomatically } from "./mailQueries.ts";
 
 const searchDelayMs = 200;
 
@@ -41,7 +51,12 @@ export function AssignMailPicker({ message }: { message: MailMessage }) {
     initialFocus: inputRef,
     // Closing must not take the focus back from the drawer that opens for the application.
     finalFocus: application.open ? (false as const) : buttonRef,
-    children: <ApplicationSearch inputRef={inputRef} onSelect={select} />,
+    children: (
+      <div className={styles.content}>
+        <AutomaticAssignment message={message} onAssigned={() => setOpen(false)} />
+        <ApplicationSearch inputRef={inputRef} onSelect={select} />
+      </div>
+    ),
   };
 
   return (
@@ -58,6 +73,47 @@ export function AssignMailPicker({ message }: { message: MailMessage }) {
         onOpenChange={(nextOpen) => setApplication((current) => ({ ...current, open: nextOpen }))}
         finalFocus={buttonRef}
       />
+    </>
+  );
+}
+
+function AutomaticAssignment({
+  message,
+  onAssigned,
+}: {
+  message: MailMessage;
+  onAssigned: () => void;
+}) {
+  const { t } = useTranslation();
+  const assign = useAssignMailMessageAutomatically(message.id);
+  const showSuccess = useSuccessToast();
+  const showInfo = useInfoToast();
+
+  function assignAutomatically() {
+    assign.mutate(undefined, {
+      onSuccess: ({ outcome }) => {
+        onAssigned();
+        if (outcome === "unassigned") showInfo(t("emails.autoAssign.unassigned"), IconMailQuestion);
+        else showSuccess(t(`emails.autoAssign.${outcome}`));
+      },
+    });
+  }
+
+  return (
+    <>
+      <Button
+        variant="surface"
+        className={styles.automatic}
+        pending={assign.isPending}
+        onClick={assignAutomatically}
+      >
+        {t("emails.autoAssign.action")}
+      </Button>
+      {assign.isError && (
+        <p role="alert" className={`${formStyles.saveError} ${styles.error}`}>
+          {t("emails.autoAssign.error")}
+        </p>
+      )}
     </>
   );
 }

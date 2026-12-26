@@ -3,6 +3,7 @@ import {
   type MailAccount,
   type MailAccountInput,
   type MailAssignmentInput,
+  type MailAutoAssignmentOutcome,
   type MailMessage,
 } from "@appligator/shared";
 import { vi } from "vite-plus/test";
@@ -43,6 +44,7 @@ export function createFakeMailApi(
   let account = initialAccount;
   let messages = initialMessages;
   let incoming: MailMessage[] = [];
+  let autoAssignmentOutcome: MailAutoAssignmentOutcome = "unassigned";
   const requests: {
     method: string;
     path: string;
@@ -87,6 +89,10 @@ export function createFakeMailApi(
     const update = (changes: Partial<MailMessage>) => {
       messages = messages.map((other) => (other.id === id ? { ...other, ...changes } : other));
     };
+    if (pathname.endsWith("/auto-assignment")) {
+      update({ status: autoAssignmentOutcome === "assigned" ? "autoAssigned" : "pending" });
+      return json({ outcome: autoAssignmentOutcome });
+    }
     if (method === "DELETE" && pathname.endsWith("/assignment")) {
       update({ status: "pending", application: null });
       return new Response(null, { status: 204 });
@@ -167,6 +173,9 @@ export function createFakeMailApi(
     failWith: (request: string, status: number, error?: string) =>
       failures.set(request, { status, error }),
     recover: () => failures.clear(),
+    answerAutoAssignmentWith: (outcome: MailAutoAssignmentOutcome) => {
+      autoAssignmentOutcome = outcome;
+    },
     prepareNewMail: (message: MailMessage) => void incoming.push(message),
     receiveMail: (message: MailMessage) => {
       messages = [message, ...messages];

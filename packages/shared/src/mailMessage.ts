@@ -47,6 +47,17 @@ export const mailMessageListPageSchema = z.object({
 
 export const mailMessageStatusCountsSchema = statusCountsSchema(mailMessageStatuses);
 
+export const mailAutoAssignmentOutcomes = [
+  "assigned",
+  "suggested",
+  "dismissed",
+  "unassigned",
+] as const;
+
+export const mailAutoAssignmentResultSchema = z.object({
+  outcome: z.enum(mailAutoAssignmentOutcomes),
+});
+
 export const mailSyncResultSchema = z.object({ newMails: z.number().int().min(0) });
 
 export const mailAssignmentInputSchema = z.object({
@@ -58,6 +69,7 @@ export type MailFolder = (typeof mailFolders)[number];
 export type MailMessageStatus = (typeof mailMessageStatuses)[number];
 export type MailMessageListItem = z.infer<typeof mailMessageListItemSchema>;
 export type MailMessage = z.infer<typeof mailMessageSchema>;
+export type MailAutoAssignmentOutcome = (typeof mailAutoAssignmentOutcomes)[number];
 export type MailAssignmentInput = z.infer<typeof mailAssignmentInputSchema>;
 
 type MailAttachmentFields = Omit<Extract<Attachment, { kind: "email" }>, "kind">;

@@ -1,6 +1,7 @@
 import {
   activitySchema,
   mailAccountSchema,
+  mailAutoAssignmentResultSchema,
   mailMessageListPageSchema,
   mailMessageSchema,
   mailMessageStatusCountsSchema,
@@ -35,6 +36,10 @@ export function createMailApi(api: ApiClient) {
       api.request(`/mail/messages/${id}/assignment`, activitySchema, {
         method: "POST",
         body: input,
+      }),
+    assignMessageAutomatically: (id: string) =>
+      api.request(`/mail/messages/${id}/auto-assignment`, mailAutoAssignmentResultSchema, {
+        method: "POST",
       }),
     unassignMessage: (id: string) =>
       api.requestWithoutContent(`/mail/messages/${id}/assignment`, { method: "DELETE" }),

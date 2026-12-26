@@ -15,6 +15,9 @@ export default defineConfig({
       {
         files: ["apps/web/**", "apps/extension/**", "packages/ui/**"],
         plugins: ["react", "jsx-a11y"],
+        rules: {
+          "jsx-a11y/label-has-associated-control": ["warn", { controlComponents: ["Switch"] }],
+        },
       },
     ],
   },

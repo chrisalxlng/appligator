@@ -16,7 +16,11 @@ const db = await createTestDatabase();
 const userId = "user-id";
 const loadLanguageModel = vi.fn();
 const log = { warn: vi.fn(), error: vi.fn() };
-const assignNewMails = createMailAutoAssigner({ db, loadLanguageModel, log: log as never });
+const { assignNewMails, assignMessageAgain } = createMailAutoAssigner({
+  db,
+  loadLanguageModel,
+  log: log as never,
+});
 
 const content: MailContent = {
   subject: "Einladung",
@@ -484,4 +488,66 @@ test("works through a backlog in batches", async () => {
 
   expect(await assignNewMails({ userId, aiAssignment: false })).toBe(true);
   expect(await assignNewMails({ userId, aiAssignment: false })).toBe(false);
+});
+
+test("looks at an email again on request and reports the outcome", async () => {
+  const application = await storedApplication();
+  const message = await storedMessage({ classifiedAt: new Date() });
+  await link(application.id, "earlier", "hr@acme.example");
+
+  expect(await assignMessageAgain(message, false)).toBe("assigned");
+  expect(await reloaded(message.id)).toMatchObject({
+    status: "autoAssigned",
+    applicationId: application.id,
+  });
+});
+
+test("brings a dismissed email back on request and drops an old suggestion", async () => {
+  const application = await storedApplication();
+  const message = await storedMessage({
+    status: "dismissed",
+    classifiedAt: new Date(),
+    suggestion: {
+      applicationId: application.id,
+      activityType: "other",
+      appointmentAt: null,
+      dueDate: null,
+      responseDeadline: null,
+    },
+  });
+
+  expect(await assignMessageAgain(message, false)).toBe("unassigned");
+  expect(await reloaded(message.id)).toMatchObject({ status: "pending", suggestion: null });
+});
+
+test.each([
+  [
+    { category: "application", applicationNumber: 1, activityType: "other", confident: false },
+    "suggested",
+  ],
+  [
+    { category: "irrelevant", applicationNumber: 0, activityType: "other", confident: true },
+    "dismissed",
+  ],
+])("reports the outcome of the model on request: %j", async (answer, outcome) => {
+  await storedApplication();
+  modelAnswering(answer);
+  const message = await storedMessage({ classifiedAt: new Date() });
+
+  expect(await assignMessageAgain(message, true)).toBe(outcome);
+});
+
+test("does not look at an assigned email again", async () => {
+  const message = await storedMessage({ status: "assigned" });
+
+  expect(await assignMessageAgain(message, false)).toBeUndefined();
+});
+
+test("passes a failure of the provider on when asked directly", async () => {
+  await storedApplication();
+  loadLanguageModel.mockResolvedValue({ model: failingModel(500), language: "de" });
+  const message = await storedMessage({ classifiedAt: new Date() });
+
+  await expect(assignMessageAgain(message, true)).rejects.toThrow();
+  expect(await reloaded(message.id)).toMatchObject({ status: "pending", classifiedAt: null });
 });

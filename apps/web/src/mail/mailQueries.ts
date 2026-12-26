@@ -129,9 +129,9 @@ export function useMailMessage(id: string) {
   });
 }
 
-function useMailMessageMutation<Variables>(
+function useMailMessageMutation<Variables, Result>(
   id: string,
-  mutationFn: (variables: Variables) => Promise<unknown>,
+  mutationFn: (variables: Variables) => Promise<Result>,
   onSuccess?: () => Promise<unknown>,
 ) {
   const queryClient = useQueryClient();
@@ -159,6 +159,17 @@ export function useAssignMailMessage(id: string, applicationId: string) {
         queryClient.invalidateQueries({ queryKey: applicationKeys.detail(applicationId) }),
         invalidateApplicationStatus(queryClient),
       ]),
+  );
+}
+
+export function useAssignMailMessageAutomatically(id: string) {
+  const mailApi = useMailApi();
+  const queryClient = useQueryClient();
+
+  return useMailMessageMutation(
+    id,
+    () => mailApi.assignMessageAutomatically(id),
+    () => queryClient.invalidateQueries({ queryKey: ["applications"] }),
   );
 }
 
