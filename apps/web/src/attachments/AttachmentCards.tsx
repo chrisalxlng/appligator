@@ -1,5 +1,5 @@
 import type { Attachment } from "@appligator/shared";
-import { Drawer, RichText } from "@appligator/ui";
+import { Drawer } from "@appligator/ui";
 import { IconCalendarEvent, IconUser, IconUsers } from "@tabler/icons-react";
 import { useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
@@ -7,6 +7,7 @@ import { Property, PropertyList } from "../collection/DetailView.tsx";
 import a11y from "../styles/visuallyHidden.module.css";
 import { formatDateTime } from "../details/format.ts";
 import type { EmailAttachment } from "./attachments.ts";
+import { EmailBody } from "./EmailBody.tsx";
 import styles from "./AttachmentCards.module.css";
 import { useDescribeAttachment } from "./useDescribeAttachment.ts";
 import { useOpenFile } from "./useOpenFile.ts";
@@ -110,7 +111,7 @@ function Email({ email }: { email: EmailAttachment }) {
           )}
         </PropertyList>
       )}
-      <RichText html={email.body} headingLevel={3} />
+      <EmailBody html={email.body} />
     </div>
   );
 }

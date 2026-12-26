@@ -376,6 +376,12 @@ export const de: Translations = {
       to: "Empfänger",
       sentAt: "Gesendet",
       body: "Text",
+      thread: {
+        show_one: "Frühere Nachricht anzeigen",
+        show_other: "{{count}} frühere Nachrichten anzeigen",
+        hide_one: "Frühere Nachricht ausblenden",
+        hide_other: "Frühere Nachrichten ausblenden",
+      },
       noSubject: "Kein Betreff",
       dropHere: ".eml-Datei zum Importieren hier ablegen",
     },
