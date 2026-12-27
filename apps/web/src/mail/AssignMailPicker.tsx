@@ -116,6 +116,7 @@ function ApplicationSearch({
   const applicationStatus = useApplicationStatus();
   const { data: account } = useMailAccount();
   const { data: aiSettings } = useAiSettings();
+  const usesAi = Boolean(account?.aiAssignment && aiSettings);
   const [search, setSearch] = useState("");
   const trimmedSearch = useDebouncedValue(search.trim(), searchDelayMs);
   const applications = useApplicationSearch(trimmedSearch);
@@ -124,9 +125,8 @@ function ApplicationSearch({
   const showInfo = useInfoToast();
 
   // Looking at the email again only makes sense before the user searches for something else.
-  const offersAutomatic = Boolean(aiSettings) && !trimmedSearch;
   const options: AssignOption[] = [
-    ...(offersAutomatic ? [{ kind: "automatic" as const }] : []),
+    ...(trimmedSearch ? [] : [{ kind: "automatic" as const }]),
     ...(applications.data ?? []).map((application) => ({
       kind: "application" as const,
       ...application,
@@ -166,7 +166,7 @@ function ApplicationSearch({
                 <span className={pickerStyles.position}>{t("emails.autoAssign.action")}</span>
                 <span className={pickerStyles.meta}>
                   {t(
-                    account?.aiAssignment
+                    usesAi
                       ? "emails.autoAssign.descriptionWithAi"
                       : "emails.autoAssign.description",
                   )}
