@@ -14,13 +14,14 @@ import {
   useInfoToast,
   useSuccessToast,
 } from "@appligator/ui";
-import { IconLink, IconMailQuestion, IconPlus, IconSparkles } from "@tabler/icons-react";
+import { IconLink, IconMailQuestion, IconPlus } from "@tabler/icons-react";
 import { useRef, useState, type RefObject } from "react";
 import { useTranslation } from "react-i18next";
 import { ActivityForm } from "../activities/ActivityForm.tsx";
 import { useActivities } from "../activities/activityQueries.ts";
 import { rankActivityTypes } from "../activities/activityRelevance.ts";
 import { ActivityTypePicker } from "../activities/ActivityTypePicker.tsx";
+import { useAiSettings } from "../ai/aiQueries.ts";
 import { useApplicationSearch } from "../applications/applicationQueries.ts";
 import pickerStyles from "../applications/JobPicker.module.css";
 import { useApplicationStatus } from "../applications/useApplicationStatus.ts";
@@ -114,6 +115,7 @@ function ApplicationSearch({
   const { t } = useTranslation();
   const applicationStatus = useApplicationStatus();
   const { data: account } = useMailAccount();
+  const { data: aiSettings } = useAiSettings();
   const [search, setSearch] = useState("");
   const trimmedSearch = useDebouncedValue(search.trim(), searchDelayMs);
   const applications = useApplicationSearch(trimmedSearch);
@@ -122,8 +124,9 @@ function ApplicationSearch({
   const showInfo = useInfoToast();
 
   // Looking at the email again only makes sense before the user searches for something else.
+  const offersAutomatic = Boolean(aiSettings) && !trimmedSearch;
   const options: AssignOption[] = [
-    ...(trimmedSearch ? [] : [{ kind: "automatic" as const }]),
+    ...(offersAutomatic ? [{ kind: "automatic" as const }] : []),
     ...(applications.data ?? []).map((application) => ({
       kind: "application" as const,
       ...application,
@@ -159,11 +162,6 @@ function ApplicationSearch({
         renderItem={(option) =>
           option.kind === "automatic" ? (
             <span className={styles.automatic}>
-              {assignAutomatically.isPending ? (
-                <SpinnerCircle size={20} />
-              ) : (
-                <IconSparkles size={20} stroke={2} aria-hidden />
-              )}
               <span className={styles.automaticText}>
                 <span className={pickerStyles.position}>{t("emails.autoAssign.action")}</span>
                 <span className={pickerStyles.meta}>
@@ -174,6 +172,7 @@ function ApplicationSearch({
                   )}
                 </span>
               </span>
+              {assignAutomatically.isPending && <SpinnerCircle size={20} />}
             </span>
           ) : (
             <>

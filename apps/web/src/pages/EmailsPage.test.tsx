@@ -1,6 +1,7 @@
 import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, expect, test, vi } from "vite-plus/test";
+import { aiSettingsFixture, createFakeAiApi } from "../testing/fakeAiApi.ts";
 import { applicationFor, createFakeApi, jobFixture } from "../testing/fakeApi.ts";
 import {
   createFakeMailApi,
@@ -474,6 +475,7 @@ test.each([
   ["dismissed", "Dismissed as irrelevant"],
   ["unassigned", "No matching application detected"],
 ] as const)("assigns an email automatically again from the popover: %s", async (outcome, toast) => {
+  createFakeAiApi(aiSettingsFixture);
   const api = createFakeMailApi(mailAccountFixture, [mailMessageFixture]);
   api.answerAutoAssignmentWith(outcome);
   renderApp(messagePath);
@@ -492,6 +494,7 @@ test.each([
 });
 
 test("keeps the popover open when the automatic assignment fails", async () => {
+  createFakeAiApi(aiSettingsFixture);
   const api = createFakeMailApi(mailAccountFixture, [mailMessageFixture]);
   api.failWith(
     `POST /mail/messages/${mailMessageFixture.id}/auto-assignment`,
@@ -512,6 +515,7 @@ test("keeps the popover open when the automatic assignment fails", async () => {
 });
 
 test("offers the automatic assignment as the first option until the user searches", async () => {
+  createFakeAiApi(aiSettingsFixture);
   createFakeMailApi(mailAccountFixture, [mailMessageFixture]);
   renderApp(messagePath);
 
@@ -529,7 +533,20 @@ test("offers the automatic assignment as the first option until the user searche
   );
 });
 
+test("hides the automatic assignment without an AI access", async () => {
+  createFakeAiApi();
+  createFakeMailApi(mailAccountFixture, [mailMessageFixture]);
+  renderApp(messagePath);
+
+  await userEvent.click(await screen.findByRole("button", { name: "Assign to application" }));
+  const popover = await screen.findByRole("dialog", { name: "Assign to application" });
+
+  expect(await within(popover).findByRole("option", { name: /^Lead/ })).toBeVisible();
+  expect(within(popover).queryByRole("option", { name: /^Assign automatically/ })).toBeNull();
+});
+
 test("mentions the AI in the automatic option when the user agreed to it", async () => {
+  createFakeAiApi(aiSettingsFixture);
   createFakeMailApi({ ...mailAccountFixture, aiAssignment: true }, [mailMessageFixture]);
   renderApp(messagePath);
 
