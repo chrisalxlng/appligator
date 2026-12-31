@@ -53,7 +53,7 @@ test("renders the not found page for unknown routes", async () => {
 test("links the app logo to the home page", async () => {
   renderAt("/settings");
 
-  const [logoLink] = await screen.findAllByRole("link", { name: "Appligator home page" });
+  const [logoLink] = await screen.findAllByRole("link", { name: "Open Appligator home page" });
 
   expect(logoLink).toHaveAttribute("href", "/");
 });

@@ -144,7 +144,7 @@ test("opens the past activities from the home page", async () => {
   createApi();
   renderApp("/");
 
-  await userEvent.click(await screen.findByRole("link", { name: "Recent activities: View all" }));
+  await userEvent.click(await screen.findByRole("link", { name: "Recent activities: Show all" }));
 
   expect(await screen.findByRole("button", { name: "4 Past" })).toHaveAttribute(
     "aria-pressed",
