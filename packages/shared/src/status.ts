@@ -9,6 +9,7 @@ export const applicationStatuses = [
   "declined",
   "rejected",
   "withdrawn",
+  "noResponse",
   "paused",
 ] as const;
 
@@ -20,6 +21,13 @@ export function statusCountsSchema<const Statuses extends readonly [string, ...s
 
 export const jobStatusCountsSchema = statusCountsSchema(jobStatuses);
 export const applicationStatusCountsSchema = statusCountsSchema(applicationStatuses);
+
+export const pendingApplicationStatuses = [
+  "applied",
+  "interviewing",
+  "offer",
+  "paused",
+] as const satisfies ApplicationStatus[];
 
 export const pinInputSchema = z.object({ pinned: z.boolean() });
 

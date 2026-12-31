@@ -18,6 +18,7 @@ export const activityTypes = [
   "offerDeclined",
   "rejectionReceived",
   "applicationWithdrawn",
+  "noResponse",
   "applicationPaused",
   "other",
 ] as const;
@@ -40,6 +41,7 @@ export const activityTypeFields: Record<ActivityType, readonly ActivityField[]> 
   offerDeclined: [],
   rejectionReceived: [],
   applicationWithdrawn: [],
+  noResponse: [],
   applicationPaused: [],
   other: [],
 };
@@ -58,6 +60,7 @@ const activityStatuses: Partial<Record<ActivityType, ApplicationStatus>> = {
   offerDeclined: "declined",
   rejectionReceived: "rejected",
   applicationWithdrawn: "withdrawn",
+  noResponse: "noResponse",
   applicationPaused: "paused",
 };
 

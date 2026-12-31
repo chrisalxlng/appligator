@@ -20,7 +20,10 @@ interface RecordedRequest {
   body?: JobInput & ApplicationInput & ApplicationCreate & PinInput & ActivityInput;
 }
 
+export const activePhaseId = "3b0d5c7e-2f64-4c1b-8d0e-6a7b8c9d0e1f";
+
 export const jobFixture: Job = {
+  phaseId: activePhaseId,
   id: "8f9c1a52-7d1e-4b8a-9a43-1c2d3e4f5a6b",
   link: "https://www.stepstone.de/jobs/view/123",
   description: "<h2>Introduction</h2><p>We build <strong>software</strong>.</p>",
@@ -215,6 +218,7 @@ export function createFakeApi(
       const created: Job = {
         ...body!,
         id: crypto.randomUUID(),
+        phaseId: activePhaseId,
         status: "open",
         isNew: false,
         pinned: false,

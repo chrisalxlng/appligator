@@ -17,6 +17,7 @@ import { applicationRoutes } from "./routes/applications.ts";
 import { healthRoutes } from "./routes/health.ts";
 import { jobRoutes } from "./routes/jobs.ts";
 import { mailRoutes, type MailOptions } from "./routes/mail.ts";
+import { phaseRoutes } from "./routes/phases.ts";
 
 declare module "fastify" {
   interface FastifyInstance {
@@ -60,6 +61,7 @@ export function buildApp({ auth, db, ai, mail, webAppOrigin, apiDocs = false }: 
   if (apiDocs) serveApiDocs(app, auth);
 
   app.register(healthRoutes);
+  app.register(phaseRoutes);
   app.register(jobRoutes);
   app.register(applicationRoutes);
   app.register(activityRoutes);

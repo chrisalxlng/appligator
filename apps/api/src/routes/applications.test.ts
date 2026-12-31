@@ -3,7 +3,7 @@ import { eq } from "drizzle-orm";
 import { beforeEach, expect, test } from "vite-plus/test";
 import { activities, applications, jobs } from "../db/schema.ts";
 import { buildTestApp, signToken } from "../testAuth.ts";
-import { createTestDatabase } from "../testDatabase.ts";
+import { activePhaseIdOf, createTestDatabase, restartPhases } from "../testDatabase.ts";
 
 const db = await createTestDatabase();
 const app = buildTestApp({ db });
@@ -70,6 +70,7 @@ const submission: ActivityInput = {
 beforeEach(async () => {
   await db.delete(applications);
   await db.delete(jobs);
+  await restartPhases(db);
 });
 
 async function request(
@@ -110,6 +111,7 @@ test("POST /applications applies to a job with the terms and notes of the submis
     salary: submission.terms!.salary,
     notes: submission.notes,
     id: expect.any(String),
+    phaseId: await activePhaseIdOf(db, "user-id"),
     status: "applied",
     isNew: false,
     appliedAt: "2026-10-30T09:15:00.000Z",

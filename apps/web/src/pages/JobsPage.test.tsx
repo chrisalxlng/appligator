@@ -676,6 +676,7 @@ test("edits a job", async () => {
     await screen.findByRole("heading", { level: 2, name: "Staff Engineer" }),
   ).toBeInTheDocument();
   const {
+    phaseId: _phaseId,
     id: _id,
     status: _status,
     isNew: _isNew,

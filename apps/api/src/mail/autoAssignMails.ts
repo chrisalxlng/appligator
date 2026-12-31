@@ -9,10 +9,12 @@ import type { LoadLanguageModel } from "../ai/storedLanguageModel.ts";
 import type { Database } from "../db/database.ts";
 import {
   applications,
+  jobs,
   mailAssignments,
   mailMessages,
   type MailActivityDates,
 } from "../db/schema.ts";
+import { inActivePhase } from "../routes/phaseAccess.ts";
 import { assignMessage, counterpartOf } from "./assignMessage.ts";
 import { classifyMail } from "./classifyMail.ts";
 import { SHARED_SENDER_DOMAINS } from "./sharedSenderDomains.ts";
@@ -40,9 +42,12 @@ export function createMailAutoAssigner({ db, loadLanguageModel, log }: AutoAssig
     const [link] = await db
       .select({ applicationId: mailAssignments.applicationId })
       .from(mailAssignments)
+      .innerJoin(applications, eq(applications.id, mailAssignments.applicationId))
+      .innerJoin(jobs, eq(jobs.id, applications.jobId))
       .where(
         and(
           eq(mailAssignments.userId, userId),
+          inActivePhase(db, userId),
           inArray(mailAssignments.messageIdHash, referencedHashes),
         ),
       )
@@ -59,7 +64,15 @@ export function createMailAutoAssigner({ db, loadLanguageModel, log }: AutoAssig
     const links = await db
       .selectDistinct({ applicationId: mailAssignments.applicationId })
       .from(mailAssignments)
-      .where(and(eq(mailAssignments.userId, message.userId), eq(mailAssignments.sender, sender)));
+      .innerJoin(applications, eq(applications.id, mailAssignments.applicationId))
+      .innerJoin(jobs, eq(jobs.id, applications.jobId))
+      .where(
+        and(
+          eq(mailAssignments.userId, message.userId),
+          eq(mailAssignments.sender, sender),
+          inActivePhase(db, message.userId),
+        ),
+      );
     return links.length === 1 ? links[0]!.applicationId : undefined;
   }
 
@@ -72,9 +85,11 @@ export function createMailAutoAssigner({ db, loadLanguageModel, log }: AutoAssig
         status: applications.status,
       })
       .from(applications)
+      .innerJoin(jobs, eq(jobs.id, applications.jobId))
       .where(
         and(
           eq(applications.userId, userId),
+          inActivePhase(db, userId),
           knownApplicationId ? eq(applications.id, knownApplicationId) : undefined,
         ),
       )

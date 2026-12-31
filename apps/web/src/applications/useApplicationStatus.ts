@@ -10,6 +10,7 @@ const tones: Record<ApplicationStatus, BadgeTone> = {
   declined: "negative",
   rejected: "negative",
   withdrawn: "neutral",
+  noResponse: "neutral",
   paused: "neutral",
 };
 

@@ -16,6 +16,7 @@ export const applicationCreateSchema = z.object({
 
 export const applicationSchema = applicationInputSchema.extend({
   id: z.uuid(),
+  phaseId: z.uuid(),
   status: z.enum(applicationStatuses),
   isNew: z.boolean(),
   appliedAt: z.iso.datetime().nullable(),

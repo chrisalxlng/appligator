@@ -157,6 +157,7 @@ export const en = {
       declined: "Declined",
       rejected: "Rejected",
       withdrawn: "Withdrawn",
+      noResponse: "No response",
       paused: "Paused",
     },
     properties: {
@@ -279,6 +280,10 @@ export const en = {
       applicationWithdrawn: {
         label: "Application withdrawn",
         description: "You actively withdrew your application.",
+      },
+      noResponse: {
+        label: "No response",
+        description: "There was no further response. The application process ends.",
       },
       applicationPaused: {
         label: "Application paused",

@@ -13,7 +13,7 @@ import type { VerifyMailAccess } from "../mail/mailAccess.ts";
 import type { ReadNewMail } from "../mail/mailReader.ts";
 import { buildTestApp, signToken, testApiKeyCipher, testMailPasswordCipher } from "../testAuth.ts";
 import { failingModel } from "../testLanguageModel.ts";
-import { createTestDatabase } from "../testDatabase.ts";
+import { activePhaseIdOf, createTestDatabase, restartPhases } from "../testDatabase.ts";
 
 const db = await createTestDatabase();
 const verifyMailAccess = vi.fn<VerifyMailAccess>();
@@ -36,6 +36,7 @@ beforeEach(async () => {
   await db.delete(activities);
   await db.delete(applications);
   await db.delete(jobs);
+  await restartPhases(db);
   verifyMailAccess.mockReset().mockResolvedValue(undefined);
   readNewMail.mockReset();
 });
@@ -237,7 +238,14 @@ async function storedMessage({
 async function storedApplication(userId = "user-id") {
   const [job] = await db
     .insert(jobs)
-    .values({ userId, description: "", summary: "", company: "Acme", position: "Developer" })
+    .values({
+      userId,
+      phaseId: await activePhaseIdOf(db, userId),
+      description: "",
+      summary: "",
+      company: "Acme",
+      position: "Developer",
+    })
     .returning();
   const [application] = await db
     .insert(applications)

@@ -81,10 +81,23 @@ export {
   type JobExtractionInput,
 } from "./jobExtraction.ts";
 export {
+  activePhaseExistsSchema,
+  noActivePhaseSchema,
+  phaseCompletedSchema,
+  phaseCreateSchema,
+  phaseInputSchema,
+  phaseListSchema,
+  phaseSchema,
+  type Phase,
+  type PhaseCreate,
+  type PhaseInput,
+} from "./phase.ts";
+export {
   applicationStatusCountsSchema,
   applicationStatuses,
   jobStatusCountsSchema,
   jobStatuses,
+  pendingApplicationStatuses,
   pinInputSchema,
   type PinInput,
   type ApplicationStatus,

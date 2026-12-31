@@ -7,6 +7,7 @@ import {
   applicationSchema,
   applicationStatusCountsSchema,
   applicationStatuses,
+  phaseCompletedSchema,
   pinInputSchema,
 } from "@appligator/shared";
 import { and, count, eq, gt, sql } from "drizzle-orm";
@@ -18,6 +19,7 @@ import { reviewTermsOfChangedDetails } from "./detailFills.ts";
 import { idParamsSchema } from "./idParams.ts";
 import { notFoundSchema } from "./notFound.ts";
 import { afterCursor, cursorCreatedAt, pageOrder, pageQuerySchema, toPage } from "./pagination.ts";
+import { findActivePhaseId, inPhase, requireActivePhaseOfApplication } from "./phaseAccess.ts";
 import { fromSalaryColumns, toSalaryColumns } from "./salaryColumns.ts";
 import { matchesSearch } from "./search.ts";
 import { sortByStatus } from "./statusCounts.ts";
@@ -25,11 +27,13 @@ import { sortByStatus } from "./statusCounts.ts";
 type ApplicationRow = typeof applications.$inferSelect;
 
 const applicationListQuerySchema = pageQuerySchema.extend({
+  phaseId: z.uuid().optional(),
   status: z.enum(applicationStatuses).optional(),
   search: z.string().trim().max(200).optional(),
 });
 
-const alreadyAppliedSchema = z.object({ error: z.literal("alreadyApplied") });
+const phaseQuerySchema = z.object({ phaseId: z.uuid().optional() });
+const notApplicableSchema = z.object({ error: z.enum(["alreadyApplied", "phaseCompleted"]) });
 
 const appliedAt = sql<Date | null>`(
   select min(${activities.occurredAt}) from ${activities}
@@ -49,7 +53,7 @@ const hasUnviewedActivity = sql<boolean>`exists (
 interface ApplicationResult {
   application: ApplicationRow;
   isNew: boolean;
-  job: { position: string };
+  job: { position: string; phaseId: string };
   appliedAt: Date | null;
 }
 
@@ -57,6 +61,7 @@ function toApplication({ application, isNew, job, appliedAt }: ApplicationResult
   const { userId: _userId, viewedAt: _viewedAt, jobId, createdAt, updatedAt, ...row } = application;
   return {
     ...fromSalaryColumns(row),
+    phaseId: job.phaseId,
     isNew,
     appliedAt: appliedAt?.toISOString() ?? null,
     job: { id: jobId, position: job.position },
@@ -80,7 +85,7 @@ export const applicationRoutes: FastifyPluginAsyncZod = async (app) => {
       .select({
         application: applications,
         isNew: hasUnviewedActivity,
-        job: { position: jobs.position },
+        job: { position: jobs.position, phaseId: jobs.phaseId },
         appliedAt,
       })
       .from(applications)
@@ -98,7 +103,7 @@ export const applicationRoutes: FastifyPluginAsyncZod = async (app) => {
       },
     },
     async (request) => {
-      const { limit, cursor, status, search } = request.query;
+      const { limit, cursor, phaseId, status, search } = request.query;
       const rows = await app.db
         .select({
           id: applications.id,
@@ -111,9 +116,11 @@ export const applicationRoutes: FastifyPluginAsyncZod = async (app) => {
           cursorCreatedAt: cursorCreatedAt(applications),
         })
         .from(applications)
+        .innerJoin(jobs, eq(jobs.id, applications.jobId))
         .where(
           and(
             eq(applications.userId, request.userId),
+            inPhase(app.db, request.userId, phaseId),
             status ? eq(applications.status, status) : undefined,
             search
               ? matchesSearch(search, [applications.company, applications.position])
@@ -130,12 +137,20 @@ export const applicationRoutes: FastifyPluginAsyncZod = async (app) => {
 
   app.get(
     "/applications/status-counts",
-    { schema: { response: { 200: applicationStatusCountsSchema } } },
+    {
+      schema: { querystring: phaseQuerySchema, response: { 200: applicationStatusCountsSchema } },
+    },
     async (request) => {
       const rows = await app.db
         .select({ status: applications.status, count: count() })
         .from(applications)
-        .where(eq(applications.userId, request.userId))
+        .innerJoin(jobs, eq(jobs.id, applications.jobId))
+        .where(
+          and(
+            eq(applications.userId, request.userId),
+            inPhase(app.db, request.userId, request.query.phaseId),
+          ),
+        )
         .groupBy(applications.status);
 
       return sortByStatus(rows, applicationStatuses);
@@ -164,7 +179,7 @@ export const applicationRoutes: FastifyPluginAsyncZod = async (app) => {
       bodyLimit: maxActivityBodyBytes,
       schema: {
         body: applicationCreateSchema,
-        response: { 201: applicationSchema, 404: notFoundSchema, 409: alreadyAppliedSchema },
+        response: { 201: applicationSchema, 404: notFoundSchema, 409: notApplicableSchema },
       },
     },
     async (request, reply) => {
@@ -174,6 +189,9 @@ export const applicationRoutes: FastifyPluginAsyncZod = async (app) => {
         .from(jobs)
         .where(and(eq(jobs.id, jobId), eq(jobs.userId, request.userId)));
       if (!job) return reply.code(404).send({ error: "Not Found" });
+      if (job.phaseId !== (await findActivePhaseId(app.db, request.userId))) {
+        return reply.code(409).send({ error: "phaseCompleted" });
+      }
 
       const created = await app.db.transaction(async (tx) => {
         const [row] = await tx
@@ -221,10 +239,11 @@ export const applicationRoutes: FastifyPluginAsyncZod = async (app) => {
   app.put(
     "/applications/:id/pin",
     {
+      preHandler: requireActivePhaseOfApplication,
       schema: {
         params: idParamsSchema,
         body: pinInputSchema,
-        response: { 204: z.null(), 404: notFoundSchema },
+        response: { 204: z.null(), 404: notFoundSchema, 409: phaseCompletedSchema },
       },
     },
     async (request, reply) => {
@@ -242,10 +261,11 @@ export const applicationRoutes: FastifyPluginAsyncZod = async (app) => {
   app.put(
     "/applications/:id",
     {
+      preHandler: requireActivePhaseOfApplication,
       schema: {
         params: idParamsSchema,
         body: applicationInputSchema,
-        response: { 200: applicationSchema, 404: notFoundSchema },
+        response: { 200: applicationSchema, 404: notFoundSchema, 409: phaseCompletedSchema },
       },
     },
     async (request, reply) => {
@@ -273,9 +293,10 @@ export const applicationRoutes: FastifyPluginAsyncZod = async (app) => {
   app.delete(
     "/applications/:id",
     {
+      preHandler: requireActivePhaseOfApplication,
       schema: {
         params: idParamsSchema,
-        response: { 204: z.null(), 404: notFoundSchema },
+        response: { 204: z.null(), 404: notFoundSchema, 409: phaseCompletedSchema },
       },
     },
     async (request, reply) => {
