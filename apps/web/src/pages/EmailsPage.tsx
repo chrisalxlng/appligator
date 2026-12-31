@@ -1,4 +1,4 @@
-import { Button, LinkButton, useInfoToast } from "@appligator/ui";
+import { Button, ErrorMessage, LinkButton, useInfoToast } from "@appligator/ui";
 import { IconMail, IconRefresh } from "@tabler/icons-react";
 import { Link, useParams } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
@@ -16,7 +16,6 @@ import {
 import { counterpartOf } from "../mail/counterpartOf.ts";
 import { useMailDateLabel } from "../mail/useMailDateLabel.ts";
 import { useMailMessageBadge, useMailMessageStatus } from "../mail/useMailMessageStatus.ts";
-import styles from "./EmailsPage.module.css";
 
 export function EmailsPage() {
   const { t } = useTranslation();
@@ -77,11 +76,7 @@ export function EmailsPage() {
       }
       filter={
         <>
-          {syncError && (
-            <p role="alert" className={styles.syncError}>
-              {syncError}
-            </p>
-          )}
+          {syncError && <ErrorMessage size="small">{syncError}</ErrorMessage>}
           <StatusFilter
             counts={statusCounts.data ?? []}
             selected={status}

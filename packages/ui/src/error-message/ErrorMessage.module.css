@@ -1,0 +1,7 @@
+.errorMessage {
+  color: var(--destructive-text);
+
+  &[data-size="small"] {
+    font: var(--font-body-s);
+  }
+}

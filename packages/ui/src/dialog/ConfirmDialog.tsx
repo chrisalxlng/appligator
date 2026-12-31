@@ -3,6 +3,7 @@ import type { KeyboardEvent } from "react";
 import { Button } from "../button/Button.tsx";
 import { isSubmitShortcut, submitKeyShortcuts } from "../shortcut/submitShortcut.ts";
 import { Tooltip } from "../tooltip/Tooltip.tsx";
+import { ErrorMessage } from "../error-message/ErrorMessage.tsx";
 import styles from "./ConfirmDialog.module.css";
 
 export interface ConfirmDialogProps {
@@ -60,11 +61,7 @@ export function ConfirmDialog({
             <AlertDialog.Description className={styles.description}>
               {description}
             </AlertDialog.Description>
-            {error && (
-              <p role="alert" className={styles.error}>
-                {error}
-              </p>
-            )}
+            {error && <ErrorMessage>{error}</ErrorMessage>}
             <div className={styles.actions}>
               <AlertDialog.Close render={<Button variant="secondary" />}>
                 {cancelLabel}

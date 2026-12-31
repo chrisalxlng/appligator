@@ -8,6 +8,7 @@ export const followUps: Partial<Record<ActivityType, ActivityType[]>> = {
   counterOfferSubmitted: ["offerReceived", "offerAccepted", "offerDeclined"],
 };
 
+// Ranked after the follow-ups, which therefore do not need to be repeated here.
 const successors: Partial<Record<ActivityType, ActivityType[]>> = {
   applicationSubmitted: [
     "receiptConfirmed",
@@ -23,7 +24,7 @@ const successors: Partial<Record<ActivityType, ActivityType[]>> = {
     "documentsRequested",
     "statusInquired",
   ],
-  interviewScheduled: ["interviewHeld", "taskReceived", "documentsRequested"],
+  interviewScheduled: ["taskReceived", "documentsRequested"],
   interviewHeld: [
     "interviewScheduled",
     "offerReceived",
@@ -31,13 +32,10 @@ const successors: Partial<Record<ActivityType, ActivityType[]>> = {
     "taskReceived",
     "documentsRequested",
   ],
-  taskReceived: ["taskSubmitted", "interviewScheduled"],
+  taskReceived: ["interviewScheduled"],
   taskSubmitted: ["interviewScheduled", "rejectionReceived", "offerReceived", "statusInquired"],
-  documentsRequested: ["documentsSubmitted"],
   documentsSubmitted: ["interviewScheduled", "offerReceived", "rejectionReceived"],
   statusInquired: ["interviewScheduled", "rejectionReceived", "offerReceived"],
-  offerReceived: ["offerAccepted", "offerDeclined", "counterOfferSubmitted"],
-  counterOfferSubmitted: ["offerReceived", "offerAccepted", "offerDeclined"],
   applicationPaused: ["statusInquired", "interviewScheduled", "rejectionReceived"],
 };
 

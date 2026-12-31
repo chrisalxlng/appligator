@@ -1,5 +1,5 @@
 import type { AiSettings } from "@appligator/shared";
-import { ConfirmDialog, IconButton, Spinner, useSuccessToast } from "@appligator/ui";
+import { ConfirmDialog, ErrorMessage, IconButton, Spinner, useSuccessToast } from "@appligator/ui";
 import { IconChevronRight, IconPlugConnected, IconPlus, IconTrash } from "@tabler/icons-react";
 import { useId, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -153,9 +153,9 @@ function AiAccessCard({ settings, onEdit }: { settings: AiSettings; onEdit: () =
         />
       </div>
       {verifySettings.isError && (
-        <p role="alert" className={styles.verifyError}>
+        <ErrorMessage size="small" className={styles.error}>
           {t(`ai.access.verify.errors.${accessError(verifySettings.error, "verifyFailed")}`)}
-        </p>
+        </ErrorMessage>
       )}
     </>
   );

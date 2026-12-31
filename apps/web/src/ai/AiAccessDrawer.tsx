@@ -1,6 +1,7 @@
 import { aiProviders, detectLanguage, type AiProvider, type AiSettings } from "@appligator/shared";
 import {
   Drawer,
+  ErrorMessage,
   Field,
   Select,
   TextInput,
@@ -130,9 +131,9 @@ function AiAccessForm({ settings, onSaved }: AiAccessFormProps) {
         />
       </Field>
       {save.isError && (
-        <p role="alert" className={styles.saveError}>
+        <ErrorMessage>
           {t(`ai.access.errors.${accessError(save.error, "saveFailed")}`)}
-        </p>
+        </ErrorMessage>
       )}
       <SubmitButton icon={settings ? IconPencil : IconPlus} pending={save.isPending}>
         {t(settings ? "ai.access.submitUpdate" : "ai.access.submitAdd")}

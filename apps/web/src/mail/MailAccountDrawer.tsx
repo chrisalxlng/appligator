@@ -1,6 +1,7 @@
 import type { MailAccount } from "@appligator/shared";
 import {
   Drawer,
+  ErrorMessage,
   Field,
   Select,
   TextInput,
@@ -135,9 +136,7 @@ function MailAccountForm({ account, onSaved }: MailAccountFormProps) {
         />
       </Field>
       {save.isError && (
-        <p role="alert" className={formStyles.saveError}>
-          {t(`mail.account.errors.${mailSaveError(save.error)}`)}
-        </p>
+        <ErrorMessage>{t(`mail.account.errors.${mailSaveError(save.error)}`)}</ErrorMessage>
       )}
       <SubmitButton icon={account ? IconPencil : IconPlus} pending={save.isPending}>
         {t(account ? "mail.account.submitUpdate" : "mail.account.submitAdd")}

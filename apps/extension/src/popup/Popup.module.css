@@ -45,10 +45,6 @@
   width: 100%;
 }
 
-.error {
-  color: var(--destructive-text);
-}
-
 .hint {
   font: var(--font-body-s);
   color: var(--text-secondary);

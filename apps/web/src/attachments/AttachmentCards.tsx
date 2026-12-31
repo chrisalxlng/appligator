@@ -1,5 +1,5 @@
 import type { Attachment } from "@appligator/shared";
-import { Drawer } from "@appligator/ui";
+import { Drawer, ErrorMessage } from "@appligator/ui";
 import { IconCalendarEvent, IconUser, IconUsers } from "@tabler/icons-react";
 import { useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
@@ -69,9 +69,7 @@ export function AttachmentCards({ attachments }: { attachments: Attachment[] }) 
         ))}
       </ul>
       {openFile.isError && (
-        <p role="alert" className={styles.error}>
-          {t("attachments.errors.openFailed")}
-        </p>
+        <ErrorMessage size="small">{t("attachments.errors.openFailed")}</ErrorMessage>
       )}
       <Drawer
         title={

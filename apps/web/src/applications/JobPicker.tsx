@@ -1,26 +1,23 @@
 import type { JobListItem } from "@appligator/shared";
-import { Button, Drawer, Popover, SearchList, Spinner } from "@appligator/ui";
+import { Button } from "@appligator/ui";
 import { IconPlayerPlay } from "@tabler/icons-react";
 import { useNavigate } from "@tanstack/react-router";
 import { useRef, useState, type RefObject } from "react";
 import { useTranslation } from "react-i18next";
 import { useCreatedLabel } from "../collection/useCreatedLabel.ts";
-import { useDebouncedValue } from "../collection/useDebouncedValue.ts";
 import { useOpenJobSearch } from "../jobs/jobQueries.ts";
-import { LoadError } from "../loading/LoadError.tsx";
-import { useIsDesktop } from "../shell/useMediaQuery.ts";
+import { PickerOption } from "../picker/PickerOption.tsx";
+import { PickerPopup } from "../picker/PickerPopup.tsx";
+import { PickerSearchList } from "../picker/PickerSearchList.tsx";
+import { usePickerSearch } from "../picker/usePickerSearch.ts";
 import { ShortcutTooltip } from "../shortcuts/ShortcutTooltip.tsx";
 import { useAltShortcut } from "../shortcuts/useAltShortcut.ts";
 import { useShortcutHints } from "../shortcuts/useShortcutHints.ts";
 import { ApplyDrawer } from "./ApplyDrawer.tsx";
-import styles from "./JobPicker.module.css";
-
-const searchDelayMs = 200;
 
 export function JobPicker() {
   const { t } = useTranslation();
   const navigate = useNavigate();
-  const isDesktop = useIsDesktop();
   const [open, setOpen] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
   const buttonRef = useRef<HTMLButtonElement>(null);
@@ -36,17 +33,6 @@ export function JobPicker() {
     setApply({ jobId: job.id, open: true });
   }
 
-  const popupProps = {
-    title: t("applications.picker.title"),
-    closeLabel: t("common.close"),
-    open,
-    onOpenChange: setOpen,
-    initialFocus: inputRef,
-    // Closing must not take the focus back from the drawer that opens for the selected job.
-    finalFocus: apply.open ? (false as const) : buttonRef,
-    children: <JobSearch inputRef={inputRef} onSelect={select} />,
-  };
-
   return (
     <>
       <ShortcutTooltip hint={shortcutHints?.alt("N")}>
@@ -55,7 +41,16 @@ export function JobPicker() {
           {t("applications.apply")}
         </Button>
       </ShortcutTooltip>
-      {isDesktop ? <Popover anchor={buttonRef} {...popupProps} /> : <Drawer {...popupProps} />}
+      <PickerPopup
+        title={t("applications.picker.title")}
+        open={open}
+        onOpenChange={setOpen}
+        inputRef={inputRef}
+        buttonRef={buttonRef}
+        nextDrawerOpen={apply.open}
+      >
+        <JobSearch inputRef={inputRef} onSelect={select} />
+      </PickerPopup>
       <ApplyDrawer
         jobId={apply.jobId}
         finalFocus={buttonRef}
@@ -80,56 +75,33 @@ interface JobSearchProps {
 function JobSearch({ inputRef, onSelect }: JobSearchProps) {
   const { t } = useTranslation();
   const createdLabel = useCreatedLabel();
-  const [search, setSearch] = useState("");
-  const trimmedSearch = useDebouncedValue(search.trim(), searchDelayMs);
-  const jobs = useOpenJobSearch(trimmedSearch);
+  const pickerSearch = usePickerSearch();
+  const { debouncedSearch } = pickerSearch;
+  const jobs = useOpenJobSearch(debouncedSearch);
 
   return (
-    <SearchList
+    <PickerSearchList
       items={jobs.data ?? []}
-      search={search}
-      onSearchChange={setSearch}
+      pickerSearch={pickerSearch}
       onSelect={onSelect}
       itemKey={(job) => job.id}
       renderItem={(job) => (
-        <>
-          <span className={styles.position}>{job.position}</span>
-          <span className={styles.meta}>
-            {job.company} • {createdLabel(job.createdAt)}
-          </span>
-        </>
+        <PickerOption
+          title={job.position}
+          meta={`${job.company} • ${createdLabel(job.createdAt)}`}
+        />
       )}
       inputLabel={t("applications.picker.search")}
       placeholder={t("applications.picker.searchPlaceholder")}
       listLabel={t("applications.picker.title")}
       inputRef={inputRef}
-      status={searchStatus()}
+      results={jobs}
+      texts={{
+        loading: t("applications.picker.loading"),
+        loadError: t("applications.picker.loadError", { returnObjects: true }),
+        noMatches: t("applications.picker.noMatches", { search: debouncedSearch }),
+        empty: t("applications.picker.noOpenJobs", { returnObjects: true }),
+      }}
     />
   );
-
-  function searchStatus() {
-    if (jobs.isPending) return <Spinner label={t("applications.picker.loading")} />;
-
-    if (jobs.isLoadingError) {
-      return (
-        <LoadError
-          title={t("applications.picker.loadError.title")}
-          description={t("applications.picker.loadError.description")}
-          onRetry={() => void jobs.refetch()}
-        />
-      );
-    }
-
-    if (jobs.data.length > 0) return null;
-
-    if (trimmedSearch)
-      return <p>{t("applications.picker.noMatches", { search: trimmedSearch })}</p>;
-
-    return (
-      <>
-        <p className={styles.statusTitle}>{t("applications.picker.noOpenJobs.title")}</p>
-        <p>{t("applications.picker.noOpenJobs.description")}</p>
-      </>
-    );
-  }
 }

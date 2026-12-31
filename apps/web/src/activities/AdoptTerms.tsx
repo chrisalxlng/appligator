@@ -1,5 +1,5 @@
 import { applicationInputSchema, type Activity, type Application } from "@appligator/shared";
-import { Button, Checkbox, Drawer, Hint, useSuccessToast } from "@appligator/ui";
+import { Button, Checkbox, Drawer, ErrorMessage, Hint, useSuccessToast } from "@appligator/ui";
 import { IconArrowRight, IconArrowsDiff, IconCheck } from "@tabler/icons-react";
 import { useState, type FormEvent, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
@@ -164,9 +164,7 @@ function AdoptTermsForm({ application, differences, onDone }: AdoptTermsFormProp
         ))}
       </ul>
       {(save.isError || review.isError) && (
-        <p role="alert" className={formStyles.saveError}>
-          {t("activities.adopt.error")}
-        </p>
+        <ErrorMessage>{t("activities.adopt.error")}</ErrorMessage>
       )}
       <div className={formStyles.actions}>
         <Button

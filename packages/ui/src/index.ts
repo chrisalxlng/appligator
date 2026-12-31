@@ -7,6 +7,7 @@ export { Checkbox, type CheckboxProps } from "./checkbox/Checkbox.tsx";
 export { ConfirmDialog, type ConfirmDialogProps } from "./dialog/ConfirmDialog.tsx";
 export { Drawer, type DrawerProps } from "./drawer/Drawer.tsx";
 export { EmptyState, type EmptyStateProps } from "./empty-state/EmptyState.tsx";
+export { ErrorMessage, type ErrorMessageProps } from "./error-message/ErrorMessage.tsx";
 export { DateInput, type DateInputProps } from "./field/DateInput.tsx";
 export { Field, type FieldProps } from "./field/Field.tsx";
 export { Fieldset, type FieldsetProps } from "./field/Fieldset.tsx";

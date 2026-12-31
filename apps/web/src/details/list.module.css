@@ -118,8 +118,3 @@
     outline-offset: var(--focus-ring-offset);
   }
 }
-
-.error {
-  color: var(--destructive-text);
-  font: var(--font-body-s);
-}

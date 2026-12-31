@@ -7,9 +7,7 @@ import {
 import {
   Button,
   Drawer,
-  Popover,
-  SearchList,
-  Spinner,
+  ErrorMessage,
   SpinnerCircle,
   useInfoToast,
   useSuccessToast,
@@ -23,12 +21,11 @@ import { rankActivityTypes } from "../activities/activityRelevance.ts";
 import { ActivityTypePicker } from "../activities/ActivityTypePicker.tsx";
 import { useAiSettings } from "../ai/aiQueries.ts";
 import { useApplicationSearch } from "../applications/applicationQueries.ts";
-import pickerStyles from "../applications/JobPicker.module.css";
 import { useApplicationStatus } from "../applications/useApplicationStatus.ts";
-import { useDebouncedValue } from "../collection/useDebouncedValue.ts";
-import formStyles from "../details/form.module.css";
-import { LoadError } from "../loading/LoadError.tsx";
-import { useIsDesktop } from "../shell/useMediaQuery.ts";
+import { PickerOption } from "../picker/PickerOption.tsx";
+import { PickerPopup } from "../picker/PickerPopup.tsx";
+import { PickerSearchList } from "../picker/PickerSearchList.tsx";
+import { usePickerSearch } from "../picker/usePickerSearch.ts";
 import styles from "./AssignMailPicker.module.css";
 import {
   useAssignMailMessage,
@@ -36,11 +33,8 @@ import {
   useMailAccount,
 } from "./mailQueries.ts";
 
-const searchDelayMs = 200;
-
 export function AssignMailPicker({ message }: { message: MailMessage }) {
   const { t } = useTranslation();
-  const isDesktop = useIsDesktop();
   const [open, setOpen] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
   const buttonRef = useRef<HTMLButtonElement>(null);
@@ -54,31 +48,27 @@ export function AssignMailPicker({ message }: { message: MailMessage }) {
     setApplication({ id: applicationId, open: true });
   }
 
-  const popupProps = {
-    title: t("emails.assign.action"),
-    closeLabel: t("common.close"),
-    open,
-    onOpenChange: setOpen,
-    initialFocus: inputRef,
-    // Closing must not take the focus back from the drawer that opens for the application.
-    finalFocus: application.open ? (false as const) : buttonRef,
-    children: (
-      <ApplicationSearch
-        message={message}
-        inputRef={inputRef}
-        onSelect={select}
-        onAssignedAutomatically={() => setOpen(false)}
-      />
-    ),
-  };
-
   return (
     <>
       <Button ref={buttonRef} onClick={() => setOpen(true)}>
         <IconLink size={20} stroke={2.4} aria-hidden />
         {t("emails.assign.action")}
       </Button>
-      {isDesktop ? <Popover anchor={buttonRef} {...popupProps} /> : <Drawer {...popupProps} />}
+      <PickerPopup
+        title={t("emails.assign.action")}
+        open={open}
+        onOpenChange={setOpen}
+        inputRef={inputRef}
+        buttonRef={buttonRef}
+        nextDrawerOpen={application.open}
+      >
+        <ApplicationSearch
+          message={message}
+          inputRef={inputRef}
+          onSelect={select}
+          onAssignedAutomatically={() => setOpen(false)}
+        />
+      </PickerPopup>
       <AssignActivityDrawer
         message={message}
         applicationId={application.id}
@@ -117,16 +107,16 @@ function ApplicationSearch({
   const { data: account } = useMailAccount();
   const { data: aiSettings } = useAiSettings();
   const usesAi = Boolean(account?.aiAssignment && aiSettings);
-  const [search, setSearch] = useState("");
-  const trimmedSearch = useDebouncedValue(search.trim(), searchDelayMs);
-  const applications = useApplicationSearch(trimmedSearch);
+  const pickerSearch = usePickerSearch();
+  const { debouncedSearch } = pickerSearch;
+  const applications = useApplicationSearch(debouncedSearch);
   const assignAutomatically = useAssignMailMessageAutomatically(message.id);
   const showSuccess = useSuccessToast();
   const showInfo = useInfoToast();
 
   // Looking at the email again only makes sense before the user searches for something else.
   const options: AssignOption[] = [
-    ...(trimmedSearch ? [] : [{ kind: "automatic" as const }]),
+    ...(debouncedSearch ? [] : [{ kind: "automatic" as const }]),
     ...(applications.data ?? []).map((application) => ({
       kind: "application" as const,
       ...application,
@@ -151,73 +141,49 @@ function ApplicationSearch({
   return (
     <div className={styles.content}>
       {assignAutomatically.isError && (
-        <p role="alert" className={`${formStyles.saveError} ${styles.error}`}>
-          {t("emails.autoAssign.error")}
-        </p>
+        <ErrorMessage className={styles.error}>{t("emails.autoAssign.error")}</ErrorMessage>
       )}
-      <SearchList
+      <PickerSearchList
         items={options}
-        search={search}
-        onSearchChange={setSearch}
+        pickerSearch={pickerSearch}
         onSelect={choose}
         itemKey={(option) => (option.kind === "automatic" ? "automatic" : option.id)}
         renderItem={(option) =>
           option.kind === "automatic" ? (
             <span className={styles.automatic}>
               <span className={styles.automaticText}>
-                <span className={pickerStyles.position}>{t("emails.autoAssign.action")}</span>
-                <span className={pickerStyles.meta}>
-                  {t(
+                <PickerOption
+                  title={t("emails.autoAssign.action")}
+                  meta={t(
                     usesAi
                       ? "emails.autoAssign.descriptionWithAi"
                       : "emails.autoAssign.description",
                   )}
-                </span>
+                />
               </span>
               {assignAutomatically.isPending && <SpinnerCircle size={20} />}
             </span>
           ) : (
-            <>
-              <span className={pickerStyles.position}>{option.position}</span>
-              <span className={pickerStyles.meta}>
-                {option.company} • {applicationStatus(option.status).label}
-              </span>
-            </>
+            <PickerOption
+              title={option.position}
+              meta={`${option.company} • ${applicationStatus(option.status).label}`}
+            />
           )
         }
         inputLabel={t("emails.assign.search")}
         placeholder={t("emails.assign.searchPlaceholder")}
         listLabel={t("emails.assign.action")}
         inputRef={inputRef}
-        status={searchStatus()}
+        results={applications}
+        texts={{
+          loading: t("emails.assign.loading"),
+          loadError: t("emails.assign.loadError", { returnObjects: true }),
+          noMatches: t("emails.assign.noMatches", { search: debouncedSearch }),
+          empty: t("emails.assign.noApplications", { returnObjects: true }),
+        }}
       />
     </div>
   );
-
-  function searchStatus() {
-    if (applications.isPending) return <Spinner label={t("emails.assign.loading")} />;
-
-    if (applications.isLoadingError) {
-      return (
-        <LoadError
-          title={t("emails.assign.loadError.title")}
-          description={t("emails.assign.loadError.description")}
-          onRetry={() => void applications.refetch()}
-        />
-      );
-    }
-
-    if (applications.data.length > 0) return null;
-
-    if (trimmedSearch) return <p>{t("emails.assign.noMatches", { search: trimmedSearch })}</p>;
-
-    return (
-      <>
-        <p className={pickerStyles.statusTitle}>{t("emails.assign.noApplications.title")}</p>
-        <p>{t("emails.assign.noApplications.description")}</p>
-      </>
-    );
-  }
 }
 
 interface AssignActivityDrawerProps {

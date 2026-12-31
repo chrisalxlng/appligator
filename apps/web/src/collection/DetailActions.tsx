@@ -1,4 +1,4 @@
-import { Button, IconButton, Menu, MenuItem } from "@appligator/ui";
+import { Button, ErrorMessage, IconButton, Menu, MenuItem } from "@appligator/ui";
 import { IconDots, IconPencil } from "@tabler/icons-react";
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
@@ -64,11 +64,7 @@ export function DetailActions({
           {primaryAction}
         </FloatingActions>
       )}
-      {pin.isError && (
-        <p role="alert" className={styles.error}>
-          {t("common.pinError")}
-        </p>
-      )}
+      {pin.isError && <ErrorMessage>{t("common.pinError")}</ErrorMessage>}
     </>
   );
 }

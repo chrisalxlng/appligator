@@ -68,11 +68,6 @@
   font: var(--font-body-s);
 }
 
-.error {
-  color: var(--destructive-text);
-  font: var(--font-body-s);
-}
-
 .email {
   display: flex;
   flex-direction: column;

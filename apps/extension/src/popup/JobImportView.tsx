@@ -1,5 +1,5 @@
 import { hostname } from "@appligator/shared";
-import { Button, LinkButton } from "@appligator/ui";
+import { Button, ErrorMessage, LinkButton } from "@appligator/ui";
 import { IconCircleCheck, IconSend } from "@tabler/icons-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -63,9 +63,7 @@ function TabJobImport({ tabId, title, link }: { tabId: number; title: string; li
       ) : (
         <div className={styles.submit}>
           {jobImport?.status === "failed" && !isSubmitting && (
-            <p role="alert" className={styles.error}>
-              {t(`jobImport.errors.${jobImport.error}`)}
-            </p>
+            <ErrorMessage>{t(`jobImport.errors.${jobImport.error}`)}</ErrorMessage>
           )}
           <Button className={styles.action} pending={isImporting} onClick={submit}>
             <IconSend size={20} stroke={2.4} aria-hidden />
