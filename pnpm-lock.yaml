@@ -480,6 +480,12 @@ importers:
       '@appligator/ui':
         specifier: workspace:*
         version: link:../../packages/ui
+      '@fontsource-variable/geist':
+        specifier: 'catalog:'
+        version: 5.3.1
+      '@fontsource-variable/inter':
+        specifier: 'catalog:'
+        version: 5.3.2
       '@tabler/icons-react':
         specifier: 'catalog:'
         version: 3.64.0(react@19.3.1)

@@ -1,4 +1,5 @@
 import {
+  phaseFlowSchema,
   phaseListSchema,
   phaseSchema,
   type PhaseCreate,
@@ -9,6 +10,7 @@ import type { ApiClient } from "../api/apiClient.ts";
 export function createPhasesApi(api: ApiClient) {
   return {
     list: () => api.request("/phases", phaseListSchema),
+    flow: (id: string) => api.request(`/phases/${id}/flow`, phaseFlowSchema),
     create: (input: PhaseCreate) =>
       api.request("/phases", phaseSchema, { method: "POST", body: input }),
     update: (id: string, input: PhaseInput) =>

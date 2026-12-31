@@ -1,4 +1,5 @@
 import {
+  applicationPathOf,
   applicationStatuses,
   applicationStatusOf,
   isSpecifiedDetail,
@@ -12,6 +13,7 @@ import {
   type Job,
   type Phase,
   type PhaseCreate,
+  type PhaseFlow,
   type PinInput,
   type JobInput,
 } from "@appligator/shared";
@@ -198,11 +200,24 @@ export function createFakeApi(
     };
   }
 
+  function flowOf(phaseId: string): PhaseFlow {
+    return applications
+      .filter((application) => application.phaseId === phaseId)
+      .map((application) => ({
+        ...applicationPathOf(
+          withDerivedFields(application).status,
+          activitiesOf(application.id).map(({ type }) => type),
+        ),
+        count: 1,
+      }));
+  }
+
   function handlePhases(method: string, pathname: string, body?: PhaseCreate) {
     const now = new Date().toISOString();
     const complete = (id: string) => {
       phases = phases.map((phase) => (phase.id === id ? { ...phase, completedAt: now } : phase));
     };
+    if (pathname.endsWith("/flow")) return json(flowOf(pathname.split("/")[2]!));
     if (method === "GET") return json(phases.map(withCounts));
     if (pathname === "/phases") {
       const active = phases.find(({ completedAt }) => completedAt === null);

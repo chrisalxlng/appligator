@@ -64,6 +64,10 @@ const activityStatuses: Partial<Record<ActivityType, ApplicationStatus>> = {
   applicationPaused: "paused",
 };
 
+export function activityStatusOf(type: ActivityType) {
+  return activityStatuses[type];
+}
+
 export function applicationStatusOf(typesLatestFirst: ActivityType[]): ApplicationStatus {
   for (const type of typesLatestFirst) {
     const status = activityStatuses[type];

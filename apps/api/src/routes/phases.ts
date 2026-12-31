@@ -1,8 +1,11 @@
 import {
   activePhaseExistsSchema,
+  applicationPathOf,
+  type PhaseFlow,
   pendingApplicationStatuses,
   phaseCompletedSchema,
   phaseCreateSchema,
+  phaseFlowSchema,
   phaseInputSchema,
   phaseListSchema,
   phaseSchema,
@@ -71,6 +74,24 @@ async function completePhase(tx: Database, userId: string, phaseId: string) {
   return true;
 }
 
+async function loadFlow(db: Database, phaseId: string): Promise<PhaseFlow> {
+  const rows = await db
+    .select({ id: applications.id, status: applications.status, type: activities.type })
+    .from(applications)
+    .innerJoin(jobs, eq(jobs.id, applications.jobId))
+    .leftJoin(activities, eq(activities.applicationId, applications.id))
+    .where(eq(jobs.phaseId, phaseId));
+
+  const flow = new Map<string, PhaseFlow[number]>();
+  for (const activityRows of Map.groupBy(rows, ({ id }) => id).values()) {
+    const types = activityRows.flatMap(({ type }) => type ?? []);
+    const path = applicationPathOf(activityRows[0]!.status, types);
+    const key = JSON.stringify(path);
+    flow.set(key, { ...path, count: (flow.get(key)?.count ?? 0) + 1 });
+  }
+  return [...flow.values()];
+}
+
 export const phaseRoutes: FastifyPluginAsyncZod = async (app) => {
   const ownPhase = (id: string, userId: string) =>
     and(eq(phases.id, id), eq(phases.userId, userId));
@@ -104,6 +125,25 @@ export const phaseRoutes: FastifyPluginAsyncZod = async (app) => {
 
   app.get("/phases", { schema: { response: { 200: phaseListSchema } } }, (request) =>
     listPhases(request.userId),
+  );
+
+  app.get(
+    "/phases/:id/flow",
+    {
+      schema: {
+        params: idParamsSchema,
+        response: { 200: phaseFlowSchema, 404: notFoundSchema },
+      },
+    },
+    async (request, reply) => {
+      const { id } = request.params;
+      const [phase] = await app.db
+        .select({ id: phases.id })
+        .from(phases)
+        .where(ownPhase(id, request.userId));
+      if (!phase) return reply.code(404).send({ error: "Not Found" });
+      return loadFlow(app.db, id);
+    },
   );
 
   app.post(

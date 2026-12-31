@@ -50,6 +50,7 @@ export function invalidateApplicationStatus(queryClient: QueryClient) {
 export function invalidateAllApplications(queryClient: QueryClient) {
   return Promise.all([
     queryClient.invalidateQueries({ queryKey: ["applications"] }),
+    queryClient.invalidateQueries({ queryKey: phasesKey }),
     queryClient.invalidateQueries({ queryKey: ["jobs", "detail"] }),
   ]);
 }

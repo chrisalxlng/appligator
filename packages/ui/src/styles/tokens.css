@@ -32,6 +32,7 @@
     var(--color-royal-purple-400)
   );
   --success-fill: var(--color-forest-green-200);
+  --success-fill-hover: var(--color-forest-green-300);
   --success-text-primary: var(--color-forest-green-900);
   --info-surface: var(--color-navy-blue-100);
   --info-text-primary: var(--color-navy-blue-900);

@@ -1,0 +1,25 @@
+.diagram {
+  position: relative;
+  min-width: 0;
+  padding-top: var(--spacing-4);
+
+  & svg {
+    display: block;
+    max-width: 100%;
+    overflow: visible;
+  }
+
+  & path {
+    transition: fill-opacity 150ms ease;
+  }
+
+  @media (hover: hover) {
+    & path:hover {
+      fill-opacity: 0.7;
+    }
+  }
+}
+
+.empty {
+  color: var(--text-secondary);
+}

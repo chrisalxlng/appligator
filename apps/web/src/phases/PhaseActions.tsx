@@ -1,14 +1,58 @@
 import type { Phase } from "@appligator/shared";
-import { Button, IconButton, Menu, MenuItem, useSuccessToast } from "@appligator/ui";
-import { IconDots, IconFlag, IconPencil } from "@tabler/icons-react";
-import { useState } from "react";
+import { Button, ErrorMessage, IconButton, Menu, MenuItem, useSuccessToast } from "@appligator/ui";
+import { IconDots, IconDownload, IconFlag, IconPencil } from "@tabler/icons-react";
+import { useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { ResponsiveActions } from "../collection/ResponsiveActions.tsx";
+import { useSummaryDownload } from "../overview/useSummaryDownload.tsx";
 import { CompletePhaseDialog } from "./CompletePhaseDialog.tsx";
 import { EditPhaseDrawer } from "./EditPhaseDrawer.tsx";
 import { useCompletePhase } from "./phaseQueries.ts";
 
-export function ActivePhaseActions({ phase }: { phase: Phase }) {
+export function PhaseActions({ phase }: { phase: Phase }) {
+  const { t } = useTranslation();
+  const { download, isAvailable, image } = useSummaryDownload(phase);
+
+  return (
+    <>
+      {phase.completedAt === null ? (
+        <ActivePhaseActions
+          phase={phase}
+          downloadItem={
+            isAvailable && (
+              <MenuItem
+                icon={<IconDownload size={18} stroke={2} aria-hidden />}
+                onClick={() => download.mutate()}
+              >
+                {t("overview.download")}
+              </MenuItem>
+            )
+          }
+        />
+      ) : (
+        isAvailable && (
+          <ResponsiveActions
+            primaryAction={
+              <Button onClick={() => download.mutate()} pending={download.isPending}>
+                <IconDownload size={20} stroke={2.4} aria-hidden />
+                {t("overview.download")}
+              </Button>
+            }
+          />
+        )
+      )}
+      {download.isError && <ErrorMessage>{t("overview.downloadError")}</ErrorMessage>}
+      {image}
+    </>
+  );
+}
+
+interface ActivePhaseActionsProps {
+  phase: Phase;
+  downloadItem: ReactNode;
+}
+
+function ActivePhaseActions({ phase, downloadItem }: ActivePhaseActionsProps) {
   const { t } = useTranslation();
   const complete = useCompletePhase(phase.id);
   const [isConfirming, setIsConfirming] = useState(false);
@@ -51,6 +95,7 @@ export function ActivePhaseActions({ phase }: { phase: Phase }) {
             >
               {t("phases.edit")}
             </MenuItem>
+            {downloadItem}
           </Menu>
         }
       />

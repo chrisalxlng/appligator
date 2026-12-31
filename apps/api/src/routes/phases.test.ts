@@ -353,3 +353,39 @@ test("a completed phase can still be viewed", async () => {
 
   expect((await request("POST", `/applications/${applicationId}/view`)).statusCode).toBe(204);
 });
+
+test("GET /phases/:id/flow counts the applications by their path", async () => {
+  const { id } = await startPhase();
+  await createJob();
+  await createApplication();
+  await createApplication();
+  await createApplication("interviewHeld", "offerReceived", "offerAccepted");
+
+  const flow = (await request("GET", `/phases/${id}/flow`)).json();
+
+  expect(flow).toHaveLength(2);
+  expect(flow).toEqual(
+    expect.arrayContaining([
+      { interviewed: false, offered: false, outcome: "pending", count: 2 },
+      { interviewed: true, offered: true, outcome: "accepted", count: 1 },
+    ]),
+  );
+});
+
+test("GET /phases/:id/flow keeps the interviews of applications without a response", async () => {
+  const { id } = await startPhase();
+  await createApplication("interviewHeld");
+  await complete(id);
+
+  expect((await request("GET", `/phases/${id}/flow`)).json()).toEqual([
+    { interviewed: true, offered: false, outcome: "noResponse", count: 1 },
+  ]);
+});
+
+test("GET /phases/:id/flow responds with 404 for the phase of another user", async () => {
+  const { id } = await startPhase();
+
+  const response = await request("GET", `/phases/${id}/flow`, { userId: "other-user" });
+
+  expect(response.statusCode).toBe(404);
+});

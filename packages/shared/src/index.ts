@@ -82,14 +82,19 @@ export {
 } from "./jobExtraction.ts";
 export {
   activePhaseExistsSchema,
+  applicationOutcomes,
+  applicationPathOf,
   noActivePhaseSchema,
   phaseCompletedSchema,
   phaseCreateSchema,
+  phaseFlowSchema,
   phaseInputSchema,
   phaseListSchema,
   phaseSchema,
+  type ApplicationOutcome,
   type Phase,
   type PhaseCreate,
+  type PhaseFlow,
   type PhaseInput,
 } from "./phase.ts";
 export {
