@@ -223,6 +223,11 @@ export const en = {
     add: "Add activity",
     edit: "{{date}}: Edit {{type}}",
     loading: "Loading activities …",
+    loadingMore: "Loading more activities …",
+    loadMoreError: {
+      title: "More activities could not be loaded",
+      description: "Check your connection and try again.",
+    },
     loadError: {
       title: "Activities could not be loaded",
       description: "Check your connection and try again.",
@@ -332,8 +337,8 @@ export const en = {
     overview: {
       upcoming: "Upcoming activities",
       recent: "Recent activities",
-      past: "Past activities",
       filter: {
+        label: "Filter by period",
         upcoming: "Upcoming",
         past: "Past",
       },

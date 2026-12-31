@@ -1,54 +1,29 @@
-import type { Phase, PhaseActivity } from "@appligator/shared";
-import { Spinner } from "@appligator/ui";
+import type { Phase } from "@appligator/shared";
 import { Link } from "@tanstack/react-router";
-import { useState, type ReactNode } from "react";
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Section } from "../collection/DetailView.tsx";
-import { LoadError } from "../loading/LoadError.tsx";
-import { usePhaseActivities } from "../phases/phaseQueries.ts";
-import { PastActivityList, UpcomingStepList } from "./PhaseActivityList.tsx";
+import { ActivitiesLoader } from "./ActivitiesLoader.tsx";
+import { PastActivityList, UpcomingActivityList } from "./PhaseActivityList.tsx";
+import {
+  useNextActivities,
+  useRecentActivities,
+  useUpcomingDays,
+  type ActivityKind,
+} from "./phaseActivityQueries.ts";
 import styles from "./PhaseActivitySections.module.css";
 import { UpcomingDays } from "./UpcomingDays.tsx";
-import { isDueOn, upcomingStepsOf } from "./upcomingSteps.ts";
-
-const previewCount = 5;
 
 export function PhaseActivitySections({ phase }: { phase: Phase }) {
   return (
-    <PhaseActivities phase={phase}>
-      {(activities) => (
-        <div className={styles.columns}>
-          <UpcomingPreview activities={activities} />
-          <PastPreview activities={activities} />
-        </div>
-      )}
-    </PhaseActivities>
+    <div className={styles.columns}>
+      <UpcomingSection phaseId={phase.id} />
+      <RecentSection phaseId={phase.id} />
+    </div>
   );
 }
 
-interface PhaseActivitiesProps {
-  phase: Phase;
-  children: (activities: PhaseActivity[]) => ReactNode;
-}
-
-export function PhaseActivities({ phase, children }: PhaseActivitiesProps) {
-  const { t } = useTranslation();
-  const activities = usePhaseActivities(phase.id);
-
-  if (activities.isPending) return <Spinner label={t("activities.loading")} />;
-  if (activities.isLoadingError) {
-    return (
-      <LoadError
-        {...t("activities.loadError", { returnObjects: true })}
-        onRetry={() => void activities.refetch()}
-        headingLevel={2}
-      />
-    );
-  }
-  return children(activities.data);
-}
-
-function ShowAllLink({ show, section }: { show: "upcoming" | "past"; section: string }) {
+function ShowAllLink({ show, section }: { show: ActivityKind; section: string }) {
   const { t } = useTranslation();
   const label = t("activities.overview.showAll");
 
@@ -64,39 +39,59 @@ function ShowAllLink({ show, section }: { show: "upcoming" | "past"; section: st
   );
 }
 
-function UpcomingPreview({ activities }: { activities: PhaseActivity[] }) {
+function UpcomingSection({ phaseId }: { phaseId: string }) {
   const { t } = useTranslation();
-  const [day, setDay] = useState<Date | null>(null);
   const title = t("activities.overview.upcoming");
-  const steps = upcomingStepsOf(activities);
-  const stepsOfDay = day ? steps.filter((step) => isDueOn(step, day)) : [];
-  const isFiltered = stepsOfDay.length > 0;
+  const [selectedDate, setSelectedDate] = useState<string | null>(null);
+  const days = useUpcomingDays(phaseId);
+  // The last step of the selected day may be done by now.
+  const date =
+    days.data?.find((day) => day.date === selectedDate && day.types.length > 0)?.date ?? null;
+  const activities = useNextActivities(phaseId, date);
+  const hasActivities = Boolean(activities.data?.length);
 
   return (
     <Section
       title={title}
       headingLevel={2}
-      action={steps.length > 0 && <ShowAllLink show="upcoming" section={title} />}
+      action={hasActivities && <ShowAllLink show="upcoming" section={title} />}
     >
-      {steps.length > 0 && (
-        <UpcomingDays steps={steps} selected={isFiltered ? day : null} onSelect={setDay} />
-      )}
-      <UpcomingStepList steps={isFiltered ? stepsOfDay : steps.slice(0, previewCount)} />
+      <ActivitiesLoader
+        query={{
+          data: days.data && activities.data && { days: days.data, activities: activities.data },
+          isLoadingError: days.isLoadingError || activities.isLoadingError,
+          refetch: () => Promise.all([days.refetch(), activities.refetch()]),
+        }}
+        headingLevel={3}
+      >
+        {(loaded) => (
+          <>
+            {hasActivities && (
+              <UpcomingDays days={loaded.days} selected={date} onSelect={setSelectedDate} />
+            )}
+            <UpcomingActivityList activities={loaded.activities} />
+          </>
+        )}
+      </ActivitiesLoader>
     </Section>
   );
 }
 
-function PastPreview({ activities }: { activities: PhaseActivity[] }) {
+function RecentSection({ phaseId }: { phaseId: string }) {
   const { t } = useTranslation();
   const title = t("activities.overview.recent");
+  const activities = useRecentActivities(phaseId);
+  const hasActivities = Boolean(activities.data?.length);
 
   return (
     <Section
       title={title}
       headingLevel={2}
-      action={activities.length > 0 && <ShowAllLink show="past" section={title} />}
+      action={hasActivities && <ShowAllLink show="past" section={title} />}
     >
-      <PastActivityList activities={activities.slice(0, previewCount)} />
+      <ActivitiesLoader query={activities} headingLevel={3}>
+        {(loaded) => <PastActivityList activities={loaded} />}
+      </ActivitiesLoader>
     </Section>
   );
 }

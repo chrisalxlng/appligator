@@ -4,7 +4,7 @@ import { useApiClient } from "../api/useApiClient.ts";
 import { createPhasesApi } from "./phasesApi.ts";
 import { phasesKey } from "./phaseKeys.ts";
 
-function usePhasesApi() {
+export function usePhasesApi() {
   return createPhasesApi(useApiClient());
 }
 
@@ -16,14 +16,6 @@ export function usePhases() {
 export function usePhaseFlow(id: string) {
   const phasesApi = usePhasesApi();
   return useQuery({ queryKey: [...phasesKey, id, "flow"], queryFn: () => phasesApi.flow(id) });
-}
-
-export function usePhaseActivities(id: string) {
-  const phasesApi = usePhasesApi();
-  return useQuery({
-    queryKey: [...phasesKey, id, "activities"],
-    queryFn: () => phasesApi.activities(id),
-  });
 }
 
 // Completing a phase changes its applications and discards suggestions for emails.

@@ -1,17 +1,24 @@
-import type { PhaseActivity } from "@appligator/shared";
+import type { Phase } from "@appligator/shared";
 import { getRouteApi } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
-import { PastActivityList, UpcomingStepList } from "../activities/PhaseActivityList.tsx";
-import { PhaseActivities } from "../activities/PhaseActivitySections.tsx";
-import { upcomingStepsOf } from "../activities/upcomingSteps.ts";
-import { Section } from "../collection/DetailView.tsx";
-import { StatusFilter } from "../collection/StatusFilter.tsx";
+import { ActivitiesLoader } from "../activities/ActivitiesLoader.tsx";
+import { PastActivityList, UpcomingActivityList } from "../activities/PhaseActivityList.tsx";
+import {
+  usePhaseActivities,
+  usePhaseActivityCounts,
+  type ActivityKind,
+} from "../activities/phaseActivityQueries.ts";
+import { EndTrigger } from "../collection/EndTrigger.tsx";
+import { nextPageLoader, NextPageStatus } from "../collection/NextPageStatus.tsx";
+import { OptionFilter } from "../collection/OptionFilter.tsx";
 import { PhaseContent } from "../phases/PhaseContent.tsx";
 import { DocumentTitle } from "../shell/DocumentTitle.tsx";
 import styles from "./ActivitiesPage.module.css";
 import { Page } from "./Page.tsx";
 
 const route = getRouteApi("/shell/activities");
+const kinds = ["upcoming", "past"] as const;
+const lists = { upcoming: UpcomingActivityList, past: PastActivityList };
 
 export function ActivitiesPage() {
   const { t } = useTranslation();
@@ -20,46 +27,62 @@ export function ActivitiesPage() {
   return (
     <PhaseContent title={title}>
       {(phase) => (
-        <Page title={title} className={styles.page}>
+        <Page key={phase.id} title={title} className={styles.page}>
           <DocumentTitle title={title} />
-          <PhaseActivities phase={phase}>
-            {(activities) => <FilteredActivities activities={activities} />}
-          </PhaseActivities>
+          <ActivitiesOfPhase phase={phase} />
         </Page>
       )}
     </PhaseContent>
   );
 }
 
-function FilteredActivities({ activities }: { activities: PhaseActivity[] }) {
+function ActivitiesOfPhase({ phase }: { phase: Phase }) {
   const { t } = useTranslation();
-  const { show = null } = route.useSearch();
   const navigate = route.useNavigate();
-  const steps = upcomingStepsOf(activities);
+  // Completing a phase ends all of its open steps.
+  const { show = phase.completedAt ? "past" : "upcoming" } = route.useSearch();
+  const { data: counts } = usePhaseActivityCounts(phase.id);
 
   return (
     <>
-      <StatusFilter
-        counts={[
-          { status: "upcoming", count: steps.length },
-          { status: "past", count: activities.length },
-        ]}
+      <OptionFilter
+        label={t("activities.overview.filter.label")}
+        options={kinds.map((kind) => ({
+          value: kind,
+          count: counts?.[kind],
+          label: t(`activities.overview.filter.${kind}`),
+        }))}
         selected={show}
-        onSelect={(selected) =>
-          void navigate({ search: { show: selected ?? undefined }, replace: true })
-        }
-        statusLabel={(status) => t(`activities.overview.filter.${status}`)}
+        onSelect={(kind) => void navigate({ search: { show: kind }, replace: true })}
       />
-      {show !== "past" && (
-        <Section title={t("activities.overview.upcoming")} headingLevel={2}>
-          <UpcomingStepList steps={steps} />
-        </Section>
-      )}
-      {show !== "upcoming" && (
-        <Section title={t("activities.overview.past")} headingLevel={2}>
-          <PastActivityList activities={activities} />
-        </Section>
-      )}
+      <PagedActivities key={show} phaseId={phase.id} kind={show} />
     </>
+  );
+}
+
+function PagedActivities({ phaseId, kind }: { phaseId: string; kind: ActivityKind }) {
+  const { t } = useTranslation();
+  const activities = usePhaseActivities(phaseId, kind);
+  const loadMore = nextPageLoader(activities);
+  const List = lists[kind];
+
+  return (
+    <ActivitiesLoader query={activities} headingLevel={2}>
+      {(loaded) => (
+        <>
+          <div className={styles.list}>
+            <List activities={loaded} />
+            {loadMore && <EndTrigger onReached={loadMore} />}
+          </div>
+          <NextPageStatus
+            query={activities}
+            texts={{
+              loadingMore: t("activities.loadingMore"),
+              loadMoreError: t("activities.loadMoreError", { returnObjects: true }),
+            }}
+          />
+        </>
+      )}
+    </ActivitiesLoader>
   );
 }
