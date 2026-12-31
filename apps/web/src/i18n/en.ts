@@ -311,6 +311,44 @@ export const en = {
       editTitle: "Edit terms",
       remove: "Remove terms",
     },
+    nextStep: {
+      since: {
+        today: "since today",
+        yesterday: "since yesterday",
+        date: "since {{date}}",
+      },
+      offer: {
+        title: "Open offer",
+        undated:
+          "You have had an open offer {{since}}. Decide whether you want to accept the offer.",
+        due: "You have had an open offer {{since}}. Decide by {{date}} whether you want to accept the offer.",
+        overdue: "The response deadline for your offer passed on {{date}}. Record how you decided.",
+        action: "Add decision",
+      },
+      upcomingInterview: {
+        title: "Upcoming interview",
+        undated: "You arranged an interview but have not entered an appointment yet.",
+        due: "Your interview takes place on {{date}}.",
+        action: "Open appointment",
+      },
+      pastInterview: {
+        title: "How did your interview go?",
+        description: "Your interview was planned for {{date}}. Record what you discussed.",
+        action: "Add held interview",
+      },
+      task: {
+        title: "Open task",
+        undated: "You received a task that you have not submitted yet.",
+        due: "You received a task. Submit it by {{date}}.",
+        overdue: "The due date of your task passed on {{date}}. Record whether you submitted it.",
+        action: "Add submitted task",
+      },
+      documents: {
+        title: "Requested documents",
+        description: "The company requested further documents that you have not submitted yet.",
+        action: "Add submitted documents",
+      },
+    },
     adopt: {
       hint_one: "{{count}} value from activities differs from the details",
       hint_other: "{{count}} values from activities differ from the details",

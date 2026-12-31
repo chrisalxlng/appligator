@@ -6,6 +6,7 @@ export type ButtonVariant =
   | "surface"
   | "destructive"
   | "highlightSecondary"
+  | "infoSecondary"
   | "destructiveSecondary";
 
 export function buttonClassName(variant: ButtonVariant) {

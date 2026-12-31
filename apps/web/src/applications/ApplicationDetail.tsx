@@ -4,6 +4,7 @@ import { IconBriefcase2, IconMailbox, IconTag } from "@tabler/icons-react";
 import { Link } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
 import { ActivityLog } from "../activities/ActivityLog.tsx";
+import { NextStepHint } from "../activities/NextStepHint.tsx";
 import { DetailView, NotSpecified, Property } from "../collection/DetailView.tsx";
 import { DetailsSection } from "../details/DetailsSection.tsx";
 import { formatDate } from "../details/format.ts";
@@ -39,6 +40,7 @@ export function ApplicationDetail({ application }: { application: Application })
         </>
       }
     >
+      <NextStepHint application={application} />
       <DetailsSection details={application} />
       <ActivityLog application={application} />
     </DetailView>
