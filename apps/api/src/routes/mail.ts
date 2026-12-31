@@ -21,6 +21,7 @@ import { aiErrorStatus, toAiErrorCode } from "../ai/aiError.ts";
 import type { SecretCipher } from "../crypto/secretCipher.ts";
 import {
   applications,
+  jobs,
   mailAccounts,
   mailAssignments,
   mailMessages,
@@ -286,17 +287,20 @@ export const mailRoutes: FastifyPluginAsyncZod<MailOptions> = async (
           suggestion: mailMessages.suggestion,
           createdAt: mailMessages.createdAt,
           application: { id: applications.id, position: applications.position },
+          phaseId: jobs.phaseId,
         })
         .from(mailMessages)
         .leftJoin(applications, eq(applications.id, mailMessages.applicationId))
+        .leftJoin(jobs, eq(jobs.id, applications.jobId))
         .where(ownMessage(request.params.id, request.userId));
       if (!row) return reply.code(404).send({ error: "Not Found" });
 
-      const { content, createdAt, ...message } = row;
+      const { content, createdAt, application, phaseId, ...message } = row;
       const suggestion = await resolveSuggestion(row.suggestion, request.userId);
       return {
         ...message,
         ...content,
+        application: application && phaseId ? { ...application, phaseId } : null,
         hasSuggestion: suggestion !== null,
         suggestion,
         createdAt: createdAt.toISOString(),

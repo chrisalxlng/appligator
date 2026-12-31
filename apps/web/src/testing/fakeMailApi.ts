@@ -7,6 +7,7 @@ import {
   type MailMessage,
 } from "@appligator/shared";
 import { vi } from "vite-plus/test";
+import { activePhaseId } from "./fakeApi.ts";
 
 export const mailAccountFixture: MailAccount = {
   host: "imap.example.com",
@@ -104,7 +105,11 @@ export function createFakeMailApi(
     }
     update({
       status: "assigned",
-      application: { id: assignment!.applicationId, position: "Assigned application" },
+      application: {
+        id: assignment!.applicationId,
+        position: "Assigned application",
+        phaseId: activePhaseId,
+      },
       suggestion: null,
       hasSuggestion: false,
     });

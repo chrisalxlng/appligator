@@ -11,6 +11,11 @@ import {
 import { renderApp } from "../testing/renderApp.tsx";
 
 const application = applicationFor(jobFixture);
+const linkedApplication = {
+  id: application.id,
+  position: application.position,
+  phaseId: application.phaseId,
+};
 const messagePath = `/emails/${mailMessageFixture.id}`;
 const newMail = {
   ...mailMessageFixture,
@@ -410,7 +415,7 @@ test("undoes an automatic assignment after a confirmation", async () => {
     {
       ...mailMessageFixture,
       status: "autoAssigned",
-      application: { id: application.id, position: "Automatic position" },
+      application: { ...linkedApplication, position: "Automatic position" },
     },
   ]);
   renderApp(messagePath);
@@ -438,7 +443,6 @@ test.each([
 ] as const)(
   "confirms %s even if the list reloads slower than the email",
   async (_action, status, button, toast) => {
-    const linkedApplication = { id: application.id, position: application.position };
     const api = createFakeMailApi(mailAccountFixture, [
       {
         ...mailMessageFixture,
@@ -477,7 +481,7 @@ test("reloads the status of the job after undoing an assignment", async () => {
     {
       ...mailMessageFixture,
       status: "assigned",
-      application: { id: application.id, position: application.position },
+      application: linkedApplication,
     },
   ]);
   const jobPath = `/jobs/${jobFixture.id}`;

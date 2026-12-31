@@ -8,6 +8,8 @@ import { NextStepHint } from "../activities/NextStepHint.tsx";
 import { DetailView, NotSpecified, Property } from "../collection/DetailView.tsx";
 import { DetailsSection } from "../details/DetailsSection.tsx";
 import { formatDate } from "../details/format.ts";
+import { useIsPhaseCompleted } from "../phases/PhaseSelection.tsx";
+import { useSelectPhaseOf } from "../phases/useSelectPhaseOf.ts";
 import { ApplicationActions } from "./ApplicationActions.tsx";
 import { useMarkApplicationViewed } from "./applicationQueries.ts";
 import { useApplicationStatus } from "./useApplicationStatus.ts";
@@ -16,12 +18,14 @@ export function ApplicationDetail({ application }: { application: Application })
   const { t, i18n } = useTranslation();
   const status = useApplicationStatus()(application.status);
   useMarkApplicationViewed(application);
+  useSelectPhaseOf(application);
+  const isArchived = useIsPhaseCompleted(application.phaseId);
 
   return (
     <DetailView
-      company={application.company}
-      position={application.position}
-      actions={<ApplicationActions application={application} />}
+      subtitle={application.company}
+      title={application.position}
+      actions={!isArchived && <ApplicationActions application={application} />}
       properties={
         <>
           <Property icon={IconTag} label={t("applications.properties.status")}>
@@ -42,9 +46,9 @@ export function ApplicationDetail({ application }: { application: Application })
         </>
       }
     >
-      <NextStepHint application={application} />
+      {!isArchived && <NextStepHint application={application} />}
       <DetailsSection details={application} />
-      <ActivityLog application={application} />
+      <ActivityLog application={application} readOnly={isArchived} />
     </DetailView>
   );
 }

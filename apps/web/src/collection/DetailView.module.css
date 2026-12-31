@@ -13,11 +13,11 @@
   gap: var(--spacing-2);
 }
 
-.company {
+.subtitle {
   color: var(--text-secondary);
 }
 
-.position {
+.title {
   font: var(--font-heading-l);
   letter-spacing: var(--tracking-heading-l);
 }

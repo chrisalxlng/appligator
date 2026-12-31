@@ -1,10 +1,10 @@
 import type { MailMessage } from "@appligator/shared";
 import { Button, ConfirmDialog, IconButton, Menu, MenuItem, useSuccessToast } from "@appligator/ui";
 import { IconDots, IconX } from "@tabler/icons-react";
-import { useState, type ReactNode } from "react";
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import detailActionsStyles from "../collection/DetailActions.module.css";
-import { FloatingActions } from "../shell/FloatingActions.tsx";
+import { ResponsiveActions } from "../collection/ResponsiveActions.tsx";
+import { useIsPhaseCompleted } from "../phases/PhaseSelection.tsx";
 import { useIsDesktop } from "../shell/useMediaQuery.ts";
 import { useShortcutHints } from "../shortcuts/useShortcutHints.ts";
 import { AssignMailPicker } from "./AssignMailPicker.tsx";
@@ -12,16 +12,8 @@ import { useDismissMailMessage, useUnassignMailMessage } from "./mailQueries.ts"
 
 export function MailMessageActions({ message }: { message: MailMessage }) {
   const isAssigned = message.status === "assigned" || message.status === "autoAssigned";
+  if (useIsPhaseCompleted(message.application?.phaseId)) return null;
   return isAssigned ? <UnassignAction message={message} /> : <OpenActions message={message} />;
-}
-
-function Actions({ children }: { children: ReactNode }) {
-  const isDesktop = useIsDesktop();
-  return isDesktop ? (
-    <div className={detailActionsStyles.actions}>{children}</div>
-  ) : (
-    <FloatingActions>{children}</FloatingActions>
-  );
 }
 
 function UnassignAction({ message }: { message: MailMessage }) {
@@ -44,17 +36,19 @@ function UnassignAction({ message }: { message: MailMessage }) {
 
   return (
     <>
-      <Actions>
-        <Button
-          variant="surface"
-          onClick={() => {
-            unassign.reset();
-            setIsConfirming(true);
-          }}
-        >
-          {t("emails.unassign.action")}
-        </Button>
-      </Actions>
+      <ResponsiveActions
+        primaryAction={
+          <Button
+            variant="surface"
+            onClick={() => {
+              unassign.reset();
+              setIsConfirming(true);
+            }}
+          >
+            {t("emails.unassign.action")}
+          </Button>
+        }
+      />
       <ConfirmDialog
         open={isConfirming}
         onOpenChange={setIsConfirming}
@@ -97,27 +91,32 @@ function OpenActions({ message }: { message: MailMessage }) {
 
   return (
     <>
-      <Actions>
-        {canDismiss && !isDesktop && (
-          <Menu
-            trigger={
-              <IconButton variant="surface" label={t("common.moreActions")}>
-                <IconDots size={20} stroke={2.4} aria-hidden />
-              </IconButton>
-            }
-          >
-            <MenuItem icon={<IconX size={18} stroke={2} aria-hidden />} onClick={askToDismiss}>
+      <ResponsiveActions
+        primaryAction={<AssignMailPicker key={message.id} message={message} />}
+        secondaryAction={
+          canDismiss && (
+            <Button variant="surface" onClick={askToDismiss}>
               {t("emails.dismiss.action")}
-            </MenuItem>
-          </Menu>
-        )}
-        <AssignMailPicker key={message.id} message={message} />
-        {canDismiss && isDesktop && (
-          <Button variant="surface" onClick={askToDismiss}>
-            {t("emails.dismiss.action")}
-          </Button>
-        )}
-      </Actions>
+            </Button>
+          )
+        }
+        menu={
+          canDismiss &&
+          !isDesktop && (
+            <Menu
+              trigger={
+                <IconButton variant="surface" label={t("common.moreActions")}>
+                  <IconDots size={20} stroke={2.4} aria-hidden />
+                </IconButton>
+              }
+            >
+              <MenuItem icon={<IconX size={18} stroke={2} aria-hidden />} onClick={askToDismiss}>
+                {t("emails.dismiss.action")}
+              </MenuItem>
+            </Menu>
+          )
+        }
+      />
       <ConfirmDialog
         open={isConfirmingDismiss}
         onOpenChange={setIsConfirmingDismiss}

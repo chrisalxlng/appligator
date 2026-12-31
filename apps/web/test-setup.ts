@@ -7,6 +7,7 @@ import { FakeIntersectionObserver } from "./src/testing/fakeIntersectionObserver
 afterEach(() => {
   cleanup();
   localStorage.clear();
+  sessionStorage.clear();
 });
 
 vi.stubGlobal(

@@ -1,4 +1,4 @@
-import type { ApplicationStatus } from "@appligator/shared";
+import type { ApplicationStatus, Phase } from "@appligator/shared";
 import { Link, useParams } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
 import { JobPicker } from "../applications/JobPicker.tsx";
@@ -9,14 +9,26 @@ import { CollectionPage } from "../collection/CollectionPage.tsx";
 import { StatusFilter } from "../collection/StatusFilter.tsx";
 import { usePinnedCollapsed } from "../collection/usePinnedCollapsed.ts";
 import { useStatusFilter } from "../collection/useStatusFilter.ts";
+import { PhaseContent } from "../phases/PhaseContent.tsx";
 
 export function ApplicationsPage() {
   const { t } = useTranslation();
+
+  return (
+    <PhaseContent title={t("navigation.applications")}>
+      {(phase) => <ApplicationsOfPhase key={phase.id} phase={phase} />}
+    </PhaseContent>
+  );
+}
+
+function ApplicationsOfPhase({ phase }: { phase: Phase }) {
+  const { t } = useTranslation();
+  const isActive = phase.completedAt === null;
   const [pinnedCollapsed, setPinnedCollapsed] = usePinnedCollapsed("applications");
   const { applicationId } = useParams({ strict: false });
-  const statusCounts = useApplicationStatusCounts();
+  const statusCounts = useApplicationStatusCounts(phase.id);
   const [status, setStatus] = useStatusFilter<ApplicationStatus>(statusCounts.data);
-  const applications = useApplications(status);
+  const applications = useApplications(phase.id, status);
   const applicationStatus = useApplicationStatus();
 
   return (
@@ -27,11 +39,13 @@ export function ApplicationsPage() {
         loadingMore: t("applications.loadingMore"),
         loadError: t("applications.loadError", { returnObjects: true }),
         loadMoreError: t("applications.loadMoreError", { returnObjects: true }),
-        empty: t("applications.empty", { returnObjects: true }),
+        empty: t(isActive ? "applications.empty" : "applications.emptyArchive", {
+          returnObjects: true,
+        }),
       }}
       query={applications}
       openedId={applicationId}
-      action={<JobPicker />}
+      action={isActive && <JobPicker />}
       filter={
         <StatusFilter
           counts={statusCounts.data ?? []}

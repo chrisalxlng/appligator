@@ -25,8 +25,8 @@ export function MailMessageDetail({ message }: { message: MailMessage }) {
 
   return (
     <DetailView
-      company={counterpartOf(message)}
-      position={message.subject || t("attachments.email.noSubject")}
+      subtitle={counterpartOf(message)}
+      title={message.subject || t("attachments.email.noSubject")}
       actions={<MailMessageActions message={message} />}
       properties={
         <>

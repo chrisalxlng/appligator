@@ -17,12 +17,14 @@ import { createActivitiesApi } from "../activities/activitiesApi.ts";
 import { fileIdsOf } from "../attachments/attachments.ts";
 import { useMarkViewed } from "../collection/useMarkViewed.ts";
 import { invalidateJobCollections, jobKeys } from "../jobs/jobQueries.ts";
+import { phasesKey } from "../phases/phaseKeys.ts";
 import { createApplicationsApi } from "./applicationsApi.ts";
 
 export const applicationKeys = {
-  list: (status: ApplicationStatus | null) => ["applications", "list", status] as const,
+  list: (phaseId: string, status: ApplicationStatus | null) =>
+    ["applications", "list", phaseId, status] as const,
   search: (search: string) => ["applications", "search", search] as const,
-  statusCounts: ["applications", "status-counts"] as const,
+  statusCounts: (phaseId: string) => ["applications", "status-counts", phaseId] as const,
   detail: (id: string) => ["applications", "detail", id] as const,
   activities: (id: string) => ["applications", "detail", id, "activities"] as const,
 };
@@ -31,7 +33,8 @@ function invalidateCollections(queryClient: QueryClient) {
   return Promise.all([
     queryClient.invalidateQueries({ queryKey: ["applications", "list"] }),
     queryClient.invalidateQueries({ queryKey: ["applications", "search"] }),
-    queryClient.invalidateQueries({ queryKey: applicationKeys.statusCounts }),
+    queryClient.invalidateQueries({ queryKey: ["applications", "status-counts"] }),
+    queryClient.invalidateQueries({ queryKey: phasesKey }),
   ]);
 }
 
@@ -72,22 +75,22 @@ export function useApplicationSearch(search: string) {
   });
 }
 
-export function useApplications(status: ApplicationStatus | null = null) {
+export function useApplications(phaseId: string, status: ApplicationStatus | null = null) {
   const applicationsApi = useApplicationsApi();
   return useInfiniteQuery({
-    queryKey: applicationKeys.list(status),
-    queryFn: ({ pageParam }) => applicationsApi.list(pageParam, status),
+    queryKey: applicationKeys.list(phaseId, status),
+    queryFn: ({ pageParam }) => applicationsApi.list(phaseId, pageParam, status),
     initialPageParam: null as string | null,
     getNextPageParam: (lastPage) => lastPage.nextCursor,
     select: (data) => data.pages.flatMap((page) => page.items),
   });
 }
 
-export function useApplicationStatusCounts() {
+export function useApplicationStatusCounts(phaseId: string) {
   const applicationsApi = useApplicationsApi();
   return useQuery({
-    queryKey: applicationKeys.statusCounts,
-    queryFn: applicationsApi.statusCounts,
+    queryKey: applicationKeys.statusCounts(phaseId),
+    queryFn: () => applicationsApi.statusCounts(phaseId),
   });
 }
 

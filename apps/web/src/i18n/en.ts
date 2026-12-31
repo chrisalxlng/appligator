@@ -63,6 +63,10 @@ export const en = {
       title: "More jobs could not be loaded",
       description: "Check your connection and try again.",
     },
+    emptyArchive: {
+      title: "No jobs",
+      description: "This application phase has no jobs.",
+    },
     empty: {
       title: "No jobs yet",
       description: "Add your first job.",
@@ -138,6 +142,10 @@ export const en = {
     loadMoreError: {
       title: "More applications could not be loaded",
       description: "Check your connection and try again.",
+    },
+    emptyArchive: {
+      title: "No applications",
+      description: "This application phase has no applications.",
     },
     empty: {
       title: "No applications yet",
@@ -634,6 +642,66 @@ export const en = {
   },
   shortcuts: {
     submit: "Ctrl+Enter",
+  },
+  phases: {
+    activePhase: "Active application phase",
+    archivedPhase: "Archived application phase",
+    active: "Active",
+    name: "Name",
+    jobCount_one: "{{count}} job",
+    jobCount_other: "{{count}} jobs",
+    applicationCount_one: "{{count}} application",
+    applicationCount_other: "{{count}} applications",
+    properties: {
+      start: "Start",
+      period: "Period",
+      jobs: "Jobs",
+      applications: "Applications",
+    },
+    loading: "Loading application phases …",
+    loadError: {
+      title: "The application phases could not be loaded",
+      description: "Check your connection and try again.",
+    },
+    empty: {
+      title: "No application phase yet",
+      description:
+        "Start your job search with an application phase. It holds all jobs and applications.",
+    },
+    picker: {
+      open: "Select application phase, currently {{name}}",
+      title: "Select application phase",
+      search: "Search application phases",
+      searchPlaceholder: "Search application phases …",
+      noMatches: "No application phase found for “{{search}}”.",
+      selected: "selected",
+    },
+    addTitle: "Add application phase",
+    addSubmit: "Add",
+    edit: "Edit",
+    editTitle: "Edit application phase",
+    editSubmit: "Update",
+    saveError: "The application phase could not be saved. Please try again.",
+    toast: {
+      added: "Application phase added",
+      updated: "Application phase updated",
+      completed: "Application phase completed",
+    },
+    complete: {
+      action: "Complete",
+      title: "Complete the active application phase?",
+      beforeNext:
+        "To start a new application phase, your current phase “{{name}}” will be completed and archived.",
+      archive: "Your current phase “{{name}}” will be completed and archived.",
+      pendingApplications_one:
+        "<strong>{{count}} pending application</strong> of this phase automatically gets the status “No response”.",
+      pendingApplications_other:
+        "All <strong>{{count}} pending applications</strong> of this phase automatically get the status “No response”.",
+      final: "This action is final and can't be undone.",
+      confirm: "Complete",
+      cancel: "Cancel",
+      error: "The application phase could not be completed. Please try again.",
+    },
   },
   account: {
     openMenu: "Open account menu of {{name}}",

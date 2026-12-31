@@ -76,6 +76,14 @@
   letter-spacing: var(--tracking-label-m);
 }
 
+.date {
+  flex-shrink: 0;
+  padding-block: var(--spacing-1-5);
+  color: var(--text-secondary);
+  font: var(--font-label-s);
+  letter-spacing: var(--tracking-label-s);
+}
+
 .edit {
   display: inline-flex;
   flex-shrink: 0;

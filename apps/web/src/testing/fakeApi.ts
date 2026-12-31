@@ -3,12 +3,15 @@ import {
   applicationStatusOf,
   isSpecifiedDetail,
   jobStatuses,
+  pendingApplicationStatuses,
   type Activity,
   type ActivityInput,
   type Application,
   type ApplicationCreate,
   type ApplicationInput,
   type Job,
+  type Phase,
+  type PhaseCreate,
   type PinInput,
   type JobInput,
 } from "@appligator/shared";
@@ -17,10 +20,23 @@ import { vi } from "vite-plus/test";
 interface RecordedRequest {
   method: string;
   path: string;
-  body?: JobInput & ApplicationInput & ApplicationCreate & PinInput & ActivityInput;
+  body?: JobInput & ApplicationInput & ApplicationCreate & PinInput & ActivityInput & PhaseCreate;
 }
 
 export const activePhaseId = "3b0d5c7e-2f64-4c1b-8d0e-6a7b8c9d0e1f";
+
+export function phaseWith(overrides: Partial<Phase> = {}): Phase {
+  return {
+    id: activePhaseId,
+    name: null,
+    startedAt: "2026-10-17T09:00:00.000Z",
+    completedAt: null,
+    jobCount: 0,
+    applicationCount: 0,
+    pendingApplicationCount: 0,
+    ...overrides,
+  };
+}
 
 export const jobFixture: Job = {
   phaseId: activePhaseId,
@@ -110,6 +126,11 @@ function json(data: unknown, status = 200) {
   return Response.json(data, { status });
 }
 
+function isInPhase(searchParams: URLSearchParams) {
+  const phaseId = searchParams.get("phaseId");
+  return (item: { phaseId: string }) => !phaseId || item.phaseId === phaseId;
+}
+
 function pinnedFirst<Item extends { pinned: boolean }>(items: Item[]) {
   return items.toSorted((a, b) => Number(b.pinned) - Number(a.pinned));
 }
@@ -134,7 +155,10 @@ export function createFakeApi(
   initialJobs: Job[] = [],
   initialApplications: Application[] = [],
   initialActivities: Record<string, Activity[]> = {},
+  initialPhases: Phase[] = [phaseWith()],
 ) {
+  let phases = [...initialPhases];
+  let phasesFail = false;
   let jobs = [...initialJobs];
   let applications = [...initialApplications];
   const activities = new Map(
@@ -160,11 +184,48 @@ export function createFakeApi(
     };
   }
 
+  function withCounts(phase: Phase): Phase {
+    const ofPhase = applications
+      .filter(({ phaseId }) => phaseId === phase.id)
+      .map(withDerivedFields);
+    const isPending = ({ status }: Application) =>
+      pendingApplicationStatuses.some((pending) => pending === status);
+    return {
+      ...phase,
+      jobCount: jobs.filter(({ phaseId }) => phaseId === phase.id).length,
+      applicationCount: ofPhase.length,
+      pendingApplicationCount: ofPhase.filter(isPending).length,
+    };
+  }
+
+  function handlePhases(method: string, pathname: string, body?: PhaseCreate) {
+    const now = new Date().toISOString();
+    const complete = (id: string) => {
+      phases = phases.map((phase) => (phase.id === id ? { ...phase, completedAt: now } : phase));
+    };
+    if (method === "GET") return json(phases.map(withCounts));
+    if (pathname === "/phases") {
+      const active = phases.find(({ completedAt }) => completedAt === null);
+      if (active) complete(active.id);
+      const created = phaseWith({ id: crypto.randomUUID(), name: body!.name, startedAt: now });
+      phases = [created, ...phases];
+      return json(created, 201);
+    }
+
+    const [, , id, action] = pathname.split("/");
+    if (action === "completion") complete(id!);
+    else {
+      phases = phases.map((phase) => (phase.id === id ? { ...phase, name: body!.name } : phase));
+    }
+    return json(withCounts(phases.find((phase) => phase.id === id)!));
+  }
+
   function listJobs(searchParams: URLSearchParams) {
     const status = searchParams.get("status");
     const search = searchParams.get("search")?.toLowerCase() ?? "";
     const matches = pinnedFirst(jobs)
       .map(withStatus)
+      .filter(isInPhase(searchParams))
       .filter((job) => !status || job.status === status)
       .filter((job) => `${job.company} ${job.position}`.toLowerCase().includes(search));
     const limit = Number(searchParams.get("limit") ?? fakePageSize);
@@ -185,9 +246,9 @@ export function createFakeApi(
 
   function listApplications(searchParams: URLSearchParams) {
     const status = searchParams.get("status");
-    const matches = pinnedFirst(applications.map(withDerivedFields)).filter(
-      (application) => !status || application.status === status,
-    );
+    const matches = pinnedFirst(applications.map(withDerivedFields))
+      .filter(isInPhase(searchParams))
+      .filter((application) => !status || application.status === status);
     const { pageItems, nextCursor } = page(matches, searchParams.get("cursor"), fakePageSize);
     return {
       items: pageItems.map(({ id, company, position, status, isNew, pinned, createdAt }) => ({
@@ -212,7 +273,7 @@ export function createFakeApi(
     const now = new Date().toISOString();
     if (pathname === "/jobs" && method === "GET") return json(listJobs(searchParams));
     if (pathname === "/jobs/status-counts") {
-      return json(countByStatus(jobs.map(withStatus), jobStatuses));
+      return json(countByStatus(jobs.filter(isInPhase(searchParams)).map(withStatus), jobStatuses));
     }
     if (pathname === "/jobs" && method === "POST") {
       const created: Job = {
@@ -260,7 +321,12 @@ export function createFakeApi(
       return json(listApplications(searchParams));
     }
     if (pathname === "/applications/status-counts") {
-      return json(countByStatus(applications.map(withDerivedFields), applicationStatuses));
+      return json(
+        countByStatus(
+          applications.filter(isInPhase(searchParams)).map(withDerivedFields),
+          applicationStatuses,
+        ),
+      );
     }
     if (pathname === "/applications" && method === "POST") {
       const job = jobs.find((current) => current.id === body!.jobId);
@@ -434,6 +500,10 @@ export function createFakeApi(
     const { pathname, searchParams } = new URL(path, location.origin);
     // The navigation asks for the mailbox on every page.
     if (pathname === "/mail/account") return json(null);
+    // The sidebar asks for the phases on every page as well.
+    const isPhaseList = pathname === "/phases" && method === "GET";
+    if (isPhaseList && phasesFail) return new Response(null, { status: 500 });
+    if (isPhaseList) return handlePhases(method, pathname);
     const body = typeof init?.body === "string" ? JSON.parse(init.body) : undefined;
     requests.push({ method, path, body });
     await holds.get(method);
@@ -443,6 +513,7 @@ export function createFakeApi(
       return new Response(null, { status: failure.status });
     }
 
+    if (pathname.startsWith("/phases")) return handlePhases(method, pathname, body);
     return pathname.startsWith("/applications")
       ? handleApplications(method, pathname, searchParams, body)
       : handleJobs(method, pathname, searchParams, body);
@@ -461,7 +532,11 @@ export function createFakeApi(
     requestsWith: (method: string) => requests.filter((request) => request.method === method),
     failWith: (method: string, status: number, pathSuffix = "") =>
       failures.set(method, { status, pathSuffix }),
-    recover: () => failures.clear(),
+    failPhases: () => (phasesFail = true),
+    recover: () => {
+      failures.clear();
+      phasesFail = false;
+    },
     holdResponses: (method: string) => {
       let release = () => {};
       holds.set(method, new Promise<void>((resolve) => (release = resolve)));

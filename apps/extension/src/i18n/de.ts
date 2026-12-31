@@ -17,6 +17,7 @@ export const de: Translations = {
     unsupportedPage: "Von dieser Seite können keine Stellen übermittelt werden.",
     logout: "Abmelden",
     errors: {
+      noActivePhase: "Starte zuerst eine Bewerbungsphase in Appligator.",
       notConfigured: "Richte zuerst einen KI-Zugang in den Einstellungen von Appligator ein.",
       accessRejected:
         "Der Anbieter hat deinen KI-Zugang abgelehnt. Prüfe ihn in den Einstellungen.",
