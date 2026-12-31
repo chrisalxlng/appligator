@@ -20,6 +20,7 @@ import { idParamsSchema } from "./idParams.ts";
 import { notFoundSchema } from "./notFound.ts";
 import { afterCursor, cursorCreatedAt, pageOrder, pageQuerySchema, toPage } from "./pagination.ts";
 import { findActivePhaseId, inPhase, requireActivePhaseOfApplication } from "./phaseAccess.ts";
+import { phaseQuerySchema } from "./phaseQuery.ts";
 import { fromSalaryColumns, toSalaryColumns } from "./salaryColumns.ts";
 import { matchesSearch } from "./search.ts";
 import { sortByStatus } from "./statusCounts.ts";
@@ -27,12 +28,11 @@ import { sortByStatus } from "./statusCounts.ts";
 type ApplicationRow = typeof applications.$inferSelect;
 
 const applicationListQuerySchema = pageQuerySchema.extend({
-  phaseId: z.uuid().optional(),
+  ...phaseQuerySchema.shape,
   status: z.enum(applicationStatuses).optional(),
   search: z.string().trim().max(200).optional(),
 });
 
-const phaseQuerySchema = z.object({ phaseId: z.uuid().optional() });
 const notApplicableSchema = z.object({ error: z.enum(["alreadyApplied", "phaseCompleted"]) });
 
 const appliedAt = sql<Date | null>`(
