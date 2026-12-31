@@ -993,8 +993,6 @@ export const de: Translations = {
     },
     autoAssign: {
       action: "Automatisch zuordnen",
-      description: "Über Antworten und Absender erkennen",
-      descriptionWithAi: "Über Antworten, Absender und KI erkennen",
       suggested: "KI-Vorschlag erstellt",
       dismissed: "Als irrelevant verworfen",
       unassigned: "Keine passende Bewerbung erkannt",

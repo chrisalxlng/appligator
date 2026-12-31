@@ -1,7 +1,6 @@
 import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, expect, test, vi } from "vite-plus/test";
-import { aiSettingsFixture, createFakeAiApi } from "../testing/fakeAiApi.ts";
 import { activePhaseId, applicationFor, createFakeApi, jobFixture } from "../testing/fakeApi.ts";
 import {
   createFakeMailApi,
@@ -603,7 +602,7 @@ test("offers the automatic assignment as the first option until the user searche
   const popover = await screen.findByRole("dialog", { name: "Assign to application" });
   const options = await within(popover).findAllByRole("option");
 
-  expect(options[0]).toHaveTextContent("Assign automaticallyDetect through replies and senders");
+  expect(options[0]?.textContent).toBe("Assign automatically");
   expect(options[1]).toHaveTextContent(application.position);
 
   await userEvent.type(within(popover).getByRole("combobox"), "Lead");
@@ -611,30 +610,6 @@ test("offers the automatic assignment as the first option until the user searche
   await waitFor(() =>
     expect(within(popover).queryByRole("option", { name: /^Assign automatically/ })).toBeNull(),
   );
-});
-
-test("mentions the AI in the automatic option when the user agreed to it", async () => {
-  createFakeAiApi(aiSettingsFixture);
-  createFakeMailApi({ ...mailAccountFixture, aiAssignment: true }, [mailMessageFixture]);
-  renderApp(messagePath);
-
-  await userEvent.click(await screen.findByRole("button", { name: "Assign to application" }));
-
-  expect(await screen.findByRole("option", { name: /senders and AI/ })).toBeInTheDocument();
-});
-
-test("leaves the AI out of the automatic option without an AI access", async () => {
-  createFakeAiApi();
-  createFakeMailApi({ ...mailAccountFixture, aiAssignment: true }, [mailMessageFixture]);
-  renderApp(messagePath);
-
-  await userEvent.click(await screen.findByRole("button", { name: "Assign to application" }));
-
-  expect(
-    await screen.findByRole("option", {
-      name: /^Assign automaticallyDetect through replies and senders$/,
-    }),
-  ).toBeInTheDocument();
 });
 
 test("shows the own text of a reply and the earlier messages on request", async () => {

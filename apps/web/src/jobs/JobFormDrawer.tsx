@@ -33,9 +33,16 @@ interface JobFormDrawerProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   onSaved?: (job: Job) => void;
+  finalFocus?: RefObject<HTMLElement | null> | false;
 }
 
-export function JobFormDrawer({ job, open, onOpenChange, onSaved }: JobFormDrawerProps) {
+export function JobFormDrawer({
+  job,
+  open,
+  onOpenChange,
+  onSaved,
+  finalFocus,
+}: JobFormDrawerProps) {
   const { t } = useTranslation();
   const firstFieldRef = useRef<HTMLInputElement>(null);
   const showSuccess = useSuccessToast();
@@ -53,6 +60,7 @@ export function JobFormDrawer({ job, open, onOpenChange, onSaved }: JobFormDrawe
       open={open}
       onOpenChange={onOpenChange}
       initialFocus={job ? undefined : firstFieldRef}
+      finalFocus={finalFocus}
     >
       <JobForm job={job} firstFieldRef={firstFieldRef} onSaved={handleSaved} />
     </Drawer>

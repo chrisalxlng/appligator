@@ -116,7 +116,7 @@ test("shows that an application does not exist", async () => {
   );
 });
 
-test("offers the open jobs, newest first, with the first one highlighted", async () => {
+test("offers to add a job before the open jobs, newest first", async () => {
   createFakeApi([jobFixture, olderJob, oldestJob], [application]);
   renderApp("/applications");
 
@@ -126,6 +126,7 @@ test("offers the open jobs, newest first, with the first one highlighted", async
   await waitFor(() => expect(search).toHaveFocus());
   const options = await within(picker).findAllByRole("option");
   expect(options.map((option) => option.textContent)).toEqual([
+    "Add job",
     "Frontend DeveloperInitech GmbH • Yesterday",
     expect.stringMatching(/^Junior DeveloperServiceware SE • /),
   ]);
@@ -144,7 +145,7 @@ test("applies for the highlighted job with Enter and opens the application", asy
   const picker = await openPicker();
   await within(picker).findAllByRole("option");
 
-  await userEvent.keyboard("{ArrowDown}{Enter}");
+  await userEvent.keyboard("{ArrowDown}{ArrowDown}{Enter}");
   expect(await screen.findByRole("dialog", { name: "Apply" })).toHaveTextContent(
     "JobFrontend DeveloperInitech GmbH",
   );
@@ -186,13 +187,42 @@ test("explains when no open job matches the search", async () => {
   expect(await within(picker).findByText("No open job matches “xyz”.")).toBeInTheDocument();
 });
 
-test("explains when there are no open jobs", async () => {
+test("offers to add a job when there are no open jobs", async () => {
   createFakeApi([jobFixture], [application]);
   renderApp("/applications");
   const picker = await openPicker();
 
   expect(await within(picker).findByText("No open jobs")).toBeInTheDocument();
   expect(within(picker).queryByRole("option")).not.toBeInTheDocument();
+  await userEvent.click(within(picker).getByRole("button", { name: "Add job" }));
+
+  const jobDrawer = await screen.findByRole("dialog", { name: "Add job" });
+  await userEvent.click(within(jobDrawer).getByRole("button", { name: "Close" }));
+
+  await waitFor(() => expect(screen.getByRole("button", { name: "Apply" })).toHaveFocus());
+});
+
+test("adds a job from the picker and goes on with the application for it", async () => {
+  const api = createFakeApi([jobFixture]);
+  renderApp("/applications");
+  const picker = await openPicker();
+
+  await userEvent.click(await within(picker).findByRole("option", { name: "Add job" }));
+  const jobDrawer = await screen.findByRole("dialog", { name: "Add job" });
+  await waitFor(() =>
+    expect(within(jobDrawer).getByRole("textbox", { name: "Link" })).toHaveFocus(),
+  );
+  await userEvent.type(within(jobDrawer).getByRole("textbox", { name: "Company" }), "Initech GmbH");
+  await userEvent.type(within(jobDrawer).getByRole("textbox", { name: "Position" }), "Tester");
+  await userEvent.click(within(jobDrawer).getByRole("button", { name: "Add" }));
+
+  const applyDrawer = await screen.findByRole("dialog", { name: "Apply" });
+  await waitFor(() => expect(applyDrawer).toHaveTextContent("JobTesterInitech GmbH"));
+  await waitFor(() =>
+    expect(screen.queryByRole("dialog", { name: "Add job" })).not.toBeInTheDocument(),
+  );
+  await waitFor(() => expect(applyDrawer).toContainElement(document.activeElement as HTMLElement));
+  expect(api.requestsWith("POST")).toHaveLength(1);
 });
 
 test("keeps the apply drawer open and shows an error when applying fails", async () => {
@@ -326,7 +356,7 @@ test("moves the focus into the application drawer after choosing a job with Ente
   const picker = await openPicker();
   await within(picker).findAllByRole("option");
 
-  await userEvent.keyboard("{Enter}");
+  await userEvent.keyboard("{ArrowDown}{Enter}");
 
   const drawer = await screen.findByRole("dialog", { name: "Apply" });
   await within(drawer).findByRole("button", { name: /Apply/ });
@@ -345,7 +375,7 @@ test("returns the focus to the apply button when the application drawer is close
   renderApp("/applications");
   const picker = await openPicker();
   await within(picker).findAllByRole("option");
-  await userEvent.keyboard("{Enter}");
+  await userEvent.keyboard("{ArrowDown}{Enter}");
   const drawer = await screen.findByRole("dialog", { name: "Apply" });
 
   await userEvent.click(within(drawer).getByRole("button", { name: "Close" }));

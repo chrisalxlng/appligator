@@ -4,6 +4,7 @@ import { IconCheck, IconChevronDown } from "@tabler/icons-react";
 import { useNavigate, useParams } from "@tanstack/react-router";
 import { useRef, useState, type RefObject } from "react";
 import { useTranslation } from "react-i18next";
+import pickerStyles from "../picker/picker.module.css";
 import { PickerPopup } from "../picker/PickerPopup.tsx";
 import { SidebarButton } from "../shell/SidebarButton.tsx";
 import a11y from "../styles/visuallyHidden.module.css";
@@ -99,7 +100,7 @@ function PhaseSearch({ inputRef, selectedId, onSelect, onAdd }: PhaseSearchProps
       itemKey={(option) => (option === addOption ? option : option.id)}
       renderItem={(option) =>
         option === addOption ? (
-          <span className={styles.add}>{t("phases.addTitle")}</span>
+          <span className={pickerStyles.action}>{t("phases.addTitle")}</span>
         ) : (
           <PhaseOption phase={option} isSelected={option.id === selectedId} />
         )
