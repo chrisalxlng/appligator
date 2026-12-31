@@ -22,7 +22,7 @@ catalog:
   "@tabler/icons-react": ^3.56.0
   "@tanstack/react-query": ^5.108.6
   "@tanstack/react-router": ^1.171.0
-  "@testing-library/jest-dom": ^7.0.1
+  "@testing-library/jest-dom": ^8.0.0
   "@testing-library/react": ^16.3.3
   "@testing-library/user-event": ^14.6.14
   "@tiptap/extension-bubble-menu": ^3.35.2
