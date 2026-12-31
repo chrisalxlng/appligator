@@ -1,0 +1,74 @@
+.hint {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--spacing-4);
+  padding: var(--spacing-6);
+  border-radius: var(--radius-m);
+
+  &[data-tone="highlight"] {
+    --hint-description: var(--highlight-text-secondary);
+    --spinner-indicator: var(--highlight-separator);
+    --spinner-track: var(--highlight-fill);
+
+    background: var(--highlight-surface);
+    color: var(--highlight-text-primary);
+  }
+
+  &[data-tone="info"] {
+    --hint-description: var(--info-text-secondary);
+
+    background: var(--info-surface);
+    color: var(--info-text-primary);
+  }
+
+  &[data-tone="destructive"] {
+    --hint-description: var(--destructive-surface-text-secondary);
+
+    background: var(--destructive-surface);
+    color: var(--destructive-surface-text-primary);
+  }
+}
+
+.content {
+  display: flex;
+  flex: 1 1 240px;
+  align-items: flex-start;
+  gap: var(--spacing-2);
+  min-width: 0;
+
+  &:has(.description) {
+    flex-basis: 100%;
+  }
+
+  & > svg {
+    flex-shrink: 0;
+  }
+}
+
+.text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--spacing-3);
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.title {
+  font: var(--font-label-m);
+  letter-spacing: var(--tracking-label-m);
+}
+
+.description {
+  color: var(--hint-description);
+}
+
+/* Long labels wrap instead of overflowing the hint on narrow screens. */
+.action > button {
+  height: auto;
+  min-height: 40px;
+  padding-block: var(--spacing-2);
+  white-space: normal;
+}

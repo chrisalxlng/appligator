@@ -98,25 +98,25 @@ function OpenActions({ message }: { message: MailMessage }) {
   return (
     <>
       <Actions>
-        <AssignMailPicker key={message.id} message={message} />
-        {canDismiss &&
-          (isDesktop ? (
-            <Button variant="surface" onClick={askToDismiss}>
+        {canDismiss && !isDesktop && (
+          <Menu
+            trigger={
+              <IconButton variant="surface" label={t("common.moreActions")}>
+                <IconDots size={20} stroke={2.4} aria-hidden />
+              </IconButton>
+            }
+          >
+            <MenuItem icon={<IconX size={18} stroke={2} aria-hidden />} onClick={askToDismiss}>
               {t("emails.dismiss.action")}
-            </Button>
-          ) : (
-            <Menu
-              trigger={
-                <IconButton variant="surface" label={t("common.moreActions")}>
-                  <IconDots size={20} stroke={2.4} aria-hidden />
-                </IconButton>
-              }
-            >
-              <MenuItem icon={<IconX size={18} stroke={2} aria-hidden />} onClick={askToDismiss}>
-                {t("emails.dismiss.action")}
-              </MenuItem>
-            </Menu>
-          ))}
+            </MenuItem>
+          </Menu>
+        )}
+        <AssignMailPicker key={message.id} message={message} />
+        {canDismiss && isDesktop && (
+          <Button variant="surface" onClick={askToDismiss}>
+            {t("emails.dismiss.action")}
+          </Button>
+        )}
       </Actions>
       <ConfirmDialog
         open={isConfirmingDismiss}

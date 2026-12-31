@@ -1,8 +1,7 @@
 import { activityInputFromMail, type MailMessage } from "@appligator/shared";
-import { Button, useSuccessToast } from "@appligator/ui";
+import { Button, Hint, useSuccessToast } from "@appligator/ui";
 import { IconSparkles } from "@tabler/icons-react";
 import { useTranslation } from "react-i18next";
-import styles from "../activities/AdoptTerms.module.css";
 import formStyles from "../details/form.module.css";
 import { useAssignMailMessage } from "./mailQueries.ts";
 
@@ -31,18 +30,20 @@ export function MailSuggestionHint({
 
   return (
     <>
-      <div className={styles.hint}>
-        <IconSparkles size={20} stroke={2} aria-hidden />
-        <p className={styles.hintText}>
-          {t("emails.suggestion.hint", {
-            type: t(`activities.types.${activityType}.label`),
-            position: application.position,
-          })}
-        </p>
-        <Button variant="highlightSecondary" pending={assign.isPending} onClick={accept}>
-          {t("emails.suggestion.accept")}
-        </Button>
-      </div>
+      <Hint
+        tone="highlight"
+        icon={<IconSparkles size={20} stroke={2} aria-hidden />}
+        title={t("emails.suggestion.label")}
+        description={t("emails.suggestion.description", {
+          type: t(`activities.types.${activityType}.label`),
+          position: application.position,
+        })}
+        action={
+          <Button variant="highlightSecondary" pending={assign.isPending} onClick={accept}>
+            {t("emails.suggestion.accept")}
+          </Button>
+        }
+      />
       {assign.isError && (
         <p role="alert" className={formStyles.saveError}>
           {t("emails.suggestion.error")}

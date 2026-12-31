@@ -1,6 +1,6 @@
 import type { Activity, Application } from "@appligator/shared";
 import { Button, ConfirmDialog, Drawer, useSuccessToast } from "@appligator/ui";
-import { IconPencil, IconTrash } from "@tabler/icons-react";
+import { IconPencil } from "@tabler/icons-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { fileIdsOf } from "../attachments/attachments.ts";
@@ -77,7 +77,6 @@ export function EditActivityDrawer({
                 setIsConfirmingDelete(true);
               }}
             >
-              <IconTrash size={20} stroke={2.4} aria-hidden />
               {t("activities.delete.action")}
             </Button>
           }

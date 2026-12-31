@@ -1,5 +1,5 @@
 import { applicationInputSchema, type Activity, type Application } from "@appligator/shared";
-import { Button, Checkbox, Drawer, useSuccessToast } from "@appligator/ui";
+import { Button, Checkbox, Drawer, Hint, useSuccessToast } from "@appligator/ui";
 import { IconArrowRight, IconArrowsDiff, IconCheck } from "@tabler/icons-react";
 import { useState, type FormEvent, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
@@ -31,14 +31,19 @@ export function AdoptTermsHint(props: AdoptTermsProps) {
   if (count === 0) return null;
 
   return (
-    <div className={styles.hint}>
-      <IconArrowsDiff size={20} stroke={2} aria-hidden />
-      <p className={styles.hintText}>{t("activities.adopt.hint", { count })}</p>
-      <Button variant="highlightSecondary" onClick={() => setOpen(true)}>
-        {t("activities.adopt.action")}
-      </Button>
+    <>
+      <Hint
+        tone="highlight"
+        icon={<IconArrowsDiff size={20} stroke={2} aria-hidden />}
+        title={t("activities.adopt.hint", { count })}
+        action={
+          <Button variant="highlightSecondary" onClick={() => setOpen(true)}>
+            {t("activities.adopt.action")}
+          </Button>
+        }
+      />
       <AdoptTermsDrawer {...props} open={open} onOpenChange={setOpen} />
-    </div>
+    </>
   );
 }
 

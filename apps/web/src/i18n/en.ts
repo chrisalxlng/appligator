@@ -28,7 +28,7 @@ export const en = {
     unpinned: "More",
     pin: "Pin",
     unpin: "Unpin",
-    pinError: "The pin could not be saved. Please try again.",
+    pinError: "The change could not be saved. Please try again.",
     toast: {
       pinned: "Pinned",
       unpinned: "Unpinned",
@@ -177,7 +177,7 @@ export const en = {
     picker: {
       title: "Select job",
       search: "Search jobs",
-      searchPlaceholder: "Search jobs …",
+      searchPlaceholder: "Company or position",
       loading: "Loading jobs …",
       noOpenJobs: {
         title: "No open jobs",
@@ -796,7 +796,7 @@ export const en = {
     notFound: {
       title: "Email not found",
       description: "This email doesn't exist or has been deleted.",
-      back: "Go to emails",
+      back: "Show all emails",
     },
     empty: {
       title: "No emails yet",
@@ -814,7 +814,6 @@ export const en = {
       failed: "The emails could not be retrieved. Please try again.",
     },
     sync: "Retrieve",
-    noSubject: "(No subject)",
     status: {
       pending: "To review",
       autoAssigned: "Assigned automatically",
@@ -845,7 +844,7 @@ export const en = {
       noMatches: "No application matches “{{search}}”.",
       noApplications: {
         title: "No applications",
-        description: "Create an application first to assign emails to it.",
+        description: "Add an application first to assign emails to it.",
       },
     },
     autoAssign: {
@@ -859,7 +858,7 @@ export const en = {
     },
     suggestion: {
       label: "AI suggestion",
-      hint: "AI suggestion: “{{type}}” at {{position}}",
+      description: "“{{type}}” at {{position}}",
       accept: "Accept suggestion",
       error: "The suggestion could not be accepted. Please try again.",
     },

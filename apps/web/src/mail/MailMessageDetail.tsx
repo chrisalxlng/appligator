@@ -1,9 +1,9 @@
 import type { MailMessage } from "@appligator/shared";
 import { Badge, LinkChip } from "@appligator/ui";
 import {
-  IconBriefcase2,
   IconCalendarEvent,
   IconFolder,
+  IconInbox,
   IconPaperclip,
   IconTag,
   IconUser,
@@ -14,18 +14,19 @@ import { useTranslation } from "react-i18next";
 import { EmailBody } from "../attachments/EmailBody.tsx";
 import { DetailView, NotSpecified, Property } from "../collection/DetailView.tsx";
 import { formatDateTime } from "../details/format.ts";
+import { counterpartOf } from "./counterpartOf.ts";
 import { MailMessageActions } from "./MailMessageActions.tsx";
 import { MailSuggestionHint } from "./MailSuggestionHint.tsx";
-import { useMailMessageStatus } from "./useMailMessageStatus.ts";
+import { useMailMessageBadge } from "./useMailMessageStatus.ts";
 
 export function MailMessageDetail({ message }: { message: MailMessage }) {
   const { t, i18n } = useTranslation();
-  const status = useMailMessageStatus()(message.status);
+  const status = useMailMessageBadge()(message);
 
   return (
     <DetailView
-      company={message.from}
-      position={message.subject || t("emails.noSubject")}
+      company={counterpartOf(message)}
+      position={message.subject || t("attachments.email.noSubject")}
       actions={<MailMessageActions message={message} />}
       properties={
         <>
@@ -33,7 +34,7 @@ export function MailMessageDetail({ message }: { message: MailMessage }) {
             <Badge tone={status.tone}>{status.label}</Badge>
           </Property>
           {message.application && (
-            <Property icon={IconBriefcase2} label={t("emails.properties.application")}>
+            <Property icon={IconInbox} label={t("emails.properties.application")}>
               <LinkChip
                 render={
                   <Link
