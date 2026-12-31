@@ -73,7 +73,7 @@ function FlowTable({ layout }: { layout: FlowLayout }) {
       </thead>
       <tbody>
         {layout.links
-          .filter(({ source, target }) => source !== target)
+          .filter(({ isContinuation }) => !isContinuation)
           .map(({ id, source, target, count }) => (
             <tr key={id}>
               <td>{label(source)}</td>
