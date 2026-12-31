@@ -8,7 +8,7 @@ const colors: Record<FlowStep, string> = {
   accepted: "var(--success-fill-hover)",
   declined: "var(--destructive-surface-fill-hover)",
   rejected: "var(--destructive-surface-fill-hover)",
-  withdrawn: "var(--destructive-surface-fill-hover)",
+  withdrawn: "var(--fill-press)",
   noResponse: "var(--fill-press)",
   pending: "var(--fill-press)",
 };

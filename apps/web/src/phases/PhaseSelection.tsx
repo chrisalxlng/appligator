@@ -7,9 +7,11 @@ import {
   type ReactNode,
   type RefObject,
 } from "react";
+import { createSafeStorage } from "../storage/safeStorage.ts";
 import { usePhases } from "./phaseQueries.ts";
 
-const storageKey = "selectedPhaseId";
+const storage = createSafeStorage(() => sessionStorage);
+const storageKey = "appligator.selectedPhaseId";
 
 interface PhaseSelection {
   selectedId: string | null;
@@ -21,13 +23,13 @@ const PhaseSelectionContext = createContext<PhaseSelection | null>(null);
 
 // The selection only lasts for the browser tab, so a new one starts with the active phase.
 export function PhaseSelectionProvider({ children }: { children: ReactNode }) {
-  const [selectedId, setSelectedId] = useState(() => sessionStorage.getItem(storageKey));
+  const [selectedId, setSelectedId] = useState(() => storage.read(storageKey));
   const isSwitchingRef = useRef(false);
   const selection = useMemo(
     () => ({
       selectedId,
       selectPhase: (id: string) => {
-        sessionStorage.setItem(storageKey, id);
+        storage.write(storageKey, id);
         setSelectedId(id);
       },
       isSwitchingRef,
