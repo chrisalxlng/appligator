@@ -15,40 +15,14 @@ import {
 } from "../db/schema.ts";
 import { assignMessage, counterpartOf } from "./assignMessage.ts";
 import { classifyMail, type ApplicationCandidate } from "./classifyMail.ts";
+import { SHARED_SENDER_DOMAINS } from "./sharedSenderDomains.ts";
 
 const maxMailsPerRun = 10;
 const maxCandidates = 50;
 
-// Many companies send through these services, so their addresses say nothing about the company.
-const sharedSenderDomains = new Set([
-  "ashbyhq.com",
-  "bamboohr.com",
-  "greenhouse.io",
-  "icims.com",
-  "jobvite.com",
-  "join.com",
-  "lever.co",
-  "myworkday.com",
-  "onlyfy.jobs",
-  "personio.com",
-  "personio.de",
-  "recruitee.com",
-  "rexx-systems.com",
-  "smartrecruiters.com",
-  "softgarden.io",
-  "softgarden.de",
-  "successfactors.com",
-  "successfactors.eu",
-  "taleo.net",
-  "teamtailor.com",
-  "workable.com",
-]);
-
 function hasSharedSender(sender: string) {
   const domain = sender.split("@")[1] ?? "";
-  return [...sharedSenderDomains].some(
-    (shared) => domain === shared || domain.endsWith(`.${shared}`),
-  );
+  return SHARED_SENDER_DOMAINS.some((shared) => domain === shared || domain.endsWith(`.${shared}`));
 }
 
 type MailMessageRow = typeof mailMessages.$inferSelect;
