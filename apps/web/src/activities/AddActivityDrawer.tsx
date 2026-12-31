@@ -12,6 +12,8 @@ import { AdoptTermsDrawer } from "./AdoptTerms.tsx";
 interface AddActivityDrawerProps {
   application: Application;
   activities: Activity[];
+  title?: string;
+  types?: ActivityType[];
   open: boolean;
   onOpenChange: (open: boolean) => void;
 }
@@ -19,6 +21,8 @@ interface AddActivityDrawerProps {
 export function AddActivityDrawer({
   application,
   activities,
+  title,
+  types = rankActivityTypes(activities.map(({ type }) => type)),
   open,
   onOpenChange,
 }: AddActivityDrawerProps) {
@@ -29,39 +33,44 @@ export function AddActivityDrawer({
   });
   const differsFromDetails = useDiffersFromDetails(application.id);
   const [isAdopting, setIsAdopting] = useState(false);
+  const onlyType = types.length === 1 ? types[0]! : null;
+
+  function finish(activity: Activity) {
+    setSelected((current) => ({ ...current, open: false }));
+    onOpenChange(false);
+    setIsAdopting(differsFromDetails(activity.id));
+  }
 
   return (
     <>
-      <Drawer
-        title={t("activities.form.addTitle")}
-        closeLabel={t("common.close")}
-        open={open}
-        onOpenChange={onOpenChange}
-      >
-        <ActivityTypePicker
-          rankedTypes={rankActivityTypes(activities.map(({ type }) => type))}
-          onSelect={(type) => setSelected({ type, open: true })}
+      {onlyType ? (
+        <NewActivityDrawer
+          applicationId={application.id}
+          type={onlyType}
+          open={open}
+          onOpenChange={onOpenChange}
+          onSaved={finish}
         />
+      ) : (
         <Drawer
-          title={selected.type ? t(`activities.types.${selected.type}.label`) : ""}
+          title={title ?? t("activities.form.addTitle")}
           closeLabel={t("common.close")}
-          open={selected.open}
-          onOpenChange={(nextOpen) => setSelected((current) => ({ ...current, open: nextOpen }))}
+          open={open}
+          onOpenChange={onOpenChange}
         >
-          {selected.type && (
-            <NewActivityForm
-              key={selected.type}
-              applicationId={application.id}
-              type={selected.type}
-              onSaved={(activity) => {
-                setSelected((current) => ({ ...current, open: false }));
-                onOpenChange(false);
-                setIsAdopting(differsFromDetails(activity.id));
-              }}
-            />
-          )}
+          <ActivityTypePicker
+            rankedTypes={types}
+            onSelect={(type) => setSelected({ type, open: true })}
+          />
+          <NewActivityDrawer
+            applicationId={application.id}
+            type={selected.type}
+            open={selected.open}
+            onOpenChange={(nextOpen) => setSelected((current) => ({ ...current, open: nextOpen }))}
+            onSaved={finish}
+          />
         </Drawer>
-      </Drawer>
+      )}
       <AdoptTermsDrawer
         application={application}
         activities={activities}
@@ -69,6 +78,37 @@ export function AddActivityDrawer({
         onOpenChange={setIsAdopting}
       />
     </>
+  );
+}
+
+interface NewActivityDrawerProps {
+  applicationId: string;
+  type: ActivityType | null;
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  onSaved: (activity: Activity) => void;
+}
+
+function NewActivityDrawer({
+  applicationId,
+  type,
+  open,
+  onOpenChange,
+  onSaved,
+}: NewActivityDrawerProps) {
+  const { t } = useTranslation();
+
+  return (
+    <Drawer
+      title={type ? t(`activities.types.${type}.label`) : ""}
+      closeLabel={t("common.close")}
+      open={open}
+      onOpenChange={onOpenChange}
+    >
+      {type && (
+        <NewActivityForm key={type} applicationId={applicationId} type={type} onSaved={onSaved} />
+      )}
+    </Drawer>
   );
 }
 

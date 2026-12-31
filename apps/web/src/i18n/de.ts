@@ -319,6 +319,48 @@ export const de: Translations = {
       editTitle: "Konditionen bearbeiten",
       remove: "Konditionen entfernen",
     },
+    nextStep: {
+      since: {
+        today: "seit heute",
+        yesterday: "seit gestern",
+        date: "seit dem {{date}}",
+      },
+      offer: {
+        title: "Offenes Angebot",
+        undated:
+          "Du hast {{since}} ein offenes Angebot vorliegen. Entscheide dich, ob du das Angebot annehmen möchtest.",
+        due: "Du hast {{since}} ein offenes Angebot vorliegen. Entscheide dich bis zum {{date}}, ob du das Angebot annehmen möchtest.",
+        overdue:
+          "Die Rückmeldefrist für dein Angebot ist am {{date}} abgelaufen. Halte fest, wie du dich entschieden hast.",
+        action: "Entscheidung hinzufügen",
+      },
+      upcomingInterview: {
+        title: "Anstehendes Gespräch",
+        undated: "Du hast ein Gespräch vereinbart, aber noch keinen Termin eingetragen.",
+        due: "Dein Gespräch findet am {{date}} statt.",
+        action: "Termin öffnen",
+      },
+      pastInterview: {
+        title: "Wie lief dein Gespräch?",
+        description:
+          "Dein Gespräch war für den {{date}} geplant. Halte fest, was ihr besprochen habt.",
+        action: "Durchgeführtes Gespräch hinzufügen",
+      },
+      task: {
+        title: "Offene Aufgabe",
+        undated: "Du hast eine Aufgabe erhalten, die du noch nicht eingereicht hast.",
+        due: "Du hast eine Aufgabe erhalten. Reiche sie bis zum {{date}} ein.",
+        overdue:
+          "Die Abgabefrist für deine Aufgabe ist am {{date}} abgelaufen. Halte fest, ob du sie eingereicht hast.",
+        action: "Eingereichte Aufgabe hinzufügen",
+      },
+      documents: {
+        title: "Angeforderte Dokumente",
+        description:
+          "Das Unternehmen hat weitere Dokumente angefordert, die du noch nicht eingereicht hast.",
+        action: "Eingereichte Dokumente hinzufügen",
+      },
+    },
     adopt: {
       hint_one: "{{count}} Wert aus Aktivitäten weicht von den Details ab",
       hint_other: "{{count}} Werte aus Aktivitäten weichen von den Details ab",

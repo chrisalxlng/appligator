@@ -3,6 +3,11 @@
   background: var(--highlight-surface);
 }
 
+.infoSurface {
+  padding: var(--spacing-4);
+  background: var(--info-surface);
+}
+
 .destructiveSurface {
   padding: var(--spacing-4);
   background: var(--destructive-surface);

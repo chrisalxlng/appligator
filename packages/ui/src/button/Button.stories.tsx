@@ -40,6 +40,17 @@ export const HighlightSecondary: Story = {
   ],
 };
 
+export const InfoSecondary: Story = {
+  args: { variant: "infoSecondary", children: "Open" },
+  decorators: [
+    (Story) => (
+      <div className={styles.infoSurface}>
+        <Story />
+      </div>
+    ),
+  ],
+};
+
 export const DestructiveSecondary: Story = {
   args: { variant: "destructiveSecondary", children: "Try again" },
   decorators: [

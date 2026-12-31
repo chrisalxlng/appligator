@@ -135,6 +135,21 @@
   }
 }
 
+.infoSecondary {
+  background: var(--info-fill);
+  color: var(--info-text-primary);
+
+  @media (hover: hover) {
+    &:hover:not([data-disabled]) {
+      background: var(--info-fill-hover);
+    }
+  }
+
+  &:active:not([data-disabled]) {
+    background: var(--info-fill-press);
+  }
+}
+
 .destructiveSecondary {
   background: var(--destructive-surface-fill);
   color: var(--destructive-surface-text-primary);

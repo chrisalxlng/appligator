@@ -34,9 +34,11 @@ export function ActivityTypePicker({ rankedTypes, onSelect }: ActivityTypePicker
           </li>
         ))}
       </ul>
-      <Button variant="secondary" onClick={() => setShowsAll((current) => !current)}>
-        {t(showsAll ? "activities.picker.showLess" : "activities.picker.showMore")}
-      </Button>
+      {rankedTypes.length > mostRelevantCount && (
+        <Button variant="secondary" onClick={() => setShowsAll((current) => !current)}>
+          {t(showsAll ? "activities.picker.showLess" : "activities.picker.showMore")}
+        </Button>
+      )}
     </div>
   );
 }

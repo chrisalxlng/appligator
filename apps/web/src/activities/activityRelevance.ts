@@ -1,6 +1,6 @@
 import { activityTypes, type ActivityType } from "@appligator/shared";
 
-const followUps: Partial<Record<ActivityType, ActivityType[]>> = {
+export const followUps: Partial<Record<ActivityType, ActivityType[]>> = {
   interviewScheduled: ["interviewHeld"],
   taskReceived: ["taskSubmitted"],
   documentsRequested: ["documentsSubmitted"],
@@ -53,17 +53,18 @@ const endings = new Set<ActivityType>([
  * until it is held, even if other activities happen in between. Each follow-up closes the oldest
  * matching open activity, and the end of the application process closes all of them.
  */
-function openActivities(typesOldestFirst: ActivityType[]) {
-  let open: ActivityType[] = [];
+export function openActivities<Entry extends { type: ActivityType }>(entriesOldestFirst: Entry[]) {
+  let open: Entry[] = [];
 
-  for (const type of typesOldestFirst) {
+  for (const entry of entriesOldestFirst) {
+    const { type } = entry;
     if (endings.has(type)) {
       open = [];
       continue;
     }
-    const closed = open.findIndex((openType) => followUps[openType]?.includes(type));
+    const closed = open.findIndex((openEntry) => followUps[openEntry.type]?.includes(type));
     if (closed !== -1) open = open.toSpliced(closed, 1);
-    if (followUps[type]) open.push(type);
+    if (followUps[type]) open.push(entry);
   }
 
   return open;
@@ -71,9 +72,9 @@ function openActivities(typesOldestFirst: ActivityType[]) {
 
 export function rankActivityTypes(typesLatestFirst: ActivityType[]) {
   const latest = typesLatestFirst[0];
-  const openFollowUps = openActivities(typesLatestFirst.toReversed())
+  const openFollowUps = openActivities(typesLatestFirst.toReversed().map((type) => ({ type })))
     .toReversed()
-    .flatMap((type) => followUps[type] ?? []);
+    .flatMap(({ type }) => followUps[type] ?? []);
 
   return [
     ...new Set([...openFollowUps, ...((latest && successors[latest]) ?? []), ...activityTypes]),

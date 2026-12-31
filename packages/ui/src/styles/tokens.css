@@ -33,8 +33,12 @@
   );
   --success-fill: var(--color-forest-green-200);
   --success-text-primary: var(--color-forest-green-900);
-  --info-fill: var(--color-navy-blue-200);
+  --info-surface: var(--color-navy-blue-100);
   --info-text-primary: var(--color-navy-blue-900);
+  --info-text-secondary: var(--color-navy-blue-600);
+  --info-fill: var(--color-navy-blue-200);
+  --info-fill-hover: var(--color-navy-blue-300);
+  --info-fill-press: color-mix(in srgb, var(--color-navy-blue-300) 60%, var(--color-navy-blue-400));
   --destructive-fill: var(--color-burgundy-red-500);
   --destructive-fill-hover: var(--color-burgundy-red-600);
   --destructive-fill-press: var(--color-burgundy-red-700);
