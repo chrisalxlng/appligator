@@ -63,6 +63,42 @@ test("shows the details of an application", async () => {
   expect(document.title).toBe("Lead Developer Frontend • Appligator");
 });
 
+test("marks applications with a new activity until they are opened", async () => {
+  const updated = applicationFor(jobFixture, { isNew: true });
+  const api = createFakeApi([jobFixture, olderJob], [updated, applicationFor(olderJob)]);
+  renderApp("/applications", { viewport: "mobile" });
+
+  const card = await screen.findByRole("link", { name: /Lead Developer Frontend/ });
+  expect(card).toHaveTextContent("NewLead Developer Frontend");
+  expect(screen.getByRole("link", { name: /Frontend Developer/ })).not.toHaveTextContent("New");
+  await userEvent.hover(within(card).getByText("New"));
+  expect(await screen.findByText("New activity")).toBeInTheDocument();
+
+  await userEvent.click(card);
+  await screen.findByRole("article");
+  await waitFor(() =>
+    expect(api.requestsWith("POST")).toEqual([
+      expect.objectContaining({ path: `/applications/${updated.id}/view` }),
+    ]),
+  );
+  await userEvent.click(screen.getByRole("button", { name: "Close" }));
+
+  await waitFor(() =>
+    expect(screen.getByRole("link", { name: /Lead Developer Frontend/ })).not.toHaveTextContent(
+      "New",
+    ),
+  );
+});
+
+test("does not mark an application without a new activity as viewed", async () => {
+  const api = createFakeApi([jobFixture], [application]);
+  renderApp(`/applications/${application.id}`);
+
+  await screen.findByRole("article");
+
+  expect(api.requestsWith("POST")).toEqual([]);
+});
+
 test("shows that an application does not exist", async () => {
   createFakeApi();
   renderApp("/applications/00000000-0000-4000-8000-000000000000");

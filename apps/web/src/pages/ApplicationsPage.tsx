@@ -45,6 +45,7 @@ export function ApplicationsPage() {
           items={items}
           openedId={applicationId}
           status={(application) => applicationStatus(application.status)}
+          newHint={t("applications.newActivity")}
           renderLink={(application, props) => (
             <Link
               to="/applications/$applicationId"

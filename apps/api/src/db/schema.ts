@@ -120,6 +120,7 @@ export const applications = pgTable(
     company: text().notNull(),
     position: text().notNull(),
     ...jobDetailColumns(),
+    viewedAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
     createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
     updatedAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
   },

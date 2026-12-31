@@ -9,7 +9,7 @@ import {
   applicationStatuses,
   pinInputSchema,
 } from "@appligator/shared";
-import { and, count, eq, sql } from "drizzle-orm";
+import { and, count, eq, gt, sql } from "drizzle-orm";
 import type { FastifyPluginAsyncZod } from "fastify-type-provider-zod";
 import { z } from "zod";
 import { activities, applications, jobs } from "../db/schema.ts";
@@ -37,16 +37,27 @@ const appliedAt = sql<Date | null>`(
     and ${activities.type} = 'applicationSubmitted'
 )`.mapWith(activities.occurredAt);
 
+const hasUnviewedActivity = sql<boolean>`exists (
+  select 1 from ${activities}
+  where ${and(
+    eq(activities.applicationId, applications.id),
+    eq(activities.automatic, true),
+    gt(activities.createdAt, applications.viewedAt),
+  )}
+)`;
+
 interface ApplicationResult {
   application: ApplicationRow;
+  isNew: boolean;
   job: { position: string };
   appliedAt: Date | null;
 }
 
-function toApplication({ application, job, appliedAt }: ApplicationResult) {
-  const { userId: _userId, jobId, createdAt, updatedAt, ...row } = application;
+function toApplication({ application, isNew, job, appliedAt }: ApplicationResult) {
+  const { userId: _userId, viewedAt: _viewedAt, jobId, createdAt, updatedAt, ...row } = application;
   return {
     ...fromSalaryColumns(row),
+    isNew,
     appliedAt: appliedAt?.toISOString() ?? null,
     job: { id: jobId, position: job.position },
     createdAt: createdAt.toISOString(),
@@ -66,7 +77,12 @@ export const applicationRoutes: FastifyPluginAsyncZod = async (app) => {
 
   async function findApplication(id: string, userId: string) {
     const [result] = await app.db
-      .select({ application: applications, job: { position: jobs.position }, appliedAt })
+      .select({
+        application: applications,
+        isNew: hasUnviewedActivity,
+        job: { position: jobs.position },
+        appliedAt,
+      })
       .from(applications)
       .innerJoin(jobs, eq(jobs.id, applications.jobId))
       .where(ownApplication(id, userId));
@@ -89,6 +105,7 @@ export const applicationRoutes: FastifyPluginAsyncZod = async (app) => {
           company: applications.company,
           position: applications.position,
           status: applications.status,
+          isNew: hasUnviewedActivity,
           pinned: applications.pinned,
           createdAt: applications.createdAt,
           cursorCreatedAt: cursorCreatedAt(applications),
@@ -183,6 +200,21 @@ export const applicationRoutes: FastifyPluginAsyncZod = async (app) => {
       return reply
         .code(201)
         .send(toApplication((await findApplication(created.id, request.userId))!));
+    },
+  );
+
+  app.post(
+    "/applications/:id/view",
+    { schema: { params: idParamsSchema, response: { 204: z.null(), 404: notFoundSchema } } },
+    async (request, reply) => {
+      const [row] = await app.db
+        .update(applications)
+        .set({ viewedAt: sql`now()` })
+        .where(ownApplication(request.params.id, request.userId))
+        .returning({ id: applications.id });
+
+      if (!row) return reply.code(404).send({ error: "Not Found" });
+      return reply.code(204).send(null);
     },
   );
 

@@ -75,6 +75,7 @@ interface CardListProps<Item extends CardItem> {
   onPinnedCollapsedChange: (collapsed: boolean) => void;
   onEndReached?: () => void;
   dateLabel?: (isoDateTime: string) => string;
+  newHint?: string;
 }
 
 export function CardList<Item extends CardItem>({
@@ -86,6 +87,7 @@ export function CardList<Item extends CardItem>({
   onPinnedCollapsedChange,
   onEndReached,
   dateLabel,
+  newHint,
 }: CardListProps<Item>) {
   const { t } = useTranslation();
   const createdLabel = useCreatedLabel();
@@ -112,7 +114,7 @@ export function CardList<Item extends CardItem>({
                   <>
                     <span className={styles.position}>
                       {item.isNew && (
-                        <Tooltip label={t("common.newHint")}>
+                        <Tooltip label={newHint ?? t("common.newHint")}>
                           <span className={styles.newIndicator}>
                             <span className={a11y.visuallyHidden}>{t("common.new")}</span>
                           </span>

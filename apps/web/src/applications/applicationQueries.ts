@@ -15,6 +15,7 @@ import {
 import { useApiClient } from "../api/useApiClient.ts";
 import { createActivitiesApi } from "../activities/activitiesApi.ts";
 import { fileIdsOf } from "../attachments/attachments.ts";
+import { useMarkViewed } from "../collection/useMarkViewed.ts";
 import { invalidateJobCollections, jobKeys } from "../jobs/jobQueries.ts";
 import { createApplicationsApi } from "./applicationsApi.ts";
 
@@ -161,4 +162,8 @@ export function usePinApplication(id: string) {
       return invalidateCollections(queryClient);
     },
   });
+}
+
+export function useMarkApplicationViewed(application: Application) {
+  useMarkViewed("applications", application, useApplicationsApi().markViewed);
 }

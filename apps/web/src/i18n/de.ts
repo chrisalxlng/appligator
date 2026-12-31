@@ -128,6 +128,7 @@ export const de: Translations = {
   },
   applications: {
     apply: "Bewerben",
+    newActivity: "Neue Aktivität",
     edit: "Bearbeiten",
     loading: "Bewerbungen werden geladen …",
     loadingApplication: "Bewerbung wird geladen …",
