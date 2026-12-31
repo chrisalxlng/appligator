@@ -17,6 +17,7 @@ export const applicationCreateSchema = z.object({
 export const applicationSchema = applicationInputSchema.extend({
   id: z.uuid(),
   status: z.enum(applicationStatuses),
+  isNew: z.boolean(),
   appliedAt: z.iso.datetime().nullable(),
   pinned: z.boolean(),
   job: jobListItemSchema.pick({ id: true, position: true }),
@@ -29,6 +30,7 @@ export const applicationListItemSchema = applicationSchema.pick({
   company: true,
   position: true,
   status: true,
+  isNew: true,
   pinned: true,
   createdAt: true,
 });

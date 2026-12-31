@@ -23,6 +23,8 @@ export function createApplicationsApi(api: ApiClient) {
       api.request(`/applications/${id}`, applicationSchema, { method: "PUT", body: input }),
     pin: (id: string, pinned: boolean) =>
       api.requestWithoutContent(`/applications/${id}/pin`, { method: "PUT", body: { pinned } }),
+    markViewed: (id: string) =>
+      api.requestWithoutContent(`/applications/${id}/view`, { method: "POST" }),
     remove: (id: string) => api.requestWithoutContent(`/applications/${id}`, { method: "DELETE" }),
   };
 }

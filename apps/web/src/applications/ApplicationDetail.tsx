@@ -9,11 +9,13 @@ import { DetailView, NotSpecified, Property } from "../collection/DetailView.tsx
 import { DetailsSection } from "../details/DetailsSection.tsx";
 import { formatDate } from "../details/format.ts";
 import { ApplicationActions } from "./ApplicationActions.tsx";
+import { useMarkApplicationViewed } from "./applicationQueries.ts";
 import { useApplicationStatus } from "./useApplicationStatus.ts";
 
 export function ApplicationDetail({ application }: { application: Application }) {
   const { t, i18n } = useTranslation();
   const status = useApplicationStatus()(application.status);
+  useMarkApplicationViewed(application);
 
   return (
     <DetailView

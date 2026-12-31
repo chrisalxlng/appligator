@@ -65,7 +65,6 @@ export function applicationFor(job: Job, overrides: Partial<Application> = {}): 
     summary: _summary,
     applicationDeadline: _applicationDeadline,
     status: _status,
-    isNew: _isNew,
     application: _application,
     id,
     position,
@@ -76,6 +75,7 @@ export function applicationFor(job: Job, overrides: Partial<Application> = {}): 
     position,
     id: crypto.randomUUID(),
     status: "applied",
+    isNew: false,
     appliedAt: "2026-10-30T09:15:00.000Z",
     job: { id, position },
     ...overrides,
@@ -187,11 +187,12 @@ export function createFakeApi(
     );
     const { pageItems, nextCursor } = page(matches, searchParams.get("cursor"), fakePageSize);
     return {
-      items: pageItems.map(({ id, company, position, status, pinned, createdAt }) => ({
+      items: pageItems.map(({ id, company, position, status, isNew, pinned, createdAt }) => ({
         id,
         company,
         position,
         status,
+        isNew,
         pinned,
         createdAt,
       })),
@@ -278,9 +279,10 @@ export function createFakeApi(
     if (!application) return json({ error: "Not Found" }, 404);
     if (action?.startsWith("activities")) return handleActivities(method, action, id!, body);
     if (method === "GET") return json(withDerivedFields(application));
-    if (action === "pin") {
+    if (action) {
+      const change = action === "view" ? { isNew: false } : { pinned: body!.pinned };
       applications = applications.map((current) =>
-        current.id === id ? { ...current, pinned: body!.pinned } : current,
+        current.id === id ? { ...current, ...change } : current,
       );
       return new Response(null, { status: 204 });
     }

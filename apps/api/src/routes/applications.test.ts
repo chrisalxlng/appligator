@@ -1,6 +1,7 @@
 import type { ActivityInput, ApplicationInput, JobInput } from "@appligator/shared";
+import { eq } from "drizzle-orm";
 import { beforeEach, expect, test } from "vite-plus/test";
-import { applications, jobs } from "../db/schema.ts";
+import { activities, applications, jobs } from "../db/schema.ts";
 import { buildTestApp, signToken } from "../testAuth.ts";
 import { createTestDatabase } from "../testDatabase.ts";
 
@@ -110,6 +111,7 @@ test("POST /applications applies to a job with the terms and notes of the submis
     notes: submission.notes,
     id: expect.any(String),
     status: "applied",
+    isNew: false,
     appliedAt: "2026-10-30T09:15:00.000Z",
     pinned: false,
     job: { id: job.id, position: "Lead Developer Frontend" },
@@ -187,11 +189,12 @@ test("GET /applications lists only the user's applications, newest first", async
   const response = await request("GET", "/applications");
 
   expect(response.json()).toEqual({
-    items: [newer, older].map(({ id, company, position, status, pinned, createdAt }) => ({
+    items: [newer, older].map(({ id, company, position, status, isNew, pinned, createdAt }) => ({
       id,
       company,
       position,
       status,
+      isNew,
       pinned,
       createdAt,
     })),
@@ -253,6 +256,63 @@ test("GET /applications/status-counts has no statuses without applications", asy
 async function pin(id: string, pinned = true) {
   return request("PUT", `/applications/${id}/pin`, { body: { pinned } });
 }
+
+async function addActivity(applicationId: string, { automatic }: { automatic: boolean }) {
+  await db.update(applications).set({ viewedAt: new Date("2026-10-30T10:00:00.000Z") });
+  await db.insert(activities).values({
+    applicationId,
+    type: "interviewScheduled",
+    occurredAt: new Date("2026-11-02T08:14:00.000Z"),
+    createdAt: new Date("2026-11-02T08:15:00.000Z"),
+    automatic,
+  });
+}
+
+async function isNewInListAndDetail(id: string) {
+  const { items } = (await request("GET", "/applications")).json();
+  const detail = (await request("GET", `/applications/${id}`)).json();
+  return [items.find((item: { id: string }) => item.id === id).isNew, detail.isNew];
+}
+
+test("GET /applications marks only the application with an unviewed automatic activity as new", async () => {
+  const application = await createApplication();
+  const other = await createApplication();
+
+  await addActivity(application.id, { automatic: true });
+
+  expect(await isNewInListAndDetail(application.id)).toEqual([true, true]);
+  expect(await isNewInListAndDetail(other.id)).toEqual([false, false]);
+});
+
+test("GET /applications does not mark an application with an own activity as new", async () => {
+  const application = await createApplication();
+
+  await addActivity(application.id, { automatic: false });
+
+  expect(await isNewInListAndDetail(application.id)).toEqual([false, false]);
+});
+
+test("GET /applications no longer marks an application whose automatic activity was removed", async () => {
+  const application = await createApplication();
+  await addActivity(application.id, { automatic: true });
+
+  await db.delete(activities).where(eq(activities.automatic, true));
+
+  expect(await isNewInListAndDetail(application.id)).toEqual([false, false]);
+});
+
+test("POST /applications/:id/view marks the application as viewed until the next automatic activity", async () => {
+  const application = await createApplication();
+  await addActivity(application.id, { automatic: true });
+
+  const response = await request("POST", `/applications/${application.id}/view`);
+
+  expect(response.statusCode).toBe(204);
+  expect(await isNewInListAndDetail(application.id)).toEqual([false, false]);
+
+  await addActivity(application.id, { automatic: true });
+  expect(await isNewInListAndDetail(application.id)).toEqual([true, true]);
+});
 
 test("PUT /applications/:id/pin pins and unpins the application", async () => {
   const application = await createApplication();
@@ -340,6 +400,7 @@ test.each([
   ["PUT", "", changedInput],
   ["DELETE", "", undefined],
   ["PUT", "/pin", { pinned: true }],
+  ["POST", "/view", undefined],
 ] as const)(
   "%s /applications/:id%s does not reveal applications of other users",
   async (method, path, body) => {

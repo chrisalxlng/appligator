@@ -123,6 +123,7 @@ export const en = {
   },
   applications: {
     apply: "Apply",
+    newActivity: "New activity",
     edit: "Edit",
     loading: "Loading applications …",
     loadingApplication: "Loading application …",
