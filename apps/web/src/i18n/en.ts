@@ -917,6 +917,10 @@ export const en = {
       description: "This email doesn't exist or has been deleted.",
       back: "Show all emails",
     },
+    emptyArchive: {
+      title: "No emails",
+      description: "This application phase has no emails.",
+    },
     empty: {
       title: "No emails yet",
       description: "New emails appear here as soon as Appligator has retrieved them.",

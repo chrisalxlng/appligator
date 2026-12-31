@@ -55,11 +55,17 @@ export function createFakeMailApi(
   const holds = new Map<string, Promise<void>>();
   const otherFetch = globalThis.fetch;
 
-  function statusCounts() {
+  function messagesOf(phaseId: string | null) {
+    return messages.filter(
+      ({ application }) => !phaseId || (application?.phaseId ?? activePhaseId) === phaseId,
+    );
+  }
+
+  function statusCounts(phaseId: string | null) {
     return mailMessageStatuses
       .map((status) => ({
         status,
-        count: messages.filter((message) => message.status === status).length,
+        count: messagesOf(phaseId).filter((message) => message.status === status).length,
       }))
       .filter(({ count }) => count > 0);
   }
@@ -72,11 +78,12 @@ export function createFakeMailApi(
       incoming = [];
       return json({ newMails });
     }
-    if (pathname === "/mail/messages/status-counts") return json(statusCounts());
+    const phaseId = searchParams.get("phaseId");
+    if (pathname === "/mail/messages/status-counts") return json(statusCounts(phaseId));
     if (pathname === "/mail/messages") {
       const status = searchParams.get("status");
       return json({
-        items: messages
+        items: messagesOf(phaseId)
           .filter((message) => !status || message.status === status)
           .map(({ body: _body, application: _application, ...message }) => message),
         nextCursor: null,

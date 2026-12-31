@@ -1,7 +1,7 @@
-import { and, eq, inArray, isNull } from "drizzle-orm";
+import { and, eq, inArray, isNull, or, sql } from "drizzle-orm";
 import type { FastifyReply, FastifyRequest } from "fastify";
 import type { Database } from "../db/database.ts";
-import { applications, jobs, phases } from "../db/schema.ts";
+import { applications, jobs, mailMessages, phases } from "../db/schema.ts";
 
 function selectActivePhase(db: Database, userId: string) {
   return db
@@ -25,6 +25,23 @@ export function inPhase(db: Database, userId: string, phaseId?: string) {
 
 export function inActivePhase(db: Database, userId: string) {
   return inPhase(db, userId);
+}
+
+/** An email belongs to the phase of its application, and to the active phase while it has none. */
+export function isMailOfPhase(db: Database, userId: string, phaseId: string) {
+  const applicationsOfPhase = db
+    .select({ id: applications.id })
+    .from(applications)
+    .innerJoin(jobs, eq(jobs.id, applications.jobId))
+    .where(eq(jobs.phaseId, phaseId));
+
+  return or(
+    inArray(mailMessages.applicationId, applicationsOfPhase),
+    and(
+      isNull(mailMessages.applicationId),
+      inArray(sql`${phaseId}::uuid`, selectActivePhase(db, userId)),
+    ),
+  );
 }
 
 export async function isInCompletedPhase(db: Database, applicationId: string, userId: string) {

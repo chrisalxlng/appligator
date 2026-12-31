@@ -1,4 +1,12 @@
-import { createContext, useContext, useMemo, useState, type ReactNode } from "react";
+import {
+  createContext,
+  useContext,
+  useMemo,
+  useRef,
+  useState,
+  type ReactNode,
+  type RefObject,
+} from "react";
 import { usePhases } from "./phaseQueries.ts";
 
 const storageKey = "selectedPhaseId";
@@ -6,6 +14,7 @@ const storageKey = "selectedPhaseId";
 interface PhaseSelection {
   selectedId: string | null;
   selectPhase: (id: string) => void;
+  isSwitchingRef: RefObject<boolean>;
 }
 
 const PhaseSelectionContext = createContext<PhaseSelection | null>(null);
@@ -13,6 +22,7 @@ const PhaseSelectionContext = createContext<PhaseSelection | null>(null);
 // The selection only lasts for the browser tab, so a new one starts with the active phase.
 export function PhaseSelectionProvider({ children }: { children: ReactNode }) {
   const [selectedId, setSelectedId] = useState(() => sessionStorage.getItem(storageKey));
+  const isSwitchingRef = useRef(false);
   const selection = useMemo(
     () => ({
       selectedId,
@@ -20,6 +30,7 @@ export function PhaseSelectionProvider({ children }: { children: ReactNode }) {
         sessionStorage.setItem(storageKey, id);
         setSelectedId(id);
       },
+      isSwitchingRef,
     }),
     [selectedId],
   );
@@ -35,6 +46,25 @@ function usePhaseSelection() {
 
 export function useSelectPhase() {
   return usePhaseSelection().selectPhase;
+}
+
+/** Selects a phase and leaves the opened item, which must not select its own phase again meanwhile. */
+export function useSwitchPhase() {
+  const { selectPhase, isSwitchingRef } = usePhaseSelection();
+
+  return async (id: string, leaveItem: () => Promise<void>) => {
+    isSwitchingRef.current = true;
+    selectPhase(id);
+    try {
+      await leaveItem();
+    } finally {
+      isSwitchingRef.current = false;
+    }
+  };
+}
+
+export function useIsSwitchingPhaseRef() {
+  return usePhaseSelection().isSwitchingRef;
 }
 
 export function useActivePhase() {

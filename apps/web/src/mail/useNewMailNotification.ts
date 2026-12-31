@@ -4,10 +4,11 @@ import { useQueryClient } from "@tanstack/react-query";
 import { useEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { invalidateAllApplications } from "../applications/applicationQueries.ts";
+import { useActivePhase } from "../phases/PhaseSelection.tsx";
 import {
   invalidateMailAccount,
   invalidateMailCollections,
-  useMailMessageStatusCounts,
+  useAllMailStatusCounts,
 } from "./mailQueries.ts";
 
 function totalOf(counts: { count: number }[]) {
@@ -20,9 +21,10 @@ function automaticOf(counts: { status: string; count: number }[]) {
 
 export function useNewMailNotification() {
   const { t } = useTranslation();
-  const { data: counts } = useMailMessageStatusCounts();
+  const { data: counts } = useAllMailStatusCounts();
   const queryClient = useQueryClient();
   const showInfo = useInfoToast();
+  const hasActivePhase = useActivePhase() !== undefined;
   const previousCounts = useRef(counts);
 
   useEffect(() => {
@@ -43,8 +45,9 @@ export function useNewMailNotification() {
       showInfo(t("emails.toast.autoAssigned", { count: newlyAssigned }), IconMail);
     }
     const unassignedMails = newMails - newlyAssigned;
-    if (unassignedMails > 0) {
+    // Without an active phase there is no list yet that shows them.
+    if (unassignedMails > 0 && hasActivePhase) {
       showInfo(t("emails.toast.newMails", { count: unassignedMails }), IconMail);
     }
-  }, [counts, queryClient, showInfo, t]);
+  }, [counts, hasActivePhase, queryClient, showInfo, t]);
 }

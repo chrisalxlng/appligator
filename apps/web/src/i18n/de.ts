@@ -936,6 +936,10 @@ export const de: Translations = {
       description: "Diese E-Mail gibt es nicht oder sie wurde gelöscht.",
       back: "Alle E-Mails anzeigen",
     },
+    emptyArchive: {
+      title: "Keine E-Mails",
+      description: "Diese Bewerbungsphase enthält keine E-Mails.",
+    },
     empty: {
       title: "Noch keine E-Mails",
       description: "Neue E-Mails erscheinen hier, sobald Appligator sie abgerufen hat.",

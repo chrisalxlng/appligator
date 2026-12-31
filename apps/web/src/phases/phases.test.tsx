@@ -115,6 +115,26 @@ test("leaves the opened job when selecting another phase", async () => {
   expect(await screen.findByRole("link", { name: /Archived Developer/ })).toBeInTheDocument();
 });
 
+test.each([
+  ["/jobs", jobFixture.id, archivedJob.id],
+  ["/applications", activeApplication.id, archivedApplication.id],
+])("opens the first item of the selected phase in %s on wide screens", async (path, id, nextId) => {
+  createApi();
+  const router = renderApp(path);
+  await screen.findByRole("heading", { level: 2, name: jobFixture.position });
+  expect(router.state.location.pathname).toBe(`${path}/${id}`);
+
+  await selectPhase(/^Berlin/);
+
+  expect(
+    await screen.findByRole("heading", { level: 2, name: "Archived Developer" }),
+  ).toBeVisible();
+  expect(router.state.location.pathname).toBe(`${path}/${nextId}`);
+  expect(
+    screen.getByRole("button", { name: "Select application phase, currently Berlin" }),
+  ).toBeVisible();
+});
+
 test("selects the phase of an opened application, which can't be changed once archived", async () => {
   createFakeApi(
     [jobFixture, archivedJob],
@@ -248,4 +268,64 @@ test("offers to retry when the phases can't be loaded", async () => {
   await userEvent.click(screen.getByRole("button", { name: "Try again" }));
 
   expect(await screen.findByRole("link", { name: /Lead Developer Frontend/ })).toBeInTheDocument();
+});
+
+const archivedMail = {
+  ...mailMessageFixture,
+  id: "22222222-2222-4222-8222-222222222222",
+  subject: "Archived mail",
+  status: "assigned" as const,
+  application: {
+    id: archivedApplication.id,
+    position: archivedApplication.position,
+    phaseId: archivedPhase.id,
+  },
+};
+
+test("shows only the emails of the selected phase", async () => {
+  createApi();
+  createFakeMailApi(mailAccountFixture, [mailMessageFixture, archivedMail]);
+  const router = renderApp("/emails");
+
+  expect(await screen.findByRole("link", { name: /^Einladung/ })).toBeVisible();
+  expect(screen.queryByRole("link", { name: /^Archived mail/ })).toBeNull();
+  expect(screen.getByRole("button", { name: "Retrieve" })).toBeVisible();
+
+  await selectPhase(/^Berlin/);
+
+  expect(await screen.findByRole("link", { name: /^Archived mail/ })).toBeVisible();
+  expect(screen.queryByRole("link", { name: /^Einladung/ })).toBeNull();
+  expect(screen.queryByRole("button", { name: "Retrieve" })).toBeNull();
+  await waitFor(() => expect(router.state.location.pathname).toBe(`/emails/${archivedMail.id}`));
+  expect(screen.getByRole("link", { name: /^Emails/ })).toHaveTextContent("Emails1");
+});
+
+test("selects the phase of an opened email", async () => {
+  createApi();
+  createFakeMailApi(mailAccountFixture, [mailMessageFixture, archivedMail]);
+  const router = renderApp(`/emails/${archivedMail.id}`);
+
+  expect(
+    await screen.findByRole("button", { name: "Select application phase, currently Berlin" }),
+  ).toBeVisible();
+
+  await router.navigate({ to: "/emails/$messageId", params: { messageId: mailMessageFixture.id } });
+
+  expect(
+    await screen.findByRole("button", { name: /^Select application phase, currently October/ }),
+  ).toBeVisible();
+});
+
+test("hides unassigned emails and their number without an active phase", async () => {
+  createApi([archivedPhase]);
+  const api = createFakeMailApi(mailAccountFixture, [mailMessageFixture]);
+  renderApp("/emails");
+
+  expect(await screen.findByRole("heading", { name: "No emails" })).toBeVisible();
+  await waitFor(() =>
+    expect(api.requestsWith("GET").map(({ path }) => path)).toContain(
+      "/mail/messages/status-counts",
+    ),
+  );
+  expect(screen.getByRole("link", { name: /^Emails/ }).textContent).toBe("Emails");
 });
