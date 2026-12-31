@@ -1,9 +1,6 @@
 import { Badge, Tooltip, type BadgeTone } from "@appligator/ui";
 import {
-  useEffect,
-  useEffectEvent,
   useId,
-  useRef,
   useState,
   type FocusEvent,
   type KeyboardEvent,
@@ -12,6 +9,7 @@ import {
 } from "react";
 import { useTranslation } from "react-i18next";
 import styles from "./CardList.module.css";
+import { EndTrigger } from "./EndTrigger.tsx";
 import { useCreatedLabel } from "./useCreatedLabel.ts";
 import a11y from "../styles/visuallyHidden.module.css";
 
@@ -195,19 +193,4 @@ function Section({ title, count, action, children }: SectionProps) {
       {children}
     </section>
   );
-}
-
-function EndTrigger({ onReached }: { onReached: () => void }) {
-  const ref = useRef<HTMLDivElement>(null);
-  const reach = useEffectEvent(onReached);
-
-  useEffect(() => {
-    const observer = new IntersectionObserver(([entry]) => {
-      if (entry?.isIntersecting) reach();
-    });
-    observer.observe(ref.current!);
-    return () => observer.disconnect();
-  }, []);
-
-  return <div ref={ref} className={styles.endTrigger} aria-hidden />;
 }

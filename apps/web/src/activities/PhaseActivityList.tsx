@@ -8,15 +8,14 @@ import { daysAgo, formatDate, formatTime } from "../details/format.ts";
 import logStyles from "./ActivityLog.module.css";
 import toneStyles from "./ActivityTone.module.css";
 import { activityToneOf } from "./activityTone.ts";
-import { dueTimeOf } from "./nextStep.ts";
+import { dueTimeOf, toStep } from "./nextStep.ts";
 import styles from "./PhaseActivityList.module.css";
-import type { UpcomingStep } from "./upcomingSteps.ts";
 import { useActivityDateLabel } from "./useActivityDateLabel.ts";
 
 function useDueDateLabel() {
   const { i18n } = useTranslation();
 
-  return ({ activity }: UpcomingStep) => {
+  return (activity: PhaseActivity) => {
     const dueTime = dueTimeOf(activity);
     if (dueTime === null) return null;
     const date = formatDate(new Date(dueTime).toISOString(), i18n.language);
@@ -26,25 +25,25 @@ function useDueDateLabel() {
   };
 }
 
-export function UpcomingStepList({ steps }: { steps: UpcomingStep[] }) {
+export function UpcomingActivityList({ activities }: { activities: PhaseActivity[] }) {
   const { t } = useTranslation();
   const dueDateLabel = useDueDateLabel();
 
-  if (steps.length === 0) {
+  if (activities.length === 0) {
     return <p className={logStyles.empty}>{t("activities.overview.noUpcoming")}</p>;
   }
 
   return (
     <ul className={styles.list}>
-      {steps.map((step) => {
-        const dueDate = dueDateLabel(step);
+      {activities.map((activity) => {
+        const step = toStep(activity);
+        if (!step) return null;
+
+        const dueDate = dueDateLabel(activity);
         const isMissed = step.timing === "overdue" && step.kind !== "pastInterview";
         return (
-          <li key={step.activity.id}>
-            <ActivityCard
-              activity={step.activity}
-              title={t(`activities.overview.steps.${step.kind}`)}
-            >
+          <li key={activity.id}>
+            <ActivityCard activity={activity} title={t(`activities.overview.steps.${step.kind}`)}>
               {dueDate && (
                 <span className={styles.due}>
                   {dueDate}

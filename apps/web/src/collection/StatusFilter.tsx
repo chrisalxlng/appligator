@@ -1,6 +1,6 @@
 import type { StatusCount } from "@appligator/shared";
 import { useTranslation } from "react-i18next";
-import styles from "./StatusFilter.module.css";
+import { OptionFilter } from "./OptionFilter.tsx";
 import { minFilterStatuses } from "./useStatusFilter.ts";
 
 interface StatusFilterProps<Status extends string> {
@@ -21,24 +21,19 @@ export function StatusFilter<Status extends string>({
   if (counts.length < minFilterStatuses) return null;
 
   const total = counts.reduce((sum, { count }) => sum + count, 0);
-  const options = [
-    { status: null, count: total, label: t("common.allStatuses") },
-    ...counts.map(({ status, count }) => ({ status, count, label: statusLabel(status) })),
-  ];
-
   return (
-    <fieldset aria-label={t("common.statusFilter")} className={styles.filter}>
-      {options.map(({ status, count, label }) => (
-        <button
-          key={status ?? "all"}
-          type="button"
-          className={styles.option}
-          aria-pressed={status === selected}
-          onClick={() => onSelect(status)}
-        >
-          <span className={styles.count}>{count}</span> {label}
-        </button>
-      ))}
-    </fieldset>
+    <OptionFilter<Status | null>
+      label={t("common.statusFilter")}
+      options={[
+        { value: null, count: total, label: t("common.allStatuses") },
+        ...counts.map(({ status, count }) => ({
+          value: status,
+          count,
+          label: statusLabel(status),
+        })),
+      ]}
+      selected={selected}
+      onSelect={onSelect}
+    />
   );
 }

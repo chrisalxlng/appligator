@@ -1,5 +1,4 @@
-import { applicationStatusOf, type Activity } from "@appligator/shared";
-import { openActivities } from "./activityRelevance.ts";
+import { openStepsOf, type Activity } from "@appligator/shared";
 
 type NextStepKind = "offer" | "upcomingInterview" | "pastInterview" | "task" | "documents";
 
@@ -42,35 +41,24 @@ function kindOf({ type }: StepActivity, timing: NextStep["timing"]): NextStepKin
   }
 }
 
-export function compareDueTimes(first: StepActivity, second: StepActivity) {
+function compareDueTimes(first: StepActivity, second: StepActivity) {
   const firstTime = dueTimeOf(first) ?? Number.MAX_SAFE_INTEGER;
   const secondTime = dueTimeOf(second) ?? Number.MAX_SAFE_INTEGER;
   return firstTime - secondTime;
 }
 
-/** The step to take first comes first: an offer, then whatever is due next. */
-export function openStepsOf<Entry extends StepActivity>(
-  activitiesLatestFirst: Entry[],
+export function toStep<Entry extends StepActivity>(
+  activity: Entry,
   now = new Date(),
-): NextStep<Entry>[] {
-  if (applicationStatusOf(activitiesLatestFirst.map(({ type }) => type)) === "paused") return [];
-
-  const open = openActivities(activitiesLatestFirst.toReversed());
-  // A counteroffer puts all earlier offers on hold until the company responds.
-  const latestNegotiation = open.findLast(
-    ({ type }) => type === "offerReceived" || type === "counterOfferSubmitted",
-  );
-  const others = open
-    .filter(({ type }) => type !== "offerReceived" && type !== "counterOfferSubmitted")
-    .toSorted(compareDueTimes);
-
-  return [...(latestNegotiation ? [latestNegotiation] : []), ...others].flatMap((activity) => {
-    const timing = timingOf(activity, now);
-    const kind = kindOf(activity, timing);
-    return kind ? { kind, timing, activity } : [];
-  });
+): NextStep<Entry> | null {
+  const timing = timingOf(activity, now);
+  const kind = kindOf(activity, timing);
+  return kind && { kind, timing, activity };
 }
 
 export function nextStepOf(activitiesLatestFirst: Activity[], now = new Date()): NextStep | null {
-  return openStepsOf(activitiesLatestFirst, now)[0] ?? null;
+  const open = openStepsOf(activitiesLatestFirst);
+  const activity =
+    open.find(({ type }) => type === "offerReceived") ?? open.toSorted(compareDueTimes)[0];
+  return activity ? toStep(activity, now) : null;
 }

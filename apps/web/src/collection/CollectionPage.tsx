@@ -1,4 +1,4 @@
-import { EmptyState, Spinner } from "@appligator/ui";
+import { EmptyState } from "@appligator/ui";
 import { Outlet } from "@tanstack/react-router";
 import type { ReactNode } from "react";
 import emptyIllustration from "../assets/jobs-empty.svg";
@@ -11,28 +11,28 @@ import { ScrollToTop } from "../shell/ScrollToTop.tsx";
 import { FloatingActions } from "../shell/FloatingActions.tsx";
 import { useIsDesktop } from "../shell/useMediaQuery.ts";
 import styles from "./CollectionPage.module.css";
+import {
+  nextPageLoader,
+  NextPageStatus,
+  type NextPageTexts,
+  type PagedQuery,
+} from "./NextPageStatus.tsx";
 
 export interface Message {
   title: string;
   description: string;
 }
 
-interface CollectionTexts {
+interface CollectionTexts extends NextPageTexts {
   loading: string;
-  loadingMore: string;
   loadError: Message;
-  loadMoreError: Message;
   empty: Message;
 }
 
-interface CollectionQuery<Item> {
+interface CollectionQuery<Item> extends PagedQuery {
   data: Item[] | undefined;
   isPending: boolean;
   isLoadingError: boolean;
-  isFetchNextPageError: boolean;
-  isFetchingNextPage: boolean;
-  hasNextPage: boolean;
-  fetchNextPage: () => Promise<unknown>;
   refetch: () => Promise<unknown>;
 }
 
@@ -62,9 +62,6 @@ export function CollectionPage<Item>({
 
   const documentTitle = <DocumentTitle title={title} />;
   const floatingAction = !isDesktop && <FloatingActions>{action}</FloatingActions>;
-
-  const loadMore = () => void query.fetchNextPage();
-  const canLoadMore = query.hasNextPage && !query.isFetchingNextPage && !query.isFetchNextPageError;
 
   if (query.isPending || showSpinner) {
     return (
@@ -110,16 +107,9 @@ export function CollectionPage<Item>({
         {!openedId && documentTitle}
         <div className={styles.content}>
           {filter}
-          {renderList(query.data ?? [], canLoadMore ? loadMore : undefined)}
+          {renderList(query.data ?? [], nextPageLoader(query))}
         </div>
-        {query.isFetchingNextPage && <Spinner label={texts.loadingMore} />}
-        {query.isFetchNextPageError && (
-          <LoadError
-            title={texts.loadMoreError.title}
-            description={texts.loadMoreError.description}
-            onRetry={loadMore}
-          />
-        )}
+        <NextPageStatus query={query} texts={texts} />
         <ScrollToTop scrollsWith="parent" />
       </Page>
       <Outlet />

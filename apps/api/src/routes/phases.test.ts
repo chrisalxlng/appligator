@@ -390,30 +390,112 @@ test("GET /phases/:id/flow responds with 404 for the phase of another user", asy
   expect(response.statusCode).toBe(404);
 });
 
-test("GET /phases/:id/activities lists the activities of the phase, latest first", async () => {
+async function addActivity(applicationId: string, input: Partial<ActivityInput>) {
+  const url = `/applications/${applicationId}/activities`;
+  const body = { ...submission, ...input };
+  return (await request("POST", url, { body })).json().id as string;
+}
+
+async function getJson(url: string) {
+  return (await request("GET", url)).json();
+}
+
+function idsOf({ items }: { items: { id: string }[] }) {
+  return items.map(({ id }) => id);
+}
+
+test("GET /phases/:id/activities pages through the activities of the phase, latest first", async () => {
   const { id } = await startPhase();
   await createApplication("offerReceived");
   await complete(id);
   await startPhase();
   await createApplication();
 
-  const list = (await request("GET", `/phases/${id}/activities`)).json();
+  const first = await getJson(`/phases/${id}/activities?limit=2`);
+  const second = await getJson(`/phases/${id}/activities?limit=2&cursor=${first.nextCursor}`);
 
-  expect(list.map(({ type }: { type: string }) => type)).toEqual([
+  expect(first.items.map(({ type }: { type: string }) => type)).toEqual([
     "noResponse",
     "offerReceived",
-    "applicationSubmitted",
   ]);
-  expect(list[1]).toMatchObject({
+  expect(first.items[0]).toEqual({
+    id: expect.any(String),
+    type: "noResponse",
+    occurredAt: expect.any(String),
     appointmentAt: null,
-    application: { company: "Acme", position: "Developer" },
+    dueDate: null,
+    responseDeadline: null,
+    application: { id: expect.any(String), company: "Acme", position: "Developer" },
   });
+  expect(second).toMatchObject({ items: [{ type: "applicationSubmitted" }], nextCursor: null });
 });
 
-test("GET /phases/:id/activities responds with 404 for the phase of another user", async () => {
+test("GET /phases/:id/activities pages through activities that happened at the same time", async () => {
+  const { id } = await startPhase();
+  for (let index = 0; index < 5; index += 1) await createApplication();
+
+  const seen: string[] = [];
+  let cursor: string | null = "";
+  while (cursor !== null) {
+    const query: string = cursor && `&cursor=${cursor}`;
+    const page = await getJson(`/phases/${id}/activities?limit=2${query}`);
+    seen.push(...idsOf(page));
+    cursor = page.nextCursor;
+  }
+
+  expect(seen).toHaveLength(5);
+  expect(new Set(seen).size).toBe(5);
+});
+
+test("GET /phases/:id/upcoming-activities pages through the open steps in the order they are due", async () => {
+  const { id } = await startPhase();
+  const applicationId = await createApplication();
+  const later = await addActivity(applicationId, { type: "taskReceived", dueDate: "2026-12-09" });
+  const undated = await addActivity(applicationId, { type: "documentsRequested" });
+  const soon = await addActivity(await createApplication(), {
+    type: "interviewScheduled",
+    appointmentAt: "2026-12-07T23:30:00.000Z",
+  });
+  const url = `/phases/${id}/upcoming-activities?timeZone=Europe/Berlin`;
+
+  const first = await getJson(`${url}&limit=2`);
+  const second = await getJson(`${url}&limit=2&cursor=${first.nextCursor}`);
+
+  expect(idsOf(first)).toEqual([soon, later]);
+  expect(idsOf(second)).toEqual([undated]);
+  expect(second.nextCursor).toBeNull();
+  expect(idsOf(await getJson(`${url}&date=2026-12-08`))).toEqual([soon]);
+  expect(await getJson(`/phases/${id}/activity-counts`)).toEqual({ upcoming: 3, past: 5 });
+});
+
+test("GET /phases/:id/upcoming-activities rejects an unknown time zone", async () => {
   const { id } = await startPhase();
 
-  const response = await request("GET", `/phases/${id}/activities`, { userId: "other-user" });
+  const response = await request("GET", `/phases/${id}/upcoming-activities?timeZone=Moon`);
 
-  expect(response.statusCode).toBe(404);
+  expect(response.statusCode).toBe(400);
 });
+
+test("GET /phases/:id/upcoming-days marks the days with an open step", async () => {
+  const { id } = await startPhase();
+  const today = new Date().toISOString().slice(0, 10);
+  await addActivity(await createApplication(), { type: "taskReceived", dueDate: today });
+
+  const days = await getJson(`/phases/${id}/upcoming-days?timeZone=UTC`);
+
+  expect(days).toHaveLength(7);
+  expect(days[0]).toEqual({ date: today, types: ["taskReceived"] });
+});
+
+test.each(["activities", "activity-counts", "upcoming-activities", "upcoming-days"])(
+  "GET /phases/:id/%s responds with 404 for the phase of another user",
+  async (path) => {
+    const { id } = await startPhase();
+
+    const response = await request("GET", `/phases/${id}/${path}?timeZone=UTC`, {
+      userId: "other-user",
+    });
+
+    expect(response.statusCode).toBe(404);
+  },
+);

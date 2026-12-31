@@ -229,6 +229,11 @@ export const de: Translations = {
     add: "Aktivität hinzufügen",
     edit: "{{date}}: {{type}} bearbeiten",
     loading: "Aktivitäten werden geladen …",
+    loadingMore: "Weitere Aktivitäten werden geladen …",
+    loadMoreError: {
+      title: "Weitere Aktivitäten konnten nicht geladen werden",
+      description: "Prüfe deine Verbindung und versuche es erneut.",
+    },
     loadError: {
       title: "Aktivitäten konnten nicht geladen werden",
       description: "Prüfe deine Verbindung und versuche es erneut.",
@@ -341,8 +346,8 @@ export const de: Translations = {
     overview: {
       upcoming: "Anstehende Aktivitäten",
       recent: "Letzte Aktivitäten",
-      past: "Vergangene Aktivitäten",
       filter: {
+        label: "Nach Zeitraum filtern",
         upcoming: "Anstehend",
         past: "Vergangen",
       },
