@@ -1,5 +1,5 @@
 import type { MailMessage } from "@appligator/shared";
-import { Badge, LinkChip, RichText } from "@appligator/ui";
+import { Badge, LinkChip } from "@appligator/ui";
 import {
   IconBriefcase2,
   IconCalendarEvent,
@@ -11,6 +11,7 @@ import {
 } from "@tabler/icons-react";
 import { Link } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
+import { EmailBody } from "../attachments/EmailBody.tsx";
 import { DetailView, NotSpecified, Property } from "../collection/DetailView.tsx";
 import { formatDateTime } from "../details/format.ts";
 import { MailMessageActions } from "./MailMessageActions.tsx";
@@ -68,7 +69,7 @@ export function MailMessageDetail({ message }: { message: MailMessage }) {
       {message.status === "pending" && message.suggestion && (
         <MailSuggestionHint message={message} suggestion={message.suggestion} />
       )}
-      <RichText html={message.body} headingLevel={3} />
+      <EmailBody html={message.body} />
     </DetailView>
   );
 }
