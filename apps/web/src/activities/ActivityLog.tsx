@@ -29,7 +29,7 @@ export function ActivityLog({ application }: { application: Application }) {
     <Section title={t("activities.title")}>
       {activities.isPending ? (
         <Spinner label={t("activities.loading")} />
-      ) : activities.isError ? (
+      ) : activities.isLoadingError ? (
         <LoadError
           title={t("activities.loadError.title")}
           description={t("activities.loadError.description")}

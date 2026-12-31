@@ -116,7 +116,7 @@ function DetailContent<Data extends DetailData>({
     );
   }
 
-  if (query.isError) {
+  if (query.isLoadingError) {
     return (
       <LoadError
         title={texts.loadError.title}

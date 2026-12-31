@@ -32,12 +32,14 @@ function UnassignAction({ message }: { message: MailMessage }) {
   const shortcutHints = useShortcutHints();
 
   function confirm() {
-    unassign.mutate(undefined, {
-      onSuccess: () => {
+    // The refetched email replaces this action, which would drop the callbacks of mutate.
+    void unassign.mutateAsync(undefined).then(
+      () => {
         setIsConfirming(false);
         showSuccess(t("emails.toast.unassigned"));
       },
-    });
+      () => {},
+    );
   }
 
   return (

@@ -3,6 +3,7 @@ import { IconMail } from "@tabler/icons-react";
 import { useQueryClient } from "@tanstack/react-query";
 import { useEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";
+import { invalidateAllApplications } from "../applications/applicationQueries.ts";
 import {
   invalidateMailAccount,
   invalidateMailCollections,
@@ -38,7 +39,7 @@ export function useNewMailNotification() {
     void invalidateMailCollections(queryClient);
     void invalidateMailAccount(queryClient);
     if (newlyAssigned > 0) {
-      void queryClient.invalidateQueries({ queryKey: ["applications"] });
+      void invalidateAllApplications(queryClient);
       showInfo(t("emails.toast.autoAssigned", { count: newlyAssigned }), IconMail);
     }
     const unassignedMails = newMails - newlyAssigned;

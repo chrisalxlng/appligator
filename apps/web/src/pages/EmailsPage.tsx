@@ -44,7 +44,7 @@ export function EmailsPage() {
     : syncFailed && t("emails.syncError.failed");
 
   function emptyTexts() {
-    if (account.isSuccess && !account.data) return t("emails.noAccount", { returnObjects: true });
+    if (account.data === null) return t("emails.noAccount", { returnObjects: true });
     if (syncError) return { title: t("emails.syncError.title"), description: syncError };
     return t("emails.empty", { returnObjects: true });
   }
@@ -68,7 +68,7 @@ export function EmailsPage() {
             {t("emails.sync")}
           </Button>
         ) : (
-          account.isSuccess && (
+          account.data === null && (
             <LinkButton render={<Link to="/profile" />}>{t("emails.noAccount.action")}</LinkButton>
           )
         )

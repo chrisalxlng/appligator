@@ -20,9 +20,13 @@ export function MailSuggestionHint({
   const showSuccess = useSuccessToast();
 
   function accept() {
-    assign.mutate(activityInputFromMail(activityType, message, message.createdAt, dates), {
-      onSuccess: () => showSuccess(t("activities.toast.added")),
-    });
+    // The refetched email removes this hint, which would drop the callbacks of mutate.
+    void assign
+      .mutateAsync(activityInputFromMail(activityType, message, message.createdAt, dates))
+      .then(
+        () => showSuccess(t("activities.toast.added")),
+        () => {},
+      );
   }
 
   return (

@@ -110,7 +110,7 @@ function JobSearch({ inputRef, onSelect }: JobSearchProps) {
   function searchStatus() {
     if (jobs.isPending) return <Spinner label={t("applications.picker.loading")} />;
 
-    if (jobs.isError) {
+    if (jobs.isLoadingError) {
       return (
         <LoadError
           title={t("applications.picker.loadError.title")}

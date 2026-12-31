@@ -14,7 +14,7 @@ import {
   type MailActivityDates,
 } from "../db/schema.ts";
 import { assignMessage, counterpartOf } from "./assignMessage.ts";
-import { classifyMail, type ApplicationCandidate } from "./classifyMail.ts";
+import { classifyMail } from "./classifyMail.ts";
 import { SHARED_SENDER_DOMAINS } from "./sharedSenderDomains.ts";
 
 const maxMailsPerRun = 10;
@@ -63,7 +63,7 @@ export function createMailAutoAssigner({ db, loadLanguageModel, log }: AutoAssig
     return links.length === 1 ? links[0]!.applicationId : undefined;
   }
 
-  function loadCandidates(userId: string) {
+  function loadCandidates(userId: string, knownApplicationId: string | undefined) {
     return db
       .select({
         id: applications.id,
@@ -72,7 +72,12 @@ export function createMailAutoAssigner({ db, loadLanguageModel, log }: AutoAssig
         status: applications.status,
       })
       .from(applications)
-      .where(eq(applications.userId, userId))
+      .where(
+        and(
+          eq(applications.userId, userId),
+          knownApplicationId ? eq(applications.id, knownApplicationId) : undefined,
+        ),
+      )
       .orderBy(desc(applications.pinned), desc(applications.createdAt))
       .limit(maxCandidates);
   }
@@ -125,13 +130,11 @@ export function createMailAutoAssigner({ db, loadLanguageModel, log }: AutoAssig
       return "assigned";
     }
 
-    const candidates: ApplicationCandidate[] = await loadCandidates(message.userId);
-    const known = candidates.find(({ id }) => id === knownApplicationId);
     const classification = await classifyMail({
       model: languageModel.model,
       content: message.content,
       isSent: message.folder === "sent",
-      candidates: known ? [known] : candidates,
+      candidates: await loadCandidates(message.userId, knownApplicationId),
       receivedAt: message.createdAt,
     }).catch((error: unknown) => {
       // Without the model, the known application is still sure, just not what the email means.

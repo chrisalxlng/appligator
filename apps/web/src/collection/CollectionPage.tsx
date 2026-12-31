@@ -28,7 +28,7 @@ interface CollectionTexts {
 interface CollectionQuery<Item> {
   data: Item[] | undefined;
   isPending: boolean;
-  isError: boolean;
+  isLoadingError: boolean;
   isFetchNextPageError: boolean;
   isFetchingNextPage: boolean;
   hasNextPage: boolean;
@@ -75,7 +75,7 @@ export function CollectionPage<Item>({
     );
   }
 
-  if (query.isError && !query.isFetchNextPageError) {
+  if (query.isLoadingError) {
     return (
       <Page title={title} hideHeader={isDesktop}>
         {documentTitle}

@@ -44,6 +44,13 @@ export function invalidateApplicationStatus(queryClient: QueryClient) {
   ]);
 }
 
+export function invalidateAllApplications(queryClient: QueryClient) {
+  return Promise.all([
+    queryClient.invalidateQueries({ queryKey: ["applications"] }),
+    queryClient.invalidateQueries({ queryKey: ["jobs", "detail"] }),
+  ]);
+}
+
 function invalidateJob(queryClient: QueryClient, jobId: string) {
   return Promise.all([
     invalidateJobCollections(queryClient),
@@ -144,6 +151,7 @@ export function useDeleteApplication(application: Application) {
           refetchType: "none",
         }),
         invalidateJob(queryClient, application.job.id),
+        queryClient.invalidateQueries({ queryKey: ["mail", "messages"] }),
       ]),
   });
 }
