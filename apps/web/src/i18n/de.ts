@@ -657,6 +657,7 @@ export const de: Translations = {
     submit: "Strg+Enter",
   },
   phases: {
+    since: "seit {{date}}",
     activePhase: "Aktive Bewerbungsphase",
     archivedPhase: "Archivierte Bewerbungsphase",
     active: "Aktiv",
@@ -715,6 +716,21 @@ export const de: Translations = {
       cancel: "Abbrechen",
       error: "Die Bewerbungsphase konnte nicht abgeschlossen werden. Bitte versuche es erneut.",
     },
+  },
+  overview: {
+    title: "Übersicht",
+    loading: "Übersicht wird geladen …",
+    loadError: {
+      title: "Übersicht konnte nicht geladen werden",
+      description: "Prüfe deine Verbindung und versuche es erneut.",
+    },
+    empty: "Hier siehst du den Verlauf deiner Bewerbungen, sobald du dich beworben hast.",
+    pending: "Ausstehend",
+    from: "Von",
+    to: "Nach",
+    count: "Anzahl",
+    download: "Zusammenfassung herunterladen",
+    downloadError: "Die Zusammenfassung konnte nicht erstellt werden. Bitte versuche es erneut.",
   },
   account: {
     openMenu: "Konto-Menü von {{name}} öffnen",

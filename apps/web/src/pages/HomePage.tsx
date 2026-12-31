@@ -3,10 +3,13 @@ import { IconBriefcase2, IconCalendar, IconInbox, IconRocket } from "@tabler/ico
 import { useTranslation } from "react-i18next";
 import { DetailView, Property } from "../collection/DetailView.tsx";
 import { formatDate } from "../details/format.ts";
-import { ActivePhaseActions } from "../phases/PhaseActions.tsx";
+import { PhaseFlowSection } from "../overview/PhaseFlowSection.tsx";
+import { PhaseActions } from "../phases/PhaseActions.tsx";
 import { PhaseContent } from "../phases/PhaseContent.tsx";
 import { usePhaseName } from "../phases/usePhaseName.ts";
+import { usePhasePeriod } from "../phases/usePhasePeriod.ts";
 import { DocumentTitle } from "../shell/DocumentTitle.tsx";
+import styles from "./HomePage.module.css";
 import { Page } from "./Page.tsx";
 
 export function HomePage() {
@@ -16,9 +19,10 @@ export function HomePage() {
   return (
     <PhaseContent title={title}>
       {(phase) => (
-        <Page title={title} hideHeader>
+        <Page title={title} hideHeader className={styles.page}>
           <DocumentTitle title={title} />
           <PhaseOverview key={phase.id} phase={phase} />
+          <PhaseFlowSection phase={phase} />
         </Page>
       )}
     </PhaseContent>
@@ -28,23 +32,23 @@ export function HomePage() {
 function PhaseOverview({ phase }: { phase: Phase }) {
   const { t, i18n } = useTranslation();
   const { startedAt, completedAt } = phase;
-  const start = formatDate(startedAt, i18n.language, "long");
+  const period = usePhasePeriod()(phase);
 
   return (
     <DetailView
       headingLevel={1}
       subtitle={t(completedAt ? "phases.archivedPhase" : "phases.activePhase")}
       title={usePhaseName()(phase)}
-      actions={!completedAt && <ActivePhaseActions phase={phase} />}
+      actions={<PhaseActions phase={phase} />}
       properties={
         <>
           {completedAt ? (
             <Property icon={IconCalendar} label={t("phases.properties.period")}>
-              {start} – {formatDate(completedAt, i18n.language, "long")}
+              {period}
             </Property>
           ) : (
             <Property icon={IconRocket} label={t("phases.properties.start")}>
-              {start}
+              {formatDate(startedAt, i18n.language, "long")}
             </Property>
           )}
           <Property icon={IconBriefcase2} label={t("phases.properties.jobs")}>

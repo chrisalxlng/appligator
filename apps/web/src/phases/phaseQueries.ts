@@ -13,6 +13,11 @@ export function usePhases() {
   return useQuery({ queryKey: phasesKey, queryFn: phasesApi.list });
 }
 
+export function usePhaseFlow(id: string) {
+  const phasesApi = usePhasesApi();
+  return useQuery({ queryKey: [...phasesKey, id, "flow"], queryFn: () => phasesApi.flow(id) });
+}
+
 // Completing a phase changes its applications and discards suggestions for emails.
 function invalidateContents(queryClient: QueryClient) {
   return Promise.all(

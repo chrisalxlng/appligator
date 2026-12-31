@@ -644,6 +644,7 @@ export const en = {
     submit: "Ctrl+Enter",
   },
   phases: {
+    since: "since {{date}}",
     activePhase: "Active application phase",
     archivedPhase: "Archived application phase",
     active: "Active",
@@ -702,6 +703,21 @@ export const en = {
       cancel: "Cancel",
       error: "The application phase could not be completed. Please try again.",
     },
+  },
+  overview: {
+    title: "Overview",
+    loading: "Loading overview …",
+    loadError: {
+      title: "The overview could not be loaded",
+      description: "Check your connection and try again.",
+    },
+    empty: "The course of your applications appears here once you have applied for a job.",
+    pending: "Pending",
+    from: "From",
+    to: "To",
+    count: "Count",
+    download: "Download summary",
+    downloadError: "The summary could not be created. Please try again.",
   },
   account: {
     openMenu: "Open account menu of {{name}}",

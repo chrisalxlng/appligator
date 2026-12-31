@@ -12,6 +12,8 @@
   "dependencies": {
     "@appligator/shared": "workspace:*",
     "@appligator/ui": "workspace:*",
+    "@fontsource-variable/geist": "catalog:",
+    "@fontsource-variable/inter": "catalog:",
     "@tabler/icons-react": "catalog:",
     "@tanstack/react-query": "catalog:",
     "@tanstack/react-router": "catalog:",
