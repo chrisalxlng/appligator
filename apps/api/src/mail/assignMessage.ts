@@ -64,8 +64,9 @@ export async function unassignMessage(tx: Database, message: MailMessageRow) {
         eq(mailAssignments.messageIdHash, message.messageIdHash),
       ),
     );
+  // Classified as well, so the next sync doesn't assign it again against the will of the user.
   await tx
     .update(mailMessages)
-    .set({ status: "pending", applicationId: null, activityId: null })
+    .set({ status: "pending", applicationId: null, activityId: null, classifiedAt: new Date() })
     .where(eq(mailMessages.id, message.id));
 }

@@ -503,6 +503,60 @@ test("tries an unknown email again when the provider fails", async () => {
   expect(log.warn).toHaveBeenCalled();
 });
 
+test("goes on with the next email when the answer of the model can't be read", async () => {
+  const application = await storedApplication();
+  await link(application.id, "earlier", "known@other.example");
+  loadLanguageModel.mockResolvedValue({ model: respondingModel("no JSON"), language: "de" });
+  const unreadable = await storedMessage({ createdAt: new Date("2026-11-02T08:00:00Z") });
+  const next = await storedMessage({
+    createdAt: new Date("2026-11-02T09:00:00Z"),
+    content: { ...content, from: "known@other.example" },
+  });
+
+  await assignNewMails({ userId, aiAssignment: true });
+
+  const stored = await reloaded(unreadable.id);
+  expect(stored.status).toBe("pending");
+  expect(stored.classifiedAt).not.toBeNull();
+  expect(await reloaded(next.id)).toMatchObject({ status: "autoAssigned" });
+});
+
+test.each([true, false])(
+  "leaves an email alone when its phase is completed while the model works (confident: %s)",
+  async (confident) => {
+    const application = await storedApplication();
+    const model = respondingModel(
+      JSON.stringify({
+        category: "application",
+        applicationNumber: 1,
+        activityType: "interviewScheduled",
+        confident,
+        appointmentAt: "",
+        dueDate: "",
+        responseDeadline: "",
+      }),
+    );
+    const answer = model.doGenerate.bind(model);
+    model.doGenerate = async (options) => {
+      await db.update(phases).set({ completedAt: new Date() });
+      return answer(options);
+    };
+    loadLanguageModel.mockResolvedValue({ model, language: "de" });
+    const message = await storedMessage();
+
+    expect(await assignMessageAgain(message, true)).toBe("unassigned");
+
+    expect(await reloaded(message.id)).toMatchObject({
+      status: "pending",
+      suggestion: null,
+      classifiedAt: null,
+    });
+    expect(
+      await db.select().from(activities).where(eq(activities.applicationId, application.id)),
+    ).toEqual([]);
+  },
+);
+
 test("handles emails without an AI access like without consent", async () => {
   const message = await storedMessage();
 

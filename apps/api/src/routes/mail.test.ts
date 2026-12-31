@@ -685,6 +685,7 @@ test("DELETE /mail/messages/:id/assignment undoes an assignment completely", asy
   expect(await db.select().from(mailAssignments)).toEqual([]);
   const [stored] = await db.select().from(mailMessages).where(eq(mailMessages.id, message.id));
   expect(stored).toMatchObject({ status: "pending", applicationId: null, activityId: null });
+  expect(stored!.classifiedAt).not.toBeNull();
   const [updated] = await db.select().from(applications).where(eq(applications.id, application.id));
   expect(updated!.status).toBe("applied");
 });
