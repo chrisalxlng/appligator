@@ -13,12 +13,14 @@ export interface AiAccess {
 
 export type CreateLanguageModel = (access: AiAccess) => LanguageModel;
 
-const providerFactories = {
+type ProviderFactory = (settings: { apiKey: string }) => (model: string) => LanguageModel;
+
+const providerFactories: Record<AiProvider, ProviderFactory> = {
   openai: createOpenAI,
   anthropic: createAnthropic,
   google: createGoogle,
   mistral: createMistral,
-} satisfies Record<AiProvider, (settings: { apiKey: string }) => (model: string) => LanguageModel>;
+};
 
 export const createLanguageModel: CreateLanguageModel = ({ provider, model, apiKey }) =>
   providerFactories[provider]({ apiKey })(model);
