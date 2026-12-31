@@ -9,15 +9,15 @@ import { SidebarButton } from "../shell/SidebarButton.tsx";
 import a11y from "../styles/visuallyHidden.module.css";
 import { usePhases } from "./phaseQueries.ts";
 import styles from "./PhasePicker.module.css";
-import { useSelectedPhase, useSelectPhase } from "./PhaseSelection.tsx";
+import { useSelectedPhase, useSwitchPhase } from "./PhaseSelection.tsx";
 import { StartPhaseDrawer } from "./StartPhaseDrawer.tsx";
 import { usePhaseName } from "./usePhaseName.ts";
 
 export function PhasePicker({ onSelected }: { onSelected?: () => void }) {
   const { t } = useTranslation();
   const navigate = useNavigate();
-  const { jobId, applicationId } = useParams({ strict: false });
-  const selectPhase = useSelectPhase();
+  const { jobId, applicationId, messageId } = useParams({ strict: false });
+  const switchPhase = useSwitchPhase();
   const selectedPhase = useSelectedPhase();
   const phaseName = usePhaseName();
   const inputRef = useRef<HTMLInputElement>(null);
@@ -29,10 +29,11 @@ export function PhasePicker({ onSelected }: { onSelected?: () => void }) {
 
   async function select(phase: Phase) {
     setOpen(false);
-    // Leaves the details of an item first, because they would select their own phase again.
-    if (jobId) await navigate({ to: "/jobs" });
-    if (applicationId) await navigate({ to: "/applications" });
-    selectPhase(phase.id);
+    await switchPhase(phase.id, async () => {
+      if (jobId) await navigate({ to: "/jobs" });
+      if (applicationId) await navigate({ to: "/applications" });
+      if (messageId) await navigate({ to: "/emails" });
+    });
     onSelected?.();
   }
 

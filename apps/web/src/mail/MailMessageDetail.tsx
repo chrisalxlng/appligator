@@ -14,6 +14,8 @@ import { useTranslation } from "react-i18next";
 import { EmailBody } from "../attachments/EmailBody.tsx";
 import { DetailView, NotSpecified, Property } from "../collection/DetailView.tsx";
 import { formatDateTime } from "../details/format.ts";
+import { useActivePhase } from "../phases/PhaseSelection.tsx";
+import { useSelectPhaseOf } from "../phases/useSelectPhaseOf.ts";
 import { counterpartOf } from "./counterpartOf.ts";
 import { MailMessageActions } from "./MailMessageActions.tsx";
 import { MailSuggestionHint } from "./MailSuggestionHint.tsx";
@@ -22,6 +24,8 @@ import { useMailMessageBadge } from "./useMailMessageStatus.ts";
 export function MailMessageDetail({ message }: { message: MailMessage }) {
   const { t, i18n } = useTranslation();
   const status = useMailMessageBadge()(message);
+  const activePhase = useActivePhase();
+  useSelectPhaseOf({ phaseId: message.application?.phaseId ?? activePhase?.id });
 
   return (
     <DetailView

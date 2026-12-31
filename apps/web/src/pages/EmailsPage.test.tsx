@@ -2,7 +2,7 @@ import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, expect, test, vi } from "vite-plus/test";
 import { aiSettingsFixture, createFakeAiApi } from "../testing/fakeAiApi.ts";
-import { applicationFor, createFakeApi, jobFixture } from "../testing/fakeApi.ts";
+import { activePhaseId, applicationFor, createFakeApi, jobFixture } from "../testing/fakeApi.ts";
 import {
   createFakeMailApi,
   mailAccountFixture,
@@ -17,6 +17,7 @@ const linkedApplication = {
   phaseId: application.phaseId,
 };
 const messagePath = `/emails/${mailMessageFixture.id}`;
+const listRequest = `GET /mail/messages?phaseId=${activePhaseId}`;
 const newMail = {
   ...mailMessageFixture,
   id: "9c1f6a44-2f0c-4c55-9a0d-3f3a3f8c7e13",
@@ -158,7 +159,7 @@ test("says when an email doesn't exist", async () => {
 
 test("shows a load error with a retry", async () => {
   const api = createFakeMailApi(mailAccountFixture, [mailMessageFixture]);
-  api.failWith("GET /mail/messages", 500);
+  api.failWith(listRequest, 500);
   renderApp(messagePath);
 
   expect(await screen.findByRole("heading", { name: "Emails could not be loaded" })).toBeVisible();
@@ -463,7 +464,7 @@ test.each([
     renderApp(messagePath);
     await messageCard();
     const actionButton = await screen.findByRole("button", { name: button });
-    const releaseList = api.holdResponses("GET /mail/messages");
+    const releaseList = api.holdResponses(listRequest);
     await userEvent.click(actionButton);
     const confirm = screen.queryByRole("button", { name: "Undo" });
     if (confirm) await userEvent.click(confirm);

@@ -27,10 +27,16 @@ export function createMailApi(api: ApiClient) {
         body: { enabled },
       }),
     sync: () => api.request("/mail/sync", mailSyncResultSchema, { method: "POST" }),
-    listMessages: (cursor: string | null, status: MailMessageStatus | null) =>
-      api.request(listPath("/mail/messages", { cursor, status }), mailMessageListPageSchema),
-    messageStatusCounts: () =>
-      api.request("/mail/messages/status-counts", mailMessageStatusCountsSchema),
+    listMessages: (phaseId: string, cursor: string | null, status: MailMessageStatus | null) =>
+      api.request(
+        listPath("/mail/messages", { phaseId, cursor, status }),
+        mailMessageListPageSchema,
+      ),
+    messageStatusCounts: (phaseId: string | null) =>
+      api.request(
+        listPath("/mail/messages/status-counts", { phaseId }),
+        mailMessageStatusCountsSchema,
+      ),
     getMessage: (id: string) => api.request(`/mail/messages/${id}`, mailMessageSchema),
     assignMessage: (id: string, input: MailAssignmentInput) =>
       api.request(`/mail/messages/${id}/assignment`, activitySchema, {

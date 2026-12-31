@@ -35,7 +35,7 @@ import { maxActivityBodyBytes, toActivity } from "./activityRows.ts";
 import { idParamsSchema } from "./idParams.ts";
 import { notFoundSchema } from "./notFound.ts";
 import { afterCursor, cursorCreatedAt, pageQuerySchema, toPage } from "./pagination.ts";
-import { isInCompletedPhase } from "./phaseAccess.ts";
+import { isInCompletedPhase, isMailOfPhase } from "./phaseAccess.ts";
 import { sortByStatus } from "./statusCounts.ts";
 
 export interface MailOptions {
@@ -66,7 +66,11 @@ function toMailAccount({
   };
 }
 
+// Without a phase the emails of all phases count, because new ones are noticed by their number.
+const phaseQuerySchema = z.object({ phaseId: z.uuid().optional() });
+
 const mailMessageListQuerySchema = pageQuerySchema.extend({
+  phaseId: z.uuid().optional(),
   status: z.enum(mailMessageStatuses).optional(),
 });
 
@@ -221,7 +225,7 @@ export const mailRoutes: FastifyPluginAsyncZod<MailOptions> = async (
       },
     },
     async (request) => {
-      const { limit, cursor, status } = request.query;
+      const { limit, cursor, phaseId, status } = request.query;
       const rows = await app.db
         .select({
           id: mailMessages.id,
@@ -244,6 +248,7 @@ export const mailRoutes: FastifyPluginAsyncZod<MailOptions> = async (
         .where(
           and(
             eq(mailMessages.userId, request.userId),
+            phaseId ? isMailOfPhase(app.db, request.userId, phaseId) : undefined,
             status ? eq(mailMessages.status, status) : undefined,
             afterCursor(messagePageColumns, cursor),
           ),
@@ -261,12 +266,23 @@ export const mailRoutes: FastifyPluginAsyncZod<MailOptions> = async (
 
   app.get(
     "/mail/messages/status-counts",
-    { schema: { response: { 200: mailMessageStatusCountsSchema } } },
+    {
+      schema: {
+        querystring: phaseQuerySchema,
+        response: { 200: mailMessageStatusCountsSchema },
+      },
+    },
     async (request) => {
+      const { phaseId } = request.query;
       const rows = await app.db
         .select({ status: mailMessages.status, count: count() })
         .from(mailMessages)
-        .where(eq(mailMessages.userId, request.userId))
+        .where(
+          and(
+            eq(mailMessages.userId, request.userId),
+            phaseId ? isMailOfPhase(app.db, request.userId, phaseId) : undefined,
+          ),
+        )
         .groupBy(mailMessages.status);
       return sortByStatus(rows, mailMessageStatuses);
     },

@@ -8,6 +8,7 @@ import {
   mailAccounts,
   mailAssignments,
   mailMessages,
+  phases,
 } from "../db/schema.ts";
 import type { VerifyMailAccess } from "../mail/mailAccess.ts";
 import type { ReadNewMail } from "../mail/mailReader.ts";
@@ -222,15 +223,25 @@ async function storedMessage({
   hash = "hash",
   status = "pending",
   createdAt = new Date(),
+  applicationId,
 }: {
   userId?: string;
   hash?: string;
   status?: "pending" | "autoAssigned" | "assigned" | "dismissed";
   createdAt?: Date;
+  applicationId?: string;
 } = {}) {
   const [message] = await db
     .insert(mailMessages)
-    .values({ userId, messageIdHash: hash, folder: "inbox", status, content, createdAt })
+    .values({
+      userId,
+      messageIdHash: hash,
+      folder: "inbox",
+      status,
+      content,
+      createdAt,
+      applicationId,
+    })
     .returning();
   return message!;
 }
@@ -350,6 +361,58 @@ test("GET /mail/messages/status-counts counts the emails of the user in a fixed 
     { status: "pending", count: 2 },
     { status: "dismissed", count: 1 },
   ]);
+});
+
+async function storedMailsOfTwoPhases() {
+  const archivedApplication = await storedApplication();
+  const archivedPhaseId = await activePhaseIdOf(db, "user-id");
+  const archived = await storedMessage({
+    hash: "archived",
+    status: "assigned",
+    applicationId: archivedApplication.id,
+  });
+  await db.update(phases).set({ completedAt: new Date() }).where(eq(phases.id, archivedPhaseId));
+
+  await db.insert(phases).values({ userId: "user-id" });
+  const activeApplication = await storedApplication();
+  const assigned = await storedMessage({
+    hash: "assigned",
+    status: "autoAssigned",
+    applicationId: activeApplication.id,
+  });
+  const pending = await storedMessage({ hash: "pending" });
+  const activePhaseId = await activePhaseIdOf(db, "user-id");
+  return { archived, assigned, pending, archivedPhaseId, activePhaseId };
+}
+
+async function listedIds(phaseId: string, userId = "user-id") {
+  const response = await request("GET", { url: `/mail/messages?phaseId=${phaseId}`, userId });
+  return response
+    .json()
+    .items.map(({ id }: { id: string }) => id)
+    .toSorted();
+}
+
+test("GET /mail/messages lists the emails of a phase, unassigned ones only in the active phase", async () => {
+  const { archived, assigned, pending, archivedPhaseId, activePhaseId } =
+    await storedMailsOfTwoPhases();
+
+  expect(await listedIds(archivedPhaseId)).toEqual([archived.id]);
+  expect(await listedIds(activePhaseId)).toEqual([assigned.id, pending.id].toSorted());
+  expect(await listedIds(activePhaseId, "other-user-id")).toEqual([]);
+});
+
+test("GET /mail/messages/status-counts counts the emails of a phase or of all phases", async () => {
+  const { archivedPhaseId, activePhaseId } = await storedMailsOfTwoPhases();
+  const counts = async (query: string) =>
+    (await request("GET", { url: `/mail/messages/status-counts${query}` })).json();
+
+  expect(await counts(`?phaseId=${archivedPhaseId}`)).toEqual([{ status: "assigned", count: 1 }]);
+  expect(await counts(`?phaseId=${activePhaseId}`)).toEqual([
+    { status: "pending", count: 1 },
+    { status: "autoAssigned", count: 1 },
+  ]);
+  expect(await counts("")).toHaveLength(3);
 });
 
 test("GET /mail/messages/:id returns an own email with its body", async () => {

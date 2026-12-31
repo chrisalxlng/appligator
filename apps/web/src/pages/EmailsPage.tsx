@@ -1,3 +1,4 @@
+import type { Phase } from "@appligator/shared";
 import { Button, ErrorMessage, LinkButton, useInfoToast } from "@appligator/ui";
 import { IconMail, IconRefresh } from "@tabler/icons-react";
 import { Link, useParams } from "@tanstack/react-router";
@@ -16,14 +17,26 @@ import {
 import { counterpartOf } from "../mail/counterpartOf.ts";
 import { useMailDateLabel } from "../mail/useMailDateLabel.ts";
 import { useMailMessageBadge, useMailMessageStatus } from "../mail/useMailMessageStatus.ts";
+import { PhaseContent } from "../phases/PhaseContent.tsx";
 
 export function EmailsPage() {
   const { t } = useTranslation();
+
+  return (
+    <PhaseContent title={t("navigation.emails")}>
+      {(phase) => <EmailsOfPhase key={phase.id} phase={phase} />}
+    </PhaseContent>
+  );
+}
+
+function EmailsOfPhase({ phase }: { phase: Phase }) {
+  const { t } = useTranslation();
+  const isActive = phase.completedAt === null;
   const { messageId } = useParams({ strict: false });
   const account = useMailAccount();
-  const statusCounts = useMailMessageStatusCounts();
+  const statusCounts = useMailMessageStatusCounts(phase.id);
   const [status, setStatus] = useStatusFilter(statusCounts.data);
-  const messages = useMailMessages(status);
+  const messages = useMailMessages(phase.id, status);
   const messageStatus = useMailMessageStatus();
   const messageBadge = useMailMessageBadge();
   const mailDateLabel = useMailDateLabel();
@@ -45,6 +58,7 @@ export function EmailsPage() {
     : syncFailed && t("emails.syncError.failed");
 
   function emptyTexts() {
+    if (!isActive) return t("emails.emptyArchive", { returnObjects: true });
     if (account.data === null) return t("emails.noAccount", { returnObjects: true });
     if (syncError) return { title: t("emails.syncError.title"), description: syncError };
     return t("emails.empty", { returnObjects: true });
@@ -63,7 +77,8 @@ export function EmailsPage() {
       query={messages}
       openedId={messageId}
       action={
-        account.data ? (
+        isActive &&
+        (account.data ? (
           <Button pending={sync.isPending} onClick={retrieve}>
             <IconRefresh size={20} stroke={2.4} aria-hidden />
             {t("emails.sync")}
@@ -72,11 +87,11 @@ export function EmailsPage() {
           account.data === null && (
             <LinkButton render={<Link to="/settings" />}>{t("emails.noAccount.action")}</LinkButton>
           )
-        )
+        ))
       }
       filter={
         <>
-          {syncError && <ErrorMessage size="small">{syncError}</ErrorMessage>}
+          {isActive && syncError && <ErrorMessage size="small">{syncError}</ErrorMessage>}
           <StatusFilter
             counts={statusCounts.data ?? []}
             selected={status}

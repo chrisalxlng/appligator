@@ -13,14 +13,17 @@ import {
   invalidateAllApplications,
   invalidateApplicationStatus,
 } from "../applications/applicationQueries.ts";
+import { useActivePhase } from "../phases/PhaseSelection.tsx";
 import { counterpartOf } from "./counterpartOf.ts";
 import { createMailApi } from "./mailApi.ts";
 
 const mailAccountKey = ["mail", "account"] as const;
 const mailMessageKeys = {
   lists: ["mail", "messages", "list"] as const,
-  list: (status: MailMessageStatus | null) => ["mail", "messages", "list", status] as const,
-  statusCounts: ["mail", "messages", "status-counts"] as const,
+  list: (phaseId: string, status: MailMessageStatus | null) =>
+    ["mail", "messages", "list", phaseId, status] as const,
+  allStatusCounts: ["mail", "messages", "status-counts"] as const,
+  statusCounts: (phaseId: string | null) => ["mail", "messages", "status-counts", phaseId] as const,
   detail: (id: string) => ["mail", "messages", "detail", id] as const,
 };
 
@@ -31,7 +34,7 @@ const newMailCheckIntervalMs = 30 * 1000;
 export function invalidateMailCollections(queryClient: QueryClient) {
   return Promise.all([
     queryClient.invalidateQueries({ queryKey: mailMessageKeys.lists }),
-    queryClient.invalidateQueries({ queryKey: mailMessageKeys.statusCounts }),
+    queryClient.invalidateQueries({ queryKey: mailMessageKeys.allStatusCounts }),
   ]);
 }
 
@@ -92,30 +95,40 @@ export function useSyncMail() {
   });
 }
 
-export function useMailMessages(status: MailMessageStatus | null = null) {
+export function useMailMessages(phaseId: string, status: MailMessageStatus | null = null) {
   const mailApi = useMailApi();
   return useInfiniteQuery({
-    queryKey: mailMessageKeys.list(status),
-    queryFn: ({ pageParam }) => mailApi.listMessages(pageParam, status),
+    queryKey: mailMessageKeys.list(phaseId, status),
+    queryFn: ({ pageParam }) => mailApi.listMessages(phaseId, pageParam, status),
     initialPageParam: null as string | null,
     getNextPageParam: (lastPage) => lastPage.nextCursor,
     select: (data) => data.pages.flatMap((page) => page.items),
   });
 }
 
-export function useMailMessageStatusCounts() {
+export function useMailMessageStatusCounts(phaseId: string) {
+  const mailApi = useMailApi();
+  return useQuery({
+    queryKey: mailMessageKeys.statusCounts(phaseId),
+    queryFn: () => mailApi.messageStatusCounts(phaseId),
+  });
+}
+
+export function useAllMailStatusCounts() {
   const mailApi = useMailApi();
   const { data: account } = useMailAccount();
   return useQuery({
-    queryKey: mailMessageKeys.statusCounts,
-    queryFn: mailApi.messageStatusCounts,
+    queryKey: mailMessageKeys.statusCounts(null),
+    queryFn: () => mailApi.messageStatusCounts(null),
     enabled: Boolean(account),
     refetchInterval: newMailCheckIntervalMs,
   });
 }
 
 export function usePendingMailCount() {
-  const { data: counts } = useMailMessageStatusCounts();
+  const { data: counts } = useAllMailStatusCounts();
+  // Emails to review only show up in the active phase.
+  if (!useActivePhase()) return 0;
   return counts && (counts.find(({ status }) => status === "pending")?.count ?? 0);
 }
 
