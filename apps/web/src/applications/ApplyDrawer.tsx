@@ -58,7 +58,7 @@ function ApplyContent({ jobId, onApplied }: ApplyContentProps) {
   const job = useJob(jobId);
 
   if (job.isPending) return <Spinner label={t("jobs.loadingJob")} />;
-  if (job.isError) {
+  if (job.isLoadingError) {
     return (
       <LoadError
         title={t("jobs.detailLoadError.title")}

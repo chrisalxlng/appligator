@@ -852,7 +852,6 @@ export const en = {
       action: "Assign automatically",
       description: "Detect through replies and senders",
       descriptionWithAi: "Detect through replies, senders and AI",
-      assigned: "Application assigned automatically",
       suggested: "AI suggestion created",
       dismissed: "Dismissed as irrelevant",
       unassigned: "No matching application detected",

@@ -38,7 +38,7 @@ export function AiSettingsSection() {
         <p className={styles.description}>{t("ai.description")}</p>
       </div>
       {showSpinner && <Spinner label={t("ai.loading")} />}
-      {settings.isError && (
+      {settings.isLoadingError && (
         <LoadError
           title={t("ai.loadError.title")}
           description={t("ai.loadError.description")}
@@ -46,7 +46,7 @@ export function AiSettingsSection() {
           headingLevel={3}
         />
       )}
-      {settings.isSuccess &&
+      {settings.data !== undefined &&
         (settings.data ? (
           <>
             {/* Remounting drops the result of a connection check once the access changes. */}

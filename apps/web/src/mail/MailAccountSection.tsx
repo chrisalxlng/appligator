@@ -31,7 +31,7 @@ export function MailAccountSection() {
         <p className={styles.description}>{t("mail.description")}</p>
       </div>
       {showSpinner && <Spinner label={t("mail.loading")} />}
-      {account.isError && (
+      {account.isLoadingError && (
         <LoadError
           title={t("mail.loadError.title")}
           description={t("mail.loadError.description")}
@@ -39,7 +39,7 @@ export function MailAccountSection() {
           headingLevel={3}
         />
       )}
-      {account.isSuccess &&
+      {account.data !== undefined &&
         (account.data ? (
           <>
             <MailAccountCard account={account.data} onEdit={() => setIsDrawerOpen(true)} />
@@ -140,7 +140,7 @@ function MailAiAssignmentSetting({ account }: { account: MailAccount }) {
   const aiSettings = useAiSettings();
   const setAiAssignment = useSetMailAiAssignment();
 
-  if (!aiSettings.isSuccess) return null;
+  if (aiSettings.data === undefined) return null;
   if (!aiSettings.data) {
     return <p className={styles.description}>{t("mail.aiAssignment.noAccess")}</p>;
   }

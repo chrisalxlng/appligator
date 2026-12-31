@@ -1,6 +1,6 @@
 import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { expect, test } from "vite-plus/test";
+import { afterEach, expect, test, vi } from "vite-plus/test";
 import { applicationFor, createFakeApi, jobFixture, jobWith } from "../testing/fakeApi.ts";
 import { renderApp } from "../testing/renderApp.tsx";
 
@@ -19,9 +19,15 @@ const oldestJob = jobWith({
 });
 const application = applicationFor(jobFixture, { createdAt: new Date().toISOString() });
 
+afterEach(() => {
+  vi.useRealTimers();
+});
+
 async function openPicker() {
   await userEvent.click(await screen.findByRole("button", { name: "Apply" }));
-  return screen.findByRole("dialog", { name: "Select job" });
+  const picker = await screen.findByRole("dialog", { name: "Select job" });
+  await waitFor(() => expect(within(picker).getByRole("combobox")).toHaveFocus());
+  return picker;
 }
 
 test("shows an empty state with an apply button when there are no applications", async () => {
@@ -232,6 +238,28 @@ test("edits an application", async () => {
     salary: jobFixture.salary,
   });
   expect(screen.getByText("Application updated")).toBeInTheDocument();
+});
+
+test("keeps the content and unsaved changes when reloading in the background fails", async () => {
+  vi.useFakeTimers({ shouldAdvanceTime: true });
+  const api = createFakeApi([jobFixture], [application]);
+  renderApp(`/applications/${application.id}`);
+  await userEvent.click(await screen.findByRole("button", { name: "Edit" }));
+  const drawer = await screen.findByRole("dialog", { name: "Edit application" });
+  const position = within(drawer).getByRole("textbox", { name: "Position" });
+  await userEvent.clear(position);
+  await userEvent.type(position, "Unsaved position");
+
+  api.failWith("GET", 500);
+  await vi.advanceTimersByTimeAsync(31_000);
+  const requestCount = api.requestsWith("GET").length;
+  window.dispatchEvent(new Event("visibilitychange"));
+  await waitFor(() => expect(api.requestsWith("GET").length).toBeGreaterThan(requestCount + 2));
+  await vi.advanceTimersByTimeAsync(1_000);
+
+  expect(position).toBeInTheDocument();
+  expect(position).toHaveValue("Unsaved position");
+  expect(screen.queryByText(/could not be loaded/)).toBeNull();
 });
 
 test("requires a position when editing an application", async () => {

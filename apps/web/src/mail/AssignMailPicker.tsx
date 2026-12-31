@@ -140,6 +140,8 @@ function ApplicationSearch({
     assignAutomatically.mutate(undefined, {
       onSuccess: ({ outcome }) => {
         onAssignedAutomatically();
+        // The notification about automatically assigned emails already announces this one.
+        if (outcome === "assigned") return;
         if (outcome === "unassigned") showInfo(t("emails.autoAssign.unassigned"), IconMailQuestion);
         else showSuccess(t(`emails.autoAssign.${outcome}`));
       },
@@ -195,7 +197,7 @@ function ApplicationSearch({
   function searchStatus() {
     if (applications.isPending) return <Spinner label={t("emails.assign.loading")} />;
 
-    if (applications.isError) {
+    if (applications.isLoadingError) {
       return (
         <LoadError
           title={t("emails.assign.loadError.title")}

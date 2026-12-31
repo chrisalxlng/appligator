@@ -417,6 +417,69 @@ test("undoes an automatic assignment after a confirmation", async () => {
   expect(await screen.findByRole("button", { name: "Assign to application" })).toBeVisible();
 });
 
+test.each([
+  ["accepting a suggestion", "pending", "Accept suggestion", "Activity added"],
+  ["undoing an assignment", "assigned", "Undo assignment", "Assignment undone"],
+] as const)(
+  "confirms %s even if the list reloads slower than the email",
+  async (_action, status, button, toast) => {
+    const linkedApplication = { id: application.id, position: application.position };
+    const api = createFakeMailApi(mailAccountFixture, [
+      {
+        ...mailMessageFixture,
+        status,
+        application: status === "assigned" ? linkedApplication : null,
+        suggestion:
+          status === "pending"
+            ? {
+                application: linkedApplication,
+                activityType: "other",
+                appointmentAt: null,
+                dueDate: null,
+                responseDeadline: null,
+              }
+            : null,
+      },
+    ]);
+    renderApp(messagePath);
+    await messageCard();
+    const actionButton = await screen.findByRole("button", { name: button });
+    const releaseList = api.holdResponses("GET /mail/messages");
+    await userEvent.click(actionButton);
+    const confirm = screen.queryByRole("button", { name: "Undo" });
+    if (confirm) await userEvent.click(confirm);
+
+    await waitFor(() => expect(screen.queryByRole("button", { name: button })).toBeNull());
+    releaseList();
+
+    expect(await screen.findByText(toast)).toBeInTheDocument();
+  },
+);
+
+test("reloads the status of the job after undoing an assignment", async () => {
+  const api = createFakeApi([jobFixture], [application]);
+  createFakeMailApi(mailAccountFixture, [
+    {
+      ...mailMessageFixture,
+      status: "assigned",
+      application: { id: application.id, position: application.position },
+    },
+  ]);
+  const jobPath = `/jobs/${jobFixture.id}`;
+  const jobRequests = () => api.requestsWith("GET").filter(({ path }) => path === jobPath);
+  const router = renderApp(jobPath);
+  await screen.findByRole("article");
+
+  await router.navigate({ to: messagePath });
+  await userEvent.click(await screen.findByRole("button", { name: "Undo assignment" }));
+  await userEvent.click(await screen.findByRole("button", { name: "Undo" }));
+  await screen.findByText("Assignment undone");
+  expect(jobRequests()).toHaveLength(1);
+  await router.navigate({ to: jobPath });
+
+  await waitFor(() => expect(jobRequests()).toHaveLength(2));
+});
+
 test("announces automatically assigned emails instead of new ones", async () => {
   vi.useFakeTimers({ shouldAdvanceTime: true });
   const api = createFakeMailApi(mailAccountFixture, [mailMessageFixture]);
@@ -470,7 +533,7 @@ test("shows the emails page in the navigation once an inbox is connected", async
 });
 
 test.each([
-  ["assigned", "Application assigned automatically"],
+  ["assigned", "1 email assigned automatically"],
   ["suggested", "AI suggestion created"],
   ["dismissed", "Dismissed as irrelevant"],
   ["unassigned", "No matching application detected"],

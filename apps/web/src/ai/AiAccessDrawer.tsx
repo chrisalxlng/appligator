@@ -110,7 +110,7 @@ function AiAccessForm({ settings, onSaved }: AiAccessFormProps) {
       </Field>
       <Field
         label={t("ai.access.model")}
-        error={models.isError ? t("ai.access.modelsLoadError") : errorFor("model")}
+        error={models.isLoadingError ? t("ai.access.modelsLoadError") : errorFor("model")}
       >
         <Select
           items={modelItems}

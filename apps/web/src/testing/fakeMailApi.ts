@@ -51,6 +51,7 @@ export function createFakeMailApi(
     body?: MailAccountInput & MailAssignmentInput;
   }[] = [];
   const failures = new Map<string, { status: number; error?: string }>();
+  const holds = new Map<string, Promise<void>>();
   const otherFetch = globalThis.fetch;
 
   function statusCounts() {
@@ -132,10 +133,11 @@ export function createFakeMailApi(
     return json(account);
   }
 
-  function handle(path: string, init?: RequestInit) {
+  async function handle(path: string, init?: RequestInit) {
     const method = init?.method ?? "GET";
     const body = typeof init?.body === "string" ? JSON.parse(init.body) : undefined;
     requests.push({ method, path, body });
+    await holds.get(`${method} ${path}`);
 
     const failure = failures.get(`${method} ${path}`);
     if (failure) return json(failure.error ? { error: failure.error } : null, failure.status);
@@ -173,6 +175,11 @@ export function createFakeMailApi(
     failWith: (request: string, status: number, error?: string) =>
       failures.set(request, { status, error }),
     recover: () => failures.clear(),
+    holdResponses: (request: string) => {
+      let release = () => {};
+      holds.set(request, new Promise<void>((resolve) => (release = resolve)));
+      return release;
+    },
     answerAutoAssignmentWith: (outcome: MailAutoAssignmentOutcome) => {
       autoAssignmentOutcome = outcome;
     },

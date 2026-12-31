@@ -870,7 +870,6 @@ export const de: Translations = {
       action: "Automatisch zuordnen",
       description: "Über Antworten und Absender erkennen",
       descriptionWithAi: "Über Antworten, Absender und KI erkennen",
-      assigned: "Bewerbung automatisch zugeordnet",
       suggested: "KI-Vorschlag erstellt",
       dismissed: "Als irrelevant verworfen",
       unassigned: "Keine passende Bewerbung erkannt",

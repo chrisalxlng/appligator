@@ -10,6 +10,7 @@ import { useTranslation } from "react-i18next";
 import { useApiClient } from "../api/useApiClient.ts";
 import {
   applicationKeys,
+  invalidateAllApplications,
   invalidateApplicationStatus,
 } from "../applications/applicationQueries.ts";
 import { createMailApi } from "./mailApi.ts";
@@ -21,6 +22,8 @@ const mailMessageKeys = {
   statusCounts: ["mail", "messages", "status-counts"] as const,
   detail: (id: string) => ["mail", "messages", "detail", id] as const,
 };
+
+// New emails are noticed by polling, because it is cheap: the counts are small, the mailboxes are
 // only read every 10 minutes, and unlike a push channel it works with any number of API instances.
 const newMailCheckIntervalMs = 30 * 1000;
 
@@ -169,7 +172,7 @@ export function useAssignMailMessageAutomatically(id: string) {
   return useMailMessageMutation(
     id,
     () => mailApi.assignMessageAutomatically(id),
-    () => queryClient.invalidateQueries({ queryKey: ["applications"] }),
+    () => invalidateAllApplications(queryClient),
   );
 }
 
@@ -180,7 +183,7 @@ export function useUnassignMailMessage(id: string) {
   return useMailMessageMutation(
     id,
     () => mailApi.unassignMessage(id),
-    () => queryClient.invalidateQueries({ queryKey: ["applications"] }),
+    () => invalidateAllApplications(queryClient),
   );
 }
 

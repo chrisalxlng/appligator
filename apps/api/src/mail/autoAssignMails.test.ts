@@ -422,6 +422,24 @@ test("offers the model only the known application and uses its activity type", a
   expect(activity).toMatchObject({ applicationId: application.id, type: "offerReceived" });
 });
 
+test("offers the model only the known application even if it is not among the latest ones", async () => {
+  const application = await storedApplication();
+  for (let index = 0; index < 50; index++) await storedApplication({ company: `Other ${index}` });
+  await link(application.id, "thread-start");
+  modelAnswering({
+    category: "application",
+    applicationNumber: 2,
+    activityType: "offerReceived",
+    confident: true,
+  });
+  await storedMessage({ referencedHashes: ["thread-start"] });
+
+  await assignNewMails({ userId, aiAssignment: true });
+
+  const [activity] = await db.select().from(activities);
+  expect(activity).toMatchObject({ applicationId: application.id, type: "other" });
+});
+
 test("does not let an unsure model change the type or the application of a known thread", async () => {
   const application = await storedApplication();
   await link(application.id, "thread-start");

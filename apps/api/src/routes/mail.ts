@@ -225,12 +225,19 @@ export const mailRoutes: FastifyPluginAsyncZod<MailOptions> = async (
           folder: mailMessages.folder,
           status: mailMessages.status,
           content: sql<Omit<MailContent, "body">>`${mailMessages.content} - 'body'`,
-          hasSuggestion: sql<boolean>`${mailMessages.suggestion} is not null`,
+          hasSuggestion: sql<boolean>`${applications.id} is not null`,
           pinned: notPinned,
           createdAt: mailMessages.createdAt,
           cursorCreatedAt: cursorCreatedAt(messagePageColumns),
         })
         .from(mailMessages)
+        .leftJoin(
+          applications,
+          and(
+            eq(applications.id, sql`(${mailMessages.suggestion} ->> 'applicationId')::uuid`),
+            eq(applications.userId, request.userId),
+          ),
+        )
         .where(
           and(
             eq(mailMessages.userId, request.userId),
@@ -283,12 +290,13 @@ export const mailRoutes: FastifyPluginAsyncZod<MailOptions> = async (
         .where(ownMessage(request.params.id, request.userId));
       if (!row) return reply.code(404).send({ error: "Not Found" });
 
-      const { content, createdAt, suggestion, ...message } = row;
+      const { content, createdAt, ...message } = row;
+      const suggestion = await resolveSuggestion(row.suggestion, request.userId);
       return {
         ...message,
         ...content,
         hasSuggestion: suggestion !== null,
-        suggestion: await resolveSuggestion(suggestion, request.userId),
+        suggestion,
         createdAt: createdAt.toISOString(),
       };
     },

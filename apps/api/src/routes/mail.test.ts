@@ -568,15 +568,17 @@ test("GET /mail/messages/:id resolves a suggestion and marks it in the list", as
   expect(list.items[0].hasSuggestion).toBe(true);
 });
 
-test("GET /mail/messages/:id drops a suggestion for a deleted application", async () => {
+test("drops a suggestion for a deleted application from the email and the list", async () => {
   const application = await storedApplication();
   const message = await storedMessage();
   await db.update(mailMessages).set({ suggestion: emptySuggestion(application.id) });
   await db.delete(applications).where(eq(applications.id, application.id));
 
   const detail = (await request("GET", { url: `/mail/messages/${message.id}` })).json();
+  const list = (await request("GET", { url: "/mail/messages" })).json();
 
-  expect(detail.suggestion).toBeNull();
+  expect(detail).toMatchObject({ suggestion: null, hasSuggestion: false });
+  expect(list.items[0].hasSuggestion).toBe(false);
 });
 
 test("assigning remembers the email for later replies and clears the suggestion", async () => {
