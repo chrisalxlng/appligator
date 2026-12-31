@@ -1,0 +1,19 @@
+.tone {
+  background: var(--fill);
+
+  &[data-tone="info"] {
+    background: var(--info-fill);
+  }
+
+  &[data-tone="highlight"] {
+    background: var(--highlight-fill);
+  }
+
+  &[data-tone="success"] {
+    background: var(--success-fill);
+  }
+
+  &[data-tone="negative"] {
+    background: var(--destructive-surface-fill);
+  }
+}

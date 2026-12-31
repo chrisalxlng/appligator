@@ -197,6 +197,7 @@ test("starts a new phase only after confirming the completion of the active one"
     within(await openPicker()).getByRole("option", { name: "Add application phase" }),
   );
   const drawer = await screen.findByRole("dialog", { name: "Add application phase" });
+  await waitFor(() => expect(within(drawer).getByLabelText("Name")).toHaveFocus());
   await userEvent.type(within(drawer).getByLabelText("Name"), "Hamburg");
   await userEvent.click(within(drawer).getByRole("button", { name: "Add" }));
   const dialog = await screen.findByRole("alertdialog");

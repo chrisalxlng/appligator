@@ -8,6 +8,7 @@ export const en = {
     home: "Home",
     jobs: "Jobs",
     applications: "Applications",
+    activities: "Activities",
     emails: "Emails",
     settings: "Settings",
     menu: "Menu",
@@ -222,6 +223,11 @@ export const en = {
     add: "Add activity",
     edit: "{{date}}: Edit {{type}}",
     loading: "Loading activities …",
+    loadingMore: "Loading more activities …",
+    loadMoreError: {
+      title: "More activities could not be loaded",
+      description: "Check your connection and try again.",
+    },
     loadError: {
       title: "Activities could not be loaded",
       description: "Check your connection and try again.",
@@ -327,6 +333,27 @@ export const en = {
       addTitle: "Add terms",
       editTitle: "Edit terms",
       remove: "Remove terms",
+    },
+    overview: {
+      upcoming: "Upcoming activities",
+      recent: "Recent activities",
+      filter: {
+        label: "Filter by period",
+        upcoming: "Upcoming",
+        past: "Past",
+      },
+      steps: {
+        offer: "Response: Offer",
+        upcomingInterview: "Appointment: Interview",
+        pastInterview: "How did your interview go?",
+        task: "Submission: Task",
+        documents: "Submission: Documents",
+      },
+      showAll: "View all",
+      noUpcoming: "No upcoming activities.",
+      overdue: "Overdue",
+      dayFilter: "Filter by day",
+      day: "{{date}}: {{count}} upcoming",
     },
     nextStep: {
       since: {

@@ -15,6 +15,10 @@ export async function findActivePhaseId(db: Database, userId: string) {
   return phase?.id;
 }
 
+export function ownPhase(id: string, userId: string) {
+  return and(eq(phases.id, id), eq(phases.userId, userId));
+}
+
 export function inPhase(db: Database, userId: string, phaseId?: string) {
   return phaseId ? eq(jobs.phaseId, phaseId) : inArray(jobs.phaseId, selectActivePhase(db, userId));
 }
@@ -54,4 +58,16 @@ export async function requireActivePhaseOfApplication(
 ) {
   const { id } = params as { id: string };
   if (await isInCompletedPhase(server.db, id, userId)) return rejectAsCompleted(reply);
+}
+
+export async function requireOwnPhase(
+  { params, userId, server }: FastifyRequest,
+  reply: FastifyReply,
+) {
+  const { id } = params as { id: string };
+  const [phase] = await server.db
+    .select({ id: phases.id })
+    .from(phases)
+    .where(ownPhase(id, userId));
+  if (!phase) return reply.code(404).send({ error: "Not Found" });
 }

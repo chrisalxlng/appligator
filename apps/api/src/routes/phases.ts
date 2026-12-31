@@ -16,7 +16,7 @@ import type { Database } from "../db/database.ts";
 import { activities, applications, jobs, mailMessages, phases } from "../db/schema.ts";
 import { idParamsSchema } from "./idParams.ts";
 import { notFoundSchema } from "./notFound.ts";
-import { findActivePhaseId } from "./phaseAccess.ts";
+import { findActivePhaseId, ownPhase, requireOwnPhase } from "./phaseAccess.ts";
 
 async function endPendingApplications(tx: Database, phaseId: string, completedAt: Date) {
   const pending = await tx
@@ -93,9 +93,6 @@ async function loadFlow(db: Database, phaseId: string): Promise<PhaseFlow> {
 }
 
 export const phaseRoutes: FastifyPluginAsyncZod = async (app) => {
-  const ownPhase = (id: string, userId: string) =>
-    and(eq(phases.id, id), eq(phases.userId, userId));
-
   async function listPhases(userId: string, id?: string) {
     const rows = await app.db
       .select({
@@ -134,16 +131,9 @@ export const phaseRoutes: FastifyPluginAsyncZod = async (app) => {
         params: idParamsSchema,
         response: { 200: phaseFlowSchema, 404: notFoundSchema },
       },
+      preHandler: requireOwnPhase,
     },
-    async (request, reply) => {
-      const { id } = request.params;
-      const [phase] = await app.db
-        .select({ id: phases.id })
-        .from(phases)
-        .where(ownPhase(id, request.userId));
-      if (!phase) return reply.code(404).send({ error: "Not Found" });
-      return loadFlow(app.db, id);
-    },
+    (request) => loadFlow(app.db, request.params.id),
   );
 
   app.post(

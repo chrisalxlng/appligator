@@ -4,7 +4,7 @@ import { useApiClient } from "../api/useApiClient.ts";
 import { createPhasesApi } from "./phasesApi.ts";
 import { phasesKey } from "./phaseKeys.ts";
 
-function usePhasesApi() {
+export function usePhasesApi() {
   return createPhasesApi(useApiClient());
 }
 

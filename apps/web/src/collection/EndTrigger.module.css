@@ -1,0 +1,8 @@
+/* Covers the end of the list, so the next entries load while the last ones scroll into view. */
+.endTrigger {
+  position: absolute;
+  bottom: 0;
+  width: 100%;
+  height: 50dvh;
+  pointer-events: none;
+}

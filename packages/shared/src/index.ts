@@ -3,6 +3,7 @@ export {
   activityLimits,
   activityListSchema,
   activitySchema,
+  activityStatusOf,
   activityTermsSchema,
   activityTypeFields,
   activityTypes,
@@ -81,21 +82,33 @@ export {
   type JobExtractionInput,
 } from "./jobExtraction.ts";
 export {
+  followUps,
+  openActivities,
+  openStepsOf,
+  upcomingDaysOf,
+  upcomingStepsOf,
+} from "./openSteps.ts";
+export {
   activePhaseExistsSchema,
   applicationOutcomes,
   applicationPathOf,
   noActivePhaseSchema,
   phaseCompletedSchema,
+  phaseActivityCountsSchema,
+  phaseActivityPageSchema,
   phaseCreateSchema,
   phaseFlowSchema,
   phaseInputSchema,
   phaseListSchema,
   phaseSchema,
+  upcomingDaysSchema,
   type ApplicationOutcome,
   type Phase,
+  type PhaseActivity,
   type PhaseCreate,
   type PhaseFlow,
   type PhaseInput,
+  type UpcomingDay,
 } from "./phase.ts";
 export {
   applicationStatusCountsSchema,

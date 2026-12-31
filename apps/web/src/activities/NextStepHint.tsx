@@ -1,4 +1,4 @@
-import type { Activity, Application } from "@appligator/shared";
+import { followUps, type Activity, type Application } from "@appligator/shared";
 import { Button, Hint } from "@appligator/ui";
 import {
   IconCalendarEvent,
@@ -12,7 +12,6 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { daysAgo, formatDate, formatDateTime, formatIsoDate } from "../details/format.ts";
 import { useActivities } from "./activityQueries.ts";
-import { followUps } from "./activityRelevance.ts";
 import { AddActivityDrawer } from "./AddActivityDrawer.tsx";
 import { EditActivityDrawer } from "./EditActivityDrawer.tsx";
 import { nextStepOf, type NextStep } from "./nextStep.ts";

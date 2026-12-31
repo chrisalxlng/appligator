@@ -2,7 +2,7 @@ import type { Phase } from "@appligator/shared";
 import { Drawer, ErrorMessage, useSuccessToast } from "@appligator/ui";
 import { IconPlus } from "@tabler/icons-react";
 import { useNavigate } from "@tanstack/react-router";
-import { useState, type FormEvent } from "react";
+import { useRef, useState, type FormEvent, type RefObject } from "react";
 import { useTranslation } from "react-i18next";
 import styles from "../details/form.module.css";
 import { SubmitButton } from "../shortcuts/SubmitButton.tsx";
@@ -22,6 +22,7 @@ export function StartPhaseDrawer({ open, onOpenChange, onStarted }: StartPhaseDr
   const navigate = useNavigate();
   const selectPhase = useSelectPhase();
   const showSuccess = useSuccessToast();
+  const nameRef = useRef<HTMLInputElement>(null);
 
   function handleStarted(phase: Phase) {
     onOpenChange(false);
@@ -39,13 +40,19 @@ export function StartPhaseDrawer({ open, onOpenChange, onStarted }: StartPhaseDr
       closeLabel={t("common.close")}
       open={open}
       onOpenChange={onOpenChange}
+      initialFocus={nameRef}
     >
-      <StartPhaseForm onStarted={handleStarted} />
+      <StartPhaseForm nameRef={nameRef} onStarted={handleStarted} />
     </Drawer>
   );
 }
 
-function StartPhaseForm({ onStarted }: { onStarted: (phase: Phase) => void }) {
+interface StartPhaseFormProps {
+  nameRef: RefObject<HTMLInputElement | null>;
+  onStarted: (phase: Phase) => void;
+}
+
+function StartPhaseForm({ nameRef, onStarted }: StartPhaseFormProps) {
   const { t } = useTranslation();
   const activePhase = useActivePhase();
   const startPhase = useStartPhase();
@@ -74,7 +81,7 @@ function StartPhaseForm({ onStarted }: { onStarted: (phase: Phase) => void }) {
 
   return (
     <form className={styles.form} onSubmit={submit} noValidate>
-      <PhaseNameField startedAt={startedAt} name={name} onNameChange={setName} />
+      <PhaseNameField startedAt={startedAt} name={name} onNameChange={setName} inputRef={nameRef} />
       {startPhase.isError && !isConfirming && <ErrorMessage>{t("phases.saveError")}</ErrorMessage>}
       <SubmitButton icon={IconPlus} pending={startPhase.isPending}>
         {t("phases.addSubmit")}

@@ -10,6 +10,7 @@ export const de: Translations = {
     home: "Home",
     jobs: "Stellen",
     applications: "Bewerbungen",
+    activities: "Aktivitäten",
     emails: "E-Mails",
     settings: "Einstellungen",
     menu: "Menü",
@@ -228,6 +229,11 @@ export const de: Translations = {
     add: "Aktivität hinzufügen",
     edit: "{{date}}: {{type}} bearbeiten",
     loading: "Aktivitäten werden geladen …",
+    loadingMore: "Weitere Aktivitäten werden geladen …",
+    loadMoreError: {
+      title: "Weitere Aktivitäten konnten nicht geladen werden",
+      description: "Prüfe deine Verbindung und versuche es erneut.",
+    },
     loadError: {
       title: "Aktivitäten konnten nicht geladen werden",
       description: "Prüfe deine Verbindung und versuche es erneut.",
@@ -336,6 +342,27 @@ export const de: Translations = {
       addTitle: "Konditionen hinzufügen",
       editTitle: "Konditionen bearbeiten",
       remove: "Konditionen entfernen",
+    },
+    overview: {
+      upcoming: "Anstehende Aktivitäten",
+      recent: "Letzte Aktivitäten",
+      filter: {
+        label: "Nach Zeitraum filtern",
+        upcoming: "Anstehend",
+        past: "Vergangen",
+      },
+      steps: {
+        offer: "Rückmeldung: Angebot",
+        upcomingInterview: "Termin: Gespräch",
+        pastInterview: "Wie lief dein Gespräch?",
+        task: "Abgabe: Aufgabe",
+        documents: "Abgabe: Dokumente",
+      },
+      showAll: "Alle ansehen",
+      noUpcoming: "Keine anstehenden Aktivitäten.",
+      overdue: "Überfällig",
+      dayFilter: "Nach Tag filtern",
+      day: "{{date}}: {{count}} anstehend",
     },
     nextStep: {
       since: {

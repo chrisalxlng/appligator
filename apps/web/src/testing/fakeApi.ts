@@ -12,10 +12,13 @@ import {
   type ApplicationInput,
   type Job,
   type Phase,
+  type PhaseActivity,
   type PhaseCreate,
   type PhaseFlow,
   type PinInput,
   type JobInput,
+  upcomingDaysOf,
+  upcomingStepsOf,
 } from "@appligator/shared";
 import { vi } from "vite-plus/test";
 
@@ -212,12 +215,50 @@ export function createFakeApi(
       }));
   }
 
-  function handlePhases(method: string, pathname: string, body?: PhaseCreate) {
+  function phaseActivitiesOf(phaseId: string): PhaseActivity[] {
+    return applications
+      .filter((application) => application.phaseId === phaseId)
+      .flatMap(({ id, company, position }) =>
+        activitiesOf(id).map((activity) => ({
+          ...activity,
+          application: { id, company, position },
+        })),
+      )
+      .toSorted((a, b) => b.occurredAt.localeCompare(a.occurredAt));
+  }
+
+  function handlePhaseActivities(pathname: string, searchParams: URLSearchParams) {
+    const [, , phaseId, resource] = pathname.split("/");
+    const past = phaseActivitiesOf(phaseId!);
+    const timeZone = searchParams.get("timeZone") ?? "UTC";
+    const steps = upcomingStepsOf(past, timeZone);
+    if (resource === "activity-counts") return json({ upcoming: steps.length, past: past.length });
+    if (resource === "upcoming-days") return json(upcomingDaysOf(steps, timeZone));
+
+    const date = searchParams.get("date");
+    const upcoming = steps
+      .filter(({ dueDate }) => !date || dueDate === date)
+      .map(({ activity }) => activity);
+    const { pageItems, nextCursor } = page(
+      resource === "activities" ? past : upcoming,
+      searchParams.get("cursor"),
+      Number(searchParams.get("limit") ?? fakePageSize),
+    );
+    return json({ items: pageItems, nextCursor });
+  }
+
+  function handlePhases(
+    method: string,
+    pathname: string,
+    searchParams: URLSearchParams,
+    body?: PhaseCreate,
+  ) {
     const now = new Date().toISOString();
     const complete = (id: string) => {
       phases = phases.map((phase) => (phase.id === id ? { ...phase, completedAt: now } : phase));
     };
     if (pathname.endsWith("/flow")) return json(flowOf(pathname.split("/")[2]!));
+    if (/activit|upcoming/.test(pathname)) return handlePhaseActivities(pathname, searchParams);
     if (method === "GET") return json(phases.map(withCounts));
     if (pathname === "/phases") {
       const active = phases.find(({ completedAt }) => completedAt === null);
@@ -518,7 +559,7 @@ export function createFakeApi(
     // The sidebar asks for the phases on every page as well.
     const isPhaseList = pathname === "/phases" && method === "GET";
     if (isPhaseList && phasesFail) return new Response(null, { status: 500 });
-    if (isPhaseList) return handlePhases(method, pathname);
+    if (isPhaseList) return handlePhases(method, pathname, searchParams);
     const body = typeof init?.body === "string" ? JSON.parse(init.body) : undefined;
     requests.push({ method, path, body });
     await holds.get(method);
@@ -528,7 +569,7 @@ export function createFakeApi(
       return new Response(null, { status: failure.status });
     }
 
-    if (pathname.startsWith("/phases")) return handlePhases(method, pathname, body);
+    if (pathname.startsWith("/phases")) return handlePhases(method, pathname, searchParams, body);
     return pathname.startsWith("/applications")
       ? handleApplications(method, pathname, searchParams, body)
       : handleJobs(method, pathname, searchParams, body);

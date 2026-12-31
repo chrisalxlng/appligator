@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { activityStatusOf, type ActivityType } from "./activity.ts";
+import { activityStatusOf, activityTypes, type ActivityType } from "./activity.ts";
 import { requiredText } from "./job.ts";
 import type { ApplicationStatus } from "./status.ts";
 
@@ -35,6 +35,29 @@ const applicationPathSchema = z.object({
 
 export const phaseFlowSchema = z.array(applicationPathSchema.extend({ count: z.int().min(1) }));
 
+export const phaseActivityPageSchema = z.object({
+  items: z.array(
+    z.object({
+      id: z.uuid(),
+      type: z.enum(activityTypes),
+      occurredAt: z.iso.datetime(),
+      appointmentAt: z.iso.datetime().nullable(),
+      dueDate: z.iso.date().nullable(),
+      responseDeadline: z.iso.date().nullable(),
+      application: z.object({ id: z.uuid(), company: z.string(), position: z.string() }),
+    }),
+  ),
+  nextCursor: z.string().nullable(),
+});
+
+export const phaseActivityCountsSchema = z.object({ upcoming: z.int(), past: z.int() });
+
+export const upcomingDaysSchema = z.array(
+  z.object({ date: z.iso.date(), types: z.array(z.enum(activityTypes)) }),
+);
+
+export type PhaseActivity = z.infer<typeof phaseActivityPageSchema>["items"][number];
+export type UpcomingDay = z.infer<typeof upcomingDaysSchema>[number];
 export type ApplicationOutcome = (typeof applicationOutcomes)[number];
 type ApplicationPath = z.infer<typeof applicationPathSchema>;
 export type PhaseFlow = z.infer<typeof phaseFlowSchema>;
