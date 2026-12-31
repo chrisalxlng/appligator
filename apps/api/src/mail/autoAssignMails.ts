@@ -5,6 +5,7 @@ import {
 } from "@appligator/shared";
 import { and, asc, desc, eq, inArray, isNull } from "drizzle-orm";
 import type { FastifyBaseLogger } from "fastify";
+import { toAiErrorCode } from "../ai/aiError.ts";
 import type { LoadLanguageModel } from "../ai/storedLanguageModel.ts";
 import type { Database } from "../db/database.ts";
 import {
@@ -14,7 +15,7 @@ import {
   mailMessages,
   type MailActivityDates,
 } from "../db/schema.ts";
-import { inActivePhase } from "../routes/phaseAccess.ts";
+import { inActivePhase, lockActivePhaseOfApplication } from "../routes/phaseAccess.ts";
 import { assignMessage, counterpartOf } from "./assignMessage.ts";
 import { classifyMail } from "./classifyMail.ts";
 import { SHARED_SENDER_DOMAINS } from "./sharedSenderDomains.ts";
@@ -97,11 +98,30 @@ export function createMailAutoAssigner({ db, loadLanguageModel, log }: AutoAssig
       .limit(maxCandidates);
   }
 
-  function markClassified(message: MailMessageRow, changes: Partial<MailMessageRow> = {}) {
-    return db
+  function markClassified(
+    message: MailMessageRow,
+    changes: Partial<MailMessageRow> = {},
+    connection = db,
+  ) {
+    return connection
       .update(mailMessages)
       .set({ ...changes, classifiedAt: new Date() })
       .where(and(eq(mailMessages.id, message.id), eq(mailMessages.status, "pending")));
+  }
+
+  // The phase may have been completed while the model was working. The email then stays
+  // unclassified, so the next sync looks for an application in the new phase.
+  async function changeInActivePhase(
+    { userId }: MailMessageRow,
+    applicationId: string,
+    outcome: MailAutoAssignmentOutcome,
+    change: (tx: Database) => Promise<unknown>,
+  ): Promise<MailAutoAssignmentOutcome> {
+    return db.transaction(async (tx) => {
+      if (!(await lockActivePhaseOfApplication(tx, applicationId, userId))) return "unassigned";
+      await change(tx);
+      return outcome;
+    });
   }
 
   function assignAutomatically(
@@ -110,7 +130,7 @@ export function createMailAutoAssigner({ db, loadLanguageModel, log }: AutoAssig
     type: ActivityType,
     dates?: MailActivityDates,
   ) {
-    return db.transaction(async (tx) => {
+    return changeInActivePhase(message, applicationId, "assigned", async (tx) => {
       await assignMessage(tx, {
         messageWhere: and(eq(mailMessages.id, message.id), eq(mailMessages.status, "pending")),
         applicationId,
@@ -141,8 +161,7 @@ export function createMailAutoAssigner({ db, loadLanguageModel, log }: AutoAssig
         await markClassified(message);
         return "unassigned";
       }
-      await assignAutomatically(message, knownApplicationId, "other");
-      return "assigned";
+      return assignAutomatically(message, knownApplicationId, "other");
     }
 
     const classification = await classifyMail({
@@ -160,26 +179,20 @@ export function createMailAutoAssigner({ db, loadLanguageModel, log }: AutoAssig
     if (knownApplicationId) {
       if (classification.category === "application" && classification.confident) {
         const { type, dates } = classification;
-        await assignAutomatically(message, knownApplicationId, type, dates);
-      } else {
-        await assignAutomatically(message, knownApplicationId, "other");
+        return assignAutomatically(message, knownApplicationId, type, dates);
       }
-      return "assigned";
+      return assignAutomatically(message, knownApplicationId, "other");
     }
     if (classification.category === "application" && classification.confident) {
       const { application, type, dates } = classification;
-      await assignAutomatically(message, application.id, type, dates);
-      return "assigned";
+      return assignAutomatically(message, application.id, type, dates);
     }
     if (classification.category === "application") {
-      await markClassified(message, {
-        suggestion: {
-          applicationId: classification.application.id,
-          activityType: classification.type,
-          ...classification.dates,
-        },
-      });
-      return "suggested";
+      const { application, type, dates } = classification;
+      const suggestion = { applicationId: application.id, activityType: type, ...dates };
+      return changeInActivePhase(message, application.id, "suggested", (tx) =>
+        markClassified(message, { suggestion }, tx),
+      );
     }
     if (classification.category === "irrelevant" && classification.confident) {
       await markClassified(message, { status: "dismissed" });
@@ -218,9 +231,11 @@ export function createMailAutoAssigner({ db, loadLanguageModel, log }: AutoAssig
       try {
         await processMessage(message, languageModel);
       } catch (error) {
-        // The email stays unclassified, so the next sync tries again once the provider recovered.
         log.warn({ err: error }, "Assigning an email automatically failed");
-        return false;
+        // The email stays unclassified, so the next sync tries again once the provider recovered.
+        if (toAiErrorCode(error) !== "extractionFailed") return false;
+        // An answer that can't be read is due to this email, which must not hold up later ones.
+        await markClassified(message);
       }
     }
     return messages.length > maxMailsPerRun;

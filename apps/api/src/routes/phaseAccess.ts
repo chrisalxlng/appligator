@@ -54,6 +54,28 @@ export async function isInCompletedPhase(db: Database, applicationId: string, us
   return Boolean(row?.completedAt);
 }
 
+/** Keeps the phase of an application from being completed until the transaction ends. */
+export async function lockActivePhaseOfApplication(
+  tx: Database,
+  applicationId: string,
+  userId: string,
+) {
+  const [phase] = await tx
+    .select({ id: phases.id })
+    .from(phases)
+    .innerJoin(jobs, eq(jobs.phaseId, phases.id))
+    .innerJoin(applications, eq(applications.jobId, jobs.id))
+    .where(
+      and(
+        eq(applications.id, applicationId),
+        eq(applications.userId, userId),
+        isNull(phases.completedAt),
+      ),
+    )
+    .for("share", { of: phases });
+  return phase !== undefined;
+}
+
 function rejectAsCompleted(reply: FastifyReply) {
   return reply.code(409).send({ error: "phaseCompleted" });
 }
