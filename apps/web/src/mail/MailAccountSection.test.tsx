@@ -27,7 +27,7 @@ async function chooseProvider(drawer: HTMLElement, provider: string) {
 
 test("offers to add an inbox access when none is connected", async () => {
   createFakeMailApi();
-  renderApp("/profile");
+  renderApp("/settings");
 
   expect(
     await within(await mailSection()).findByRole("button", { name: "Add inbox access" }),
@@ -36,7 +36,7 @@ test("offers to add an inbox access when none is connected", async () => {
 
 test("shows the connected inbox without a password", async () => {
   createFakeMailApi(mailAccountFixture);
-  renderApp("/profile");
+  renderApp("/settings");
 
   const section = await mailSection();
 
@@ -47,7 +47,7 @@ test("shows the connected inbox without a password", async () => {
 
 test("warns about the access to the whole inbox before adding it", async () => {
   createFakeMailApi();
-  renderApp("/profile");
+  renderApp("/settings");
 
   const drawer = await openAddDrawer();
 
@@ -56,7 +56,7 @@ test("warns about the access to the whole inbox before adding it", async () => {
 
 test("adds a preset provider with its known server", async () => {
   const api = createFakeMailApi();
-  renderApp("/profile");
+  renderApp("/settings");
 
   const drawer = await openAddDrawer();
   await chooseProvider(drawer, "GMX");
@@ -78,7 +78,7 @@ test("adds a preset provider with its known server", async () => {
 
 test("adds another provider with a custom server", async () => {
   const api = createFakeMailApi();
-  renderApp("/profile");
+  renderApp("/settings");
 
   const drawer = await openAddDrawer();
   await chooseProvider(drawer, "Other provider");
@@ -93,7 +93,7 @@ test("adds another provider with a custom server", async () => {
 
 test("shows the errors of invalid input without sending it", async () => {
   const api = createFakeMailApi();
-  renderApp("/profile");
+  renderApp("/settings");
 
   const drawer = await openAddDrawer();
   await userEvent.click(within(drawer).getByRole("button", { name: "Add" }));
@@ -111,7 +111,7 @@ test.each([
 ])("explains the failed save %s and keeps the drawer open", async (error, message) => {
   const api = createFakeMailApi();
   api.failWith("PUT /mail/account", error ? 422 : 500, error);
-  renderApp("/profile");
+  renderApp("/settings");
 
   const drawer = await openAddDrawer();
   await chooseProvider(drawer, "WEB.DE");
@@ -124,7 +124,7 @@ test.each([
 
 test("edits the inbox and asks for the password again", async () => {
   const api = createFakeMailApi(mailAccountFixture);
-  renderApp("/profile");
+  renderApp("/settings");
 
   await userEvent.click(await screen.findByRole("button", { name: /^bewerbung@example.com/ }));
   const drawer = await screen.findByRole("dialog", { name: "Edit inbox access" });
@@ -146,7 +146,7 @@ test("edits the inbox and asks for the password again", async () => {
 
 test("deletes the inbox access after a confirmation", async () => {
   const api = createFakeMailApi(mailAccountFixture);
-  renderApp("/profile");
+  renderApp("/settings");
 
   await userEvent.click(await screen.findByRole("button", { name: "Delete inbox access" }));
   const dialog = await screen.findByRole("alertdialog", { name: "Delete inbox access?" });
@@ -162,7 +162,7 @@ test("deletes the inbox access after a confirmation", async () => {
 test("keeps the inbox access and shows an error when deleting it fails", async () => {
   const api = createFakeMailApi(mailAccountFixture);
   api.failWith("DELETE /mail/account", 500);
-  renderApp("/profile");
+  renderApp("/settings");
 
   await userEvent.click(await screen.findByRole("button", { name: "Delete inbox access" }));
   const dialog = await screen.findByRole("alertdialog", { name: "Delete inbox access?" });
@@ -176,7 +176,7 @@ test("keeps the inbox access and shows an error when deleting it fails", async (
 test("shows a load error with a retry", async () => {
   const api = createFakeMailApi(mailAccountFixture);
   api.failWith("GET /mail/account", 500);
-  renderApp("/profile");
+  renderApp("/settings");
 
   const section = await mailSection();
   await within(section).findByText("Email inbox could not be loaded");
@@ -193,7 +193,7 @@ test("shows when the emails were last retrieved", async () => {
     ...mailAccountFixture,
     lastSyncedAt: new Date(Date.now() - 5 * 60 * 1000).toISOString(),
   });
-  renderApp("/profile");
+  renderApp("/settings");
 
   expect(await screen.findByRole("button", { name: /^bewerbung@example.com/ })).toHaveTextContent(
     "Retrieved 5 minutes ago",
@@ -202,7 +202,7 @@ test("shows when the emails were last retrieved", async () => {
 
 test("explains a disrupted retrieval", async () => {
   createFakeMailApi({ ...mailAccountFixture, syncError: "loginRejected" });
-  renderApp("/profile");
+  renderApp("/settings");
 
   expect(await within(await mailSection()).findByRole("alert")).toHaveTextContent(
     "The server rejects the login.",
@@ -211,7 +211,7 @@ test("explains a disrupted retrieval", async () => {
 
 test("explains the AI assignment without an AI access", async () => {
   createFakeMailApi(mailAccountFixture);
-  renderApp("/profile");
+  renderApp("/settings");
 
   const section = await mailSection();
 
@@ -222,7 +222,7 @@ test("explains the AI assignment without an AI access", async () => {
 test("asks for consent before sending emails to the AI provider", async () => {
   createFakeAiApi(aiSettingsFixture);
   const api = createFakeMailApi(mailAccountFixture);
-  renderApp("/profile");
+  renderApp("/settings");
 
   const section = await mailSection();
   const toggle = await within(section).findByRole("switch", { name: "Assign emails with AI" });
@@ -245,7 +245,7 @@ test("shows an error when the consent can't be saved", async () => {
   createFakeAiApi(aiSettingsFixture);
   const api = createFakeMailApi(mailAccountFixture);
   api.failWith("PUT /mail/account/ai-assignment", 500);
-  renderApp("/profile");
+  renderApp("/settings");
 
   const section = await mailSection();
   await userEvent.click(await within(section).findByRole("switch"));
@@ -257,7 +257,7 @@ test("shows an error when the consent can't be saved", async () => {
 
 test("lets password managers recognize the credentials", async () => {
   createFakeMailApi();
-  renderApp("/profile");
+  renderApp("/settings");
 
   const drawer = await openAddDrawer();
 

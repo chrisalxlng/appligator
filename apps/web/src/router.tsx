@@ -5,6 +5,7 @@ import {
   createRoute,
   createRouter,
   Outlet,
+  redirect,
   type RouterHistory,
 } from "@tanstack/react-router";
 import { createQueryClient } from "./api/queryClient.ts";
@@ -21,7 +22,7 @@ import { EmailsPage } from "./pages/EmailsPage.tsx";
 import { JobDetailPage } from "./pages/JobDetailPage.tsx";
 import { JobsPage } from "./pages/JobsPage.tsx";
 import { NotFoundPage } from "./pages/NotFoundPage.tsx";
-import { ProfilePage } from "./pages/ProfilePage.tsx";
+import { SettingsPage } from "./pages/SettingsPage.tsx";
 import { AppShell } from "./shell/AppShell.tsx";
 
 interface RouterContext {
@@ -101,10 +102,19 @@ const emailDetailRoute = createRoute({
   component: EmailDetailPage,
 });
 
+const settingsRoute = createRoute({
+  getParentRoute: () => shellRoute,
+  path: "/settings",
+  component: SettingsPage,
+});
+
+// The settings used to be part of the profile page, which may still be bookmarked.
 const profileRoute = createRoute({
   getParentRoute: () => shellRoute,
   path: "/profile",
-  component: ProfilePage,
+  beforeLoad: () => {
+    throw redirect({ to: "/settings", replace: true });
+  },
 });
 
 const routeTree = rootRoute.addChildren([
@@ -113,6 +123,7 @@ const routeTree = rootRoute.addChildren([
     jobsRoute.addChildren([jobsIndexRoute, jobDetailRoute]),
     applicationsRoute.addChildren([applicationsIndexRoute, applicationDetailRoute]),
     emailsRoute.addChildren([emailsIndexRoute, emailDetailRoute]),
+    settingsRoute,
     profileRoute,
   ]),
 ]);

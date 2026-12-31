@@ -70,7 +70,7 @@ export function EmailsPage() {
           </Button>
         ) : (
           account.data === null && (
-            <LinkButton render={<Link to="/profile" />}>{t("emails.noAccount.action")}</LinkButton>
+            <LinkButton render={<Link to="/settings" />}>{t("emails.noAccount.action")}</LinkButton>
           )
         )
       }

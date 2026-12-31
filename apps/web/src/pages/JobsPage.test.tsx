@@ -1092,10 +1092,10 @@ test("offers to skip to the content and announces new pages", async () => {
 
   await userEvent.keyboard("{Tab}");
   (document.activeElement as HTMLElement).blur();
-  await router.navigate({ to: "/profile" });
+  await router.navigate({ to: "/settings" });
 
   await waitFor(() =>
-    expect(document.querySelector('[aria-live="polite"]')).toHaveTextContent("Profile"),
+    expect(document.querySelector('[aria-live="polite"]')).toHaveTextContent("Settings"),
   );
   expect(screen.getByRole("main")).toHaveFocus();
 });
@@ -1112,15 +1112,15 @@ test("keeps the skip link as the first tab stop after loading a page", async () 
 
 test.each([
   ["the job list and details", `/jobs/${jobFixture.id}`, "article"],
-  ["the profile", "/profile", "main"],
+  ["the settings", "/settings", "main"],
 ])("has no automatically detectable accessibility issues on %s", async (_, path, role) => {
   createFakeApi([jobFixture]);
   renderApp(path);
   await screen.findByRole(role);
 
-  // jsdom applies no styles, so it sees contrast as unknown and both navigations as visible.
+  // jsdom applies no styles, so it sees contrast as unknown.
   const { violations } = await axe.run(document.body, {
-    rules: { "color-contrast": { enabled: false }, "landmark-unique": { enabled: false } },
+    rules: { "color-contrast": { enabled: false } },
   });
 
   expect(violations.map(({ id, nodes }) => `${id}: ${nodes[0]?.html}`)).toEqual([]);

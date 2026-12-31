@@ -41,7 +41,7 @@ test("offers to add an access when no inbox is connected", async () => {
   expect(await screen.findByRole("heading", { name: "No inbox connected" })).toBeVisible();
   expect(screen.getByRole("link", { name: "Add inbox access" })).toHaveAttribute(
     "href",
-    "/profile",
+    "/settings",
   );
   expect(screen.queryByRole("button", { name: "Retrieve" })).toBeNull();
 });
@@ -340,7 +340,7 @@ test("marks new emails in the mobile navigation", async () => {
   createFakeMailApi(mailAccountFixture, [mailMessageFixture]);
   renderApp("/jobs", { viewport: "mobile" });
 
-  expect(await screen.findByRole("link", { name: "Emails, 1 to review" })).toBeVisible();
+  expect(await screen.findByRole("button", { name: "Open menu, 1 email to review" })).toBeVisible();
 });
 
 test("marks a suggestion in the list and accepts it in one step", async () => {
@@ -533,7 +533,7 @@ test("doesn't ask for new emails without an inbox", async () => {
 
 test("shows the emails page in the navigation once an inbox is connected", async () => {
   createFakeMailApi();
-  renderApp("/profile");
+  renderApp("/settings");
 
   await userEvent.click(await screen.findByRole("button", { name: "Add inbox access" }));
   const drawer = await screen.findByRole("dialog", { name: "Add inbox access" });

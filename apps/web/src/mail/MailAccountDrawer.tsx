@@ -12,7 +12,7 @@ import { IconPencil, IconPlus } from "@tabler/icons-react";
 import { useState, type FormEvent } from "react";
 import { useTranslation } from "react-i18next";
 import formStyles from "../details/form.module.css";
-import styles from "../profile/settingsSection.module.css";
+import styles from "../settings/settingsSection.module.css";
 import { SubmitButton } from "../shortcuts/SubmitButton.tsx";
 import {
   mailSaveError,

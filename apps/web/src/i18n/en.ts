@@ -9,8 +9,11 @@ export const en = {
     jobs: "Jobs",
     applications: "Applications",
     emails: "Emails",
-    emailsWithCount: "Emails, {{count}} to review",
-    profile: "Profile",
+    settings: "Settings",
+    menu: "Menu",
+    openMenu: "Open menu",
+    openMenuWithCount_one: "Open menu, {{count}} email to review",
+    openMenuWithCount_other: "Open menu, {{count}} emails to review",
   },
   common: {
     editHint: "– edit",
@@ -86,8 +89,8 @@ export const en = {
       retry: "Try again",
       dismiss: "Dismiss",
       errors: {
-        notConfigured: "Set up AI access in your profile first.",
-        accessRejected: "The provider rejected your AI access. Check it in your profile.",
+        notConfigured: "Set up AI access in the settings first.",
+        accessRejected: "The provider rejected your AI access. Check it in the settings.",
         rateLimited:
           "Your key has reached its limit. Check your balance and limits with the provider.",
         providerUnavailable: "The provider is currently unavailable. Please try again later.",
@@ -632,8 +635,8 @@ export const en = {
   shortcuts: {
     submit: "Ctrl+Enter",
   },
-  profile: {
-    account: "Account",
+  account: {
+    openMenu: "Open account menu of {{name}}",
     logout: "Log out",
   },
   ai: {
@@ -814,8 +817,8 @@ export const en = {
     },
     syncError: {
       title: "Retrieving is disrupted",
-      loginRejected: "The server rejects the login. Check your inbox access in the profile.",
-      connectionFailed: "The server can't be reached. Check your inbox access in the profile.",
+      loginRejected: "The server rejects the login. Check your inbox access in the settings.",
+      connectionFailed: "The server can't be reached. Check your inbox access in the settings.",
       failed: "The emails could not be retrieved. Please try again.",
     },
     sync: "Retrieve",

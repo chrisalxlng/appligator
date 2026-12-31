@@ -11,8 +11,11 @@ export const de: Translations = {
     jobs: "Stellen",
     applications: "Bewerbungen",
     emails: "E-Mails",
-    emailsWithCount: "E-Mails, {{count}} zu prüfen",
-    profile: "Profil",
+    settings: "Einstellungen",
+    menu: "Menü",
+    openMenu: "Menü öffnen",
+    openMenuWithCount_one: "Menü öffnen, {{count}} E-Mail zu prüfen",
+    openMenuWithCount_other: "Menü öffnen, {{count}} E-Mails zu prüfen",
   },
   common: {
     editHint: "– bearbeiten",
@@ -89,8 +92,9 @@ export const de: Translations = {
       retry: "Erneut versuchen",
       dismiss: "Ausblenden",
       errors: {
-        notConfigured: "Richte zuerst einen KI-Zugang in deinem Profil ein.",
-        accessRejected: "Der Anbieter hat deinen KI-Zugang abgelehnt. Prüfe ihn in deinem Profil.",
+        notConfigured: "Richte zuerst einen KI-Zugang in den Einstellungen ein.",
+        accessRejected:
+          "Der Anbieter hat deinen KI-Zugang abgelehnt. Prüfe ihn in den Einstellungen.",
         rateLimited:
           "Dein Schlüssel hat sein Limit erreicht. Prüfe Guthaben und Limits beim Anbieter.",
         providerUnavailable:
@@ -644,8 +648,8 @@ export const de: Translations = {
   shortcuts: {
     submit: "Strg+Enter",
   },
-  profile: {
-    account: "Konto",
+  account: {
+    openMenu: "Konto-Menü von {{name}} öffnen",
     logout: "Abmelden",
   },
   ai: {
@@ -832,8 +836,10 @@ export const de: Translations = {
     },
     syncError: {
       title: "Abruf gestört",
-      loginRejected: "Der Server lehnt die Anmeldung ab. Prüfe deinen Postfach-Zugang im Profil.",
-      connectionFailed: "Der Server ist nicht erreichbar. Prüfe deinen Postfach-Zugang im Profil.",
+      loginRejected:
+        "Der Server lehnt die Anmeldung ab. Prüfe deinen Postfach-Zugang in den Einstellungen.",
+      connectionFailed:
+        "Der Server ist nicht erreichbar. Prüfe deinen Postfach-Zugang in den Einstellungen.",
       failed: "Die E-Mails konnten nicht abgerufen werden. Bitte versuche es erneut.",
     },
     sync: "Abrufen",

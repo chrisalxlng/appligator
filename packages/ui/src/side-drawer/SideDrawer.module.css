@@ -1,0 +1,43 @@
+.backdrop {
+  composes: backdrop from "../drawer/Drawer.module.css";
+}
+
+.viewport {
+  position: fixed;
+  inset: 0;
+}
+
+.popup {
+  position: relative;
+  width: min(var(--spacing-72), calc(100% - var(--spacing-12)));
+  height: 100%;
+  background: var(--background);
+  box-shadow: var(--shadow-l);
+  outline: none;
+  transform: translateX(var(--drawer-swipe-movement-x));
+  transition: transform 450ms cubic-bezier(0.32, 0.72, 0, 1);
+
+  &[data-swiping] {
+    transition-duration: 0ms;
+  }
+
+  &[data-starting-style],
+  &[data-ending-style] {
+    transform: translateX(-100%);
+  }
+
+  &[data-ending-style] {
+    transition-duration: calc(var(--drawer-swipe-strength) * 400ms);
+  }
+}
+
+.close {
+  position: absolute;
+  top: var(--spacing-3);
+  right: var(--spacing-3);
+  z-index: 1;
+}
+
+.content {
+  height: 100%;
+}
