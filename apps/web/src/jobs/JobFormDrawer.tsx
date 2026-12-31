@@ -2,6 +2,7 @@ import type { Job, JobExtraction } from "@appligator/shared";
 import {
   DateInput,
   Drawer,
+  ErrorMessage,
   Field,
   RichTextEditor,
   TextInput,
@@ -156,11 +157,7 @@ function JobForm({ job, firstFieldRef, onSaved }: JobFormProps) {
         onValueChange={setValue("notes")}
         error={errorFor("notes")}
       />
-      {save.isError && (
-        <p role="alert" className={styles.saveError}>
-          {t("jobs.form.saveError")}
-        </p>
-      )}
+      {save.isError && <ErrorMessage>{t("jobs.form.saveError")}</ErrorMessage>}
       <SubmitButton icon={job ? IconPencil : IconPlus} pending={save.isPending}>
         {t(job ? "jobs.form.update" : "jobs.form.add")}
       </SubmitButton>

@@ -2,6 +2,7 @@ import { activityLimits } from "@appligator/shared";
 import {
   Button,
   DateInput,
+  ErrorMessage,
   Field,
   RichTextEditor,
   TextInput,
@@ -12,7 +13,6 @@ import { useId, useRef, useState, type FormEvent, type RefObject } from "react";
 import { useTranslation } from "react-i18next";
 import { richTextError, type FieldError } from "../details/detailsForm.ts";
 import formStyles from "../details/form.module.css";
-import listStyles from "../details/list.module.css";
 import { toIsoDateTime, toLocalDateTime } from "../details/localDateTime.ts";
 import { useFormatLabels } from "../details/useFormatLabels.ts";
 import { SubmitButton } from "../shortcuts/SubmitButton.tsx";
@@ -140,9 +140,7 @@ export function EmailForm({ inputRef, attachment, onSave }: EmailFormProps) {
           }}
         />
         {importError && (
-          <p role="alert" className={listStyles.error}>
-            {t(`attachments.errors.${importError}`)}
-          </p>
+          <ErrorMessage size="small">{t(`attachments.errors.${importError}`)}</ErrorMessage>
         )}
         <Field label={t("attachments.email.subject")} error={errorFor("subject")}>
           <TextInput ref={inputRef} value={values.subject} onValueChange={setValue("subject")} />

@@ -1,8 +1,7 @@
 import { activityInputFromMail, type MailMessage } from "@appligator/shared";
-import { Button, Hint, useSuccessToast } from "@appligator/ui";
+import { Button, ErrorMessage, Hint, useSuccessToast } from "@appligator/ui";
 import { IconSparkles } from "@tabler/icons-react";
 import { useTranslation } from "react-i18next";
-import formStyles from "../details/form.module.css";
 import { useAssignMailMessage } from "./mailQueries.ts";
 
 interface MailSuggestionHintProps {
@@ -44,11 +43,7 @@ export function MailSuggestionHint({
           </Button>
         }
       />
-      {assign.isError && (
-        <p role="alert" className={formStyles.saveError}>
-          {t("emails.suggestion.error")}
-        </p>
-      )}
+      {assign.isError && <ErrorMessage>{t("emails.suggestion.error")}</ErrorMessage>}
     </>
   );
 }

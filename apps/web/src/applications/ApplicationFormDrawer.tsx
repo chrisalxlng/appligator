@@ -1,5 +1,12 @@
 import type { Application } from "@appligator/shared";
-import { Drawer, Field, TextInput, useSuccessToast, useFocusFirstError } from "@appligator/ui";
+import {
+  Drawer,
+  ErrorMessage,
+  Field,
+  TextInput,
+  useSuccessToast,
+  useFocusFirstError,
+} from "@appligator/ui";
 import { IconPencil } from "@tabler/icons-react";
 import { useState, type FormEvent } from "react";
 import { useTranslation } from "react-i18next";
@@ -88,11 +95,7 @@ function ApplicationForm({ application, onSaved }: ApplicationFormProps) {
         onValueChange={(notes) => update({ notes })}
         error={errorFor("notes")}
       />
-      {save.isError && (
-        <p role="alert" className={styles.saveError}>
-          {t("applications.form.saveError")}
-        </p>
-      )}
+      {save.isError && <ErrorMessage>{t("applications.form.saveError")}</ErrorMessage>}
       <SubmitButton icon={IconPencil} pending={save.isPending}>
         {t("applications.form.update")}
       </SubmitButton>

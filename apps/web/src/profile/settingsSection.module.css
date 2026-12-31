@@ -100,10 +100,8 @@
   position: relative;
 }
 
-.verifyError {
+.error {
   margin-top: calc(-1 * var(--spacing-4));
-  color: var(--destructive-text);
-  font: var(--font-body-s);
 }
 
 .cardContent {

@@ -20,6 +20,14 @@ test("ranks the likely successors of the latest activity first", () => {
   ]);
 });
 
+test("ranks a new offer and the decisions first after a counter offer", () => {
+  expect(rankActivityTypes(["counterOfferSubmitted", "offerReceived"]).slice(0, 3)).toEqual([
+    "offerReceived",
+    "offerAccepted",
+    "offerDeclined",
+  ]);
+});
+
 test("keeps the follow-up of an earlier open activity on top", () => {
   const ranked = rankActivityTypes(["taskSubmitted", "taskReceived", "interviewScheduled"]);
 

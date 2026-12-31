@@ -1,5 +1,5 @@
 import { jobLimits } from "@appligator/shared";
-import { Button, Field, Fieldset, TextInput } from "@appligator/ui";
+import { Button, ErrorMessage, Field, Fieldset, TextInput } from "@appligator/ui";
 import { IconPencil, IconPlus } from "@tabler/icons-react";
 import { useEffect, useRef, useState, type FormEvent, type RefObject } from "react";
 import { useTranslation } from "react-i18next";
@@ -109,11 +109,7 @@ export function FileForm({ titleRef, attachment, onSave }: FileFormProps) {
         <Field label={t("attachments.file.title")}>
           <TextInput ref={titleRef} value={title} onValueChange={setTitle} />
         </Field>
-        {error && (
-          <p role="alert" className={listStyles.error}>
-            {t(`attachments.errors.${error}`)}
-          </p>
-        )}
+        {error && <ErrorMessage size="small">{t(`attachments.errors.${error}`)}</ErrorMessage>}
         <SubmitButton icon={attachment ? IconPencil : IconPlus} pending={isUploading}>
           {t(attachment ? "attachments.update" : "attachments.add")}
         </SubmitButton>

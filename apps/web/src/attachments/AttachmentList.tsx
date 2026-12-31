@@ -1,5 +1,13 @@
 import { activityLimits, type Attachment } from "@appligator/shared";
-import { Drawer, Fieldset, IconButton, Menu, MenuItem, SpinnerCircle } from "@appligator/ui";
+import {
+  Drawer,
+  ErrorMessage,
+  Fieldset,
+  IconButton,
+  Menu,
+  MenuItem,
+  SpinnerCircle,
+} from "@appligator/ui";
 import { IconFile, IconMail, IconPlus, IconTrash, IconWorld } from "@tabler/icons-react";
 import { useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -155,9 +163,9 @@ export function AttachmentList({ attachments, uploads, error, onChange }: Attach
         </Menu>
       )}
       {error && (
-        <p role="alert" className={listStyles.error}>
+        <ErrorMessage size="small">
           {t(`attachments.errors.${error}`, { count: activityLimits.attachments })}
-        </p>
+        </ErrorMessage>
       )}
       <Drawer
         title={t(`attachments.${drawer.kind}.${editedAttachment ? "editTitle" : "addTitle"}`)}

@@ -6,7 +6,7 @@ import {
   type ActivityInput,
   type ActivityType,
 } from "@appligator/shared";
-import { DateInput, Field, useFocusFirstError } from "@appligator/ui";
+import { DateInput, ErrorMessage, Field, useFocusFirstError } from "@appligator/ui";
 import type { Icon } from "@tabler/icons-react";
 import type { UseMutationResult } from "@tanstack/react-query";
 import { useState, type FormEvent, type ReactNode } from "react";
@@ -147,11 +147,7 @@ export function ActivityForm<Result>({
           error={addedFiles.error}
           onChange={updateAttachments}
         />
-        {save.isError && (
-          <p role="alert" className={formStyles.saveError}>
-            {t("activities.form.saveError")}
-          </p>
-        )}
+        {save.isError && <ErrorMessage>{t("activities.form.saveError")}</ErrorMessage>}
         {secondaryAction ? (
           <div className={formStyles.actions}>
             {secondaryAction}

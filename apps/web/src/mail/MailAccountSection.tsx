@@ -1,5 +1,12 @@
 import type { MailAccount } from "@appligator/shared";
-import { ConfirmDialog, IconButton, Spinner, Switch, useSuccessToast } from "@appligator/ui";
+import {
+  ConfirmDialog,
+  ErrorMessage,
+  IconButton,
+  Spinner,
+  Switch,
+  useSuccessToast,
+} from "@appligator/ui";
 import { IconPlus, IconTrash } from "@tabler/icons-react";
 import { useId, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -125,9 +132,9 @@ function MailAccountCard({ account, onEdit }: { account: MailAccount; onEdit: ()
         />
       </div>
       {account.syncError && (
-        <p role="alert" className={styles.verifyError}>
+        <ErrorMessage size="small" className={styles.error}>
           {t(`mail.account.syncErrors.${account.syncError}`)}
-        </p>
+        </ErrorMessage>
       )}
     </>
   );
@@ -166,9 +173,9 @@ function MailAiAssignmentSetting({ account }: { account: MailAccount }) {
         />
       </label>
       {setAiAssignment.isError && (
-        <p role="alert" className={styles.verifyError}>
+        <ErrorMessage size="small" className={styles.error}>
           {t("mail.aiAssignment.error")}
-        </p>
+        </ErrorMessage>
       )}
     </>
   );

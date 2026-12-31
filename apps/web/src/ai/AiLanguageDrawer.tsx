@@ -1,5 +1,5 @@
 import { aiLanguages, type AiLanguage, type AiSettings } from "@appligator/shared";
-import { Drawer, Field, Select, useSuccessToast } from "@appligator/ui";
+import { Drawer, ErrorMessage, Field, Select, useSuccessToast } from "@appligator/ui";
 import { IconPencil } from "@tabler/icons-react";
 import { useState, type FormEvent } from "react";
 import { useTranslation } from "react-i18next";
@@ -55,11 +55,7 @@ function AiLanguageForm({ settings, onSaved }: { settings: AiSettings; onSaved: 
           placeholder={t("fields.selectPlaceholder")}
         />
       </Field>
-      {save.isError && (
-        <p role="alert" className={styles.saveError}>
-          {t("ai.language.saveError")}
-        </p>
-      )}
+      {save.isError && <ErrorMessage>{t("ai.language.saveError")}</ErrorMessage>}
       <SubmitButton icon={IconPencil} pending={save.isPending}>
         {t("ai.language.submit")}
       </SubmitButton>
