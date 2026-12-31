@@ -14,10 +14,13 @@ export interface ApplicationCandidate {
   status: string;
 }
 
+// An email is never the reason for this type, because it stands for the lack of one.
+const mailActivityTypes = activityTypes.filter((type) => type !== "noResponse");
+
 const classificationSchema = z.object({
   category: z.enum(["application", "irrelevant", "unclear"]),
   applicationNumber: z.number().int(),
-  activityType: z.enum(activityTypes),
+  activityType: z.enum(mailActivityTypes),
   confident: z.boolean(),
   appointmentAt: z.string(),
   dueDate: z.string(),

@@ -162,6 +162,7 @@ export const de: Translations = {
       declined: "Abgelehnt",
       rejected: "Absage",
       withdrawn: "Zurückgezogen",
+      noResponse: "Keine Antwort",
       paused: "Pausiert",
     },
     properties: {
@@ -287,6 +288,10 @@ export const de: Translations = {
       applicationWithdrawn: {
         label: "Bewerbung zurückgezogen",
         description: "Du hast deine Bewerbung von deiner Seite aus aktiv zurückgezogen.",
+      },
+      noResponse: {
+        label: "Keine Antwort",
+        description: "Es kam keine Antwort mehr. Der Bewerbungsprozess wird beendet.",
       },
       applicationPaused: {
         label: "Bewerbung pausiert",

@@ -3,7 +3,7 @@ import { eq } from "drizzle-orm";
 import { beforeEach, expect, test } from "vite-plus/test";
 import { activities, applications, jobs } from "../db/schema.ts";
 import { buildTestApp, signToken } from "../testAuth.ts";
-import { createTestDatabase } from "../testDatabase.ts";
+import { createTestDatabase, restartPhases } from "../testDatabase.ts";
 
 const db = await createTestDatabase();
 const app = buildTestApp({ db });
@@ -75,6 +75,7 @@ const offer: ActivityInput = {
 beforeEach(async () => {
   await db.delete(applications);
   await db.delete(jobs);
+  await restartPhases(db);
 });
 
 async function request(

@@ -33,6 +33,7 @@ import {
   text,
   timestamp,
   unique,
+  uniqueIndex,
   uuid,
 } from "drizzle-orm/pg-core";
 
@@ -84,11 +85,31 @@ function jobDetailColumns() {
   };
 }
 
+export const phases = pgTable(
+  "phases",
+  {
+    id: uuid().primaryKey().defaultRandom(),
+    userId: text().notNull(),
+    name: text(),
+    startedAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
+    completedAt: timestamp({ withTimezone: true }),
+  },
+  (table) => [
+    index().on(table.userId, table.startedAt.desc()),
+    uniqueIndex("phases_one_active_per_user")
+      .on(table.userId)
+      .where(sql`${table.completedAt} is null`),
+  ],
+);
+
 export const jobs = pgTable(
   "jobs",
   {
     id: uuid().primaryKey().defaultRandom(),
     userId: text().notNull(),
+    phaseId: uuid()
+      .notNull()
+      .references(() => phases.id, { onDelete: "restrict" }),
     link: text(),
     description: text().notNull(),
     summary: text().notNull(),
@@ -102,7 +123,7 @@ export const jobs = pgTable(
     updatedAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
   },
   (table) => [
-    index().on(table.userId, table.pinned.desc(), table.createdAt.desc(), table.id.desc()),
+    index().on(table.phaseId, table.pinned.desc(), table.createdAt.desc(), table.id.desc()),
   ],
 );
 

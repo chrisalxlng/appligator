@@ -6,9 +6,10 @@ import {
   jobs,
   mailAssignments,
   mailMessages,
+  phases,
   type MailContent,
 } from "../db/schema.ts";
-import { createTestDatabase } from "../testDatabase.ts";
+import { activePhaseIdOf, createTestDatabase, restartPhases } from "../testDatabase.ts";
 import { failingModel, respondingModel } from "../testLanguageModel.ts";
 import { createMailAutoAssigner } from "./autoAssignMails.ts";
 
@@ -37,6 +38,7 @@ beforeEach(async () => {
   await db.delete(activities);
   await db.delete(applications);
   await db.delete(jobs);
+  await restartPhases(db);
   loadLanguageModel.mockReset().mockResolvedValue(undefined);
   log.warn.mockClear();
 });
@@ -48,7 +50,14 @@ async function storedApplication({
 } = {}) {
   const [job] = await db
     .insert(jobs)
-    .values({ userId: owner, description: "", summary: "", company, position })
+    .values({
+      userId: owner,
+      phaseId: await activePhaseIdOf(db, owner),
+      description: "",
+      summary: "",
+      company,
+      position,
+    })
     .returning();
   const [application] = await db
     .insert(applications)
@@ -144,6 +153,17 @@ test("assigns an email of a sender known from exactly one application", async ()
     status: "autoAssigned",
     applicationId: application.id,
   });
+});
+
+test("leaves out the applications of completed phases", async () => {
+  const application = await storedApplication();
+  await link(application.id, "thread-start", "hr@acme.example");
+  await db.update(phases).set({ completedAt: new Date() }).where(eq(phases.userId, userId));
+  const message = await storedMessage({ referencedHashes: ["thread-start"] });
+
+  await assignNewMails({ userId, aiAssignment: false });
+
+  expect(await reloaded(message.id)).toMatchObject({ status: "pending", applicationId: null });
 });
 
 test("matches a sent email by its recipient", async () => {

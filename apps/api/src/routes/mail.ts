@@ -12,6 +12,7 @@ import {
   mailMessageStatusCountsSchema,
   mailMessageStatuses,
   mailSyncResultSchema,
+  phaseCompletedSchema,
 } from "@appligator/shared";
 import { and, count, desc, eq, inArray, sql } from "drizzle-orm";
 import type { FastifyPluginAsyncZod } from "fastify-type-provider-zod";
@@ -33,6 +34,7 @@ import { maxActivityBodyBytes, toActivity } from "./activityRows.ts";
 import { idParamsSchema } from "./idParams.ts";
 import { notFoundSchema } from "./notFound.ts";
 import { afterCursor, cursorCreatedAt, pageQuerySchema, toPage } from "./pagination.ts";
+import { isInCompletedPhase } from "./phaseAccess.ts";
 import { sortByStatus } from "./statusCounts.ts";
 
 export interface MailOptions {
@@ -309,7 +311,7 @@ export const mailRoutes: FastifyPluginAsyncZod<MailOptions> = async (
       schema: {
         params: idParamsSchema,
         body: mailAssignmentInputSchema,
-        response: { 201: activitySchema, 404: notFoundSchema },
+        response: { 201: activitySchema, 404: notFoundSchema, 409: phaseCompletedSchema },
       },
     },
     async (request, reply) => {
@@ -319,6 +321,9 @@ export const mailRoutes: FastifyPluginAsyncZod<MailOptions> = async (
         .from(applications)
         .where(and(eq(applications.id, applicationId), eq(applications.userId, request.userId)));
       if (!application) return reply.code(404).send({ error: "Not Found" });
+      if (await isInCompletedPhase(app.db, applicationId, request.userId)) {
+        return reply.code(409).send({ error: "phaseCompleted" });
+      }
 
       const row = await app.db.transaction((tx) =>
         assignMessage(tx, {
@@ -366,7 +371,12 @@ export const mailRoutes: FastifyPluginAsyncZod<MailOptions> = async (
 
   app.delete(
     "/mail/messages/:id/assignment",
-    { schema: { params: idParamsSchema, response: { 204: z.null(), 404: notFoundSchema } } },
+    {
+      schema: {
+        params: idParamsSchema,
+        response: { 204: z.null(), 404: notFoundSchema, 409: phaseCompletedSchema },
+      },
+    },
     async (request, reply) => {
       const [message] = await app.db
         .select()
@@ -378,6 +388,12 @@ export const mailRoutes: FastifyPluginAsyncZod<MailOptions> = async (
           ),
         );
       if (!message) return reply.code(404).send({ error: "Not Found" });
+      if (
+        message.applicationId &&
+        (await isInCompletedPhase(app.db, message.applicationId, message.userId))
+      ) {
+        return reply.code(409).send({ error: "phaseCompleted" });
+      }
 
       await app.db.transaction((tx) => unassignMessage(tx, message));
       return reply.code(204).send(null);

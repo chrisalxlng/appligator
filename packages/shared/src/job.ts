@@ -113,6 +113,7 @@ export const jobInputSchema = z.object({
 
 export const jobSchema = jobInputSchema.extend({
   id: z.uuid(),
+  phaseId: z.uuid(),
   status: z.enum(jobStatuses),
   isNew: z.boolean(),
   pinned: z.boolean(),

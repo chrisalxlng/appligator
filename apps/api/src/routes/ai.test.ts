@@ -2,8 +2,8 @@ import type { AiSettingsInput } from "@appligator/shared";
 import { eq } from "drizzle-orm";
 import { beforeEach, expect, test, vi } from "vite-plus/test";
 import type { CreateLanguageModel } from "../ai/languageModel.ts";
-import { aiSettings, jobs } from "../db/schema.ts";
-import { createTestDatabase } from "../testDatabase.ts";
+import { aiSettings, jobs, phases } from "../db/schema.ts";
+import { createTestDatabase, restartPhases } from "../testDatabase.ts";
 import { buildTestApp, signToken, testApiKeyCipher } from "../testAuth.ts";
 import { failingModel, respondingModel } from "../testLanguageModel.ts";
 
@@ -22,6 +22,7 @@ const settingsInput: AiSettingsInput = {
 beforeEach(async () => {
   await db.delete(aiSettings);
   await db.delete(jobs);
+  await restartPhases(db);
   createLanguageModel.mockReset().mockImplementation(() => respondingModel());
   getCatalog.mockReset();
 });
@@ -419,6 +420,16 @@ test("POST /ai/job-import responds with 422 when the page shows no job ad", asyn
   expect(response.statusCode).toBe(422);
   expect(response.json()).toEqual({ error: "noJobFound" });
   expect(await db.select().from(jobs)).toEqual([]);
+});
+
+test("POST /ai/job-import responds with 409 without an active phase", async () => {
+  await saveSettings();
+  await db.delete(phases);
+
+  const response = await importJob();
+
+  expect(response.statusCode).toBe(409);
+  expect(response.json()).toEqual({ error: "noActivePhase" });
 });
 
 test("POST /ai/job-import responds with 409 without an AI access", async () => {

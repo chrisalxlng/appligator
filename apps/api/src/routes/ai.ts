@@ -8,6 +8,7 @@ import {
   jobImportInputSchema,
   jobSchema,
   maxJobPageLength,
+  noActivePhaseSchema,
   type AiSettingsInput,
 } from "@appligator/shared";
 import { eq } from "drizzle-orm";
@@ -27,6 +28,7 @@ import { createLanguageModelLoader, readStoredApiKey } from "../ai/storedLanguag
 import type { SecretCipher } from "../crypto/secretCipher.ts";
 import { aiSettings, jobs } from "../db/schema.ts";
 import { toJob } from "./jobs.ts";
+import { findActivePhaseId } from "./phaseAccess.ts";
 import { toSalaryColumns } from "./salaryColumns.ts";
 import { notFoundSchema } from "./notFound.ts";
 
@@ -219,10 +221,17 @@ export const aiRoutes: FastifyPluginAsyncZod<AiOptions> = async (
       config: { rateLimit: providerCallRateLimit },
       schema: {
         body: jobImportInputSchema,
-        response: { 201: jobSchema, ...aiErrorResponses },
+        response: {
+          201: jobSchema,
+          ...aiErrorResponses,
+          409: z.union([aiErrorSchema, noActivePhaseSchema]),
+        },
       },
     },
     async (request, reply) => {
+      const phaseId = await findActivePhaseId(app.db, request.userId);
+      if (!phaseId) return reply.code(409).send({ error: "noActivePhase" });
+
       const languageModel = await loadLanguageModel(request.userId, request.log);
       if (!languageModel) return reply.code(409).send({ error: "notConfigured" });
 
@@ -258,6 +267,7 @@ export const aiRoutes: FastifyPluginAsyncZod<AiOptions> = async (
             commuteDuration: null,
           }),
           userId: request.userId,
+          phaseId,
         })
         .returning();
       return reply.code(201).send(toJob(row!, null));

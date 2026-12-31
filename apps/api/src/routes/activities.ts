@@ -1,4 +1,9 @@
-import { activityInputSchema, activityListSchema, activitySchema } from "@appligator/shared";
+import {
+  activityInputSchema,
+  activityListSchema,
+  activitySchema,
+  phaseCompletedSchema,
+} from "@appligator/shared";
 import { and, desc, eq, sql } from "drizzle-orm";
 import type { FastifyPluginAsyncZod } from "fastify-type-provider-zod";
 import { z } from "zod";
@@ -13,6 +18,7 @@ import { updateApplicationStatus } from "./applicationStatus.ts";
 import { fillEmptyDetails } from "./detailFills.ts";
 import { idParamsSchema } from "./idParams.ts";
 import { notFoundSchema } from "./notFound.ts";
+import { requireActivePhaseOfApplication } from "./phaseAccess.ts";
 
 const activityParamsSchema = idParamsSchema.extend({ activityId: z.uuid() });
 
@@ -50,11 +56,12 @@ export const activityRoutes: FastifyPluginAsyncZod = async (app) => {
   app.post(
     "/applications/:id/activities",
     {
+      preHandler: requireActivePhaseOfApplication,
       bodyLimit: maxActivityBodyBytes,
       schema: {
         params: idParamsSchema,
         body: activityInputSchema,
-        response: { 201: activitySchema, 404: notFoundSchema },
+        response: { 201: activitySchema, 404: notFoundSchema, 409: phaseCompletedSchema },
       },
     },
     async (request, reply) => {
@@ -67,11 +74,12 @@ export const activityRoutes: FastifyPluginAsyncZod = async (app) => {
   app.put(
     "/applications/:id/activities/:activityId",
     {
+      preHandler: requireActivePhaseOfApplication,
       bodyLimit: maxActivityBodyBytes,
       schema: {
         params: activityParamsSchema,
         body: activityInputSchema,
-        response: { 200: activitySchema, 404: notFoundSchema },
+        response: { 200: activitySchema, 404: notFoundSchema, 409: phaseCompletedSchema },
       },
     },
     async (request, reply) => {
@@ -106,9 +114,10 @@ export const activityRoutes: FastifyPluginAsyncZod = async (app) => {
   app.put(
     "/applications/:id/activities/:activityId/details-review",
     {
+      preHandler: requireActivePhaseOfApplication,
       schema: {
         params: activityParamsSchema,
-        response: { 204: z.null(), 404: notFoundSchema },
+        response: { 204: z.null(), 404: notFoundSchema, 409: phaseCompletedSchema },
       },
     },
     async (request, reply) => {
@@ -126,9 +135,10 @@ export const activityRoutes: FastifyPluginAsyncZod = async (app) => {
   app.delete(
     "/applications/:id/activities/:activityId",
     {
+      preHandler: requireActivePhaseOfApplication,
       schema: {
         params: activityParamsSchema,
-        response: { 204: z.null(), 404: notFoundSchema },
+        response: { 204: z.null(), 404: notFoundSchema, 409: phaseCompletedSchema },
       },
     },
     async (request, reply) => {

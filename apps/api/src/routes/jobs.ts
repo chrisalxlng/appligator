@@ -1,4 +1,6 @@
 import {
+  noActivePhaseSchema,
+  phaseCompletedSchema,
   pinInputSchema,
   jobInputSchema,
   jobListPageSchema,
@@ -14,6 +16,7 @@ import { z } from "zod";
 import { applications, jobs } from "../db/schema.ts";
 import { idParamsSchema } from "./idParams.ts";
 import { notFoundSchema } from "./notFound.ts";
+import { findActivePhaseId, inPhase, requireActivePhaseOfJob } from "./phaseAccess.ts";
 import { matchesSearch } from "./search.ts";
 import { afterCursor, cursorCreatedAt, pageOrder, pageQuerySchema, toPage } from "./pagination.ts";
 import { fromSalaryColumns, toSalaryColumns } from "./salaryColumns.ts";
@@ -23,11 +26,13 @@ type JobRow = typeof jobs.$inferSelect;
 type JobApplication = NonNullable<Job["application"]>;
 
 const jobListQuerySchema = pageQuerySchema.extend({
+  phaseId: z.uuid().optional(),
   status: z.enum(jobStatuses).optional(),
   search: z.string().trim().max(200).optional(),
 });
 
-const appliedSchema = z.object({ error: z.literal("applied") });
+const phaseQuerySchema = z.object({ phaseId: z.uuid().optional() });
+const notEditableSchema = z.object({ error: z.enum(["applied", "phaseCompleted"]) });
 
 const jobStatus = sql<JobStatus>`case when ${applications.id} is null then 'open' else 'applied' end`;
 
@@ -72,7 +77,7 @@ export const jobRoutes: FastifyPluginAsyncZod = async (app) => {
     "/jobs",
     { schema: { querystring: jobListQuerySchema, response: { 200: jobListPageSchema } } },
     async (request) => {
-      const { limit, cursor, status, search } = request.query;
+      const { limit, cursor, phaseId, status, search } = request.query;
       const rows = await app.db
         .select({
           id: jobs.id,
@@ -89,6 +94,7 @@ export const jobRoutes: FastifyPluginAsyncZod = async (app) => {
         .where(
           and(
             eq(jobs.userId, request.userId),
+            inPhase(app.db, request.userId, phaseId),
             status && hasStatus(status),
             search ? matchesSearch(search, [jobs.company, jobs.position]) : undefined,
             afterCursor(jobs, cursor),
@@ -103,13 +109,20 @@ export const jobRoutes: FastifyPluginAsyncZod = async (app) => {
 
   app.get(
     "/jobs/status-counts",
-    { schema: { response: { 200: jobStatusCountsSchema } } },
+    {
+      schema: { querystring: phaseQuerySchema, response: { 200: jobStatusCountsSchema } },
+    },
     async (request) => {
       const rows = await app.db
         .select({ status: jobStatus, count: count() })
         .from(jobs)
         .leftJoin(applications, eq(applications.jobId, jobs.id))
-        .where(eq(jobs.userId, request.userId))
+        .where(
+          and(
+            eq(jobs.userId, request.userId),
+            inPhase(app.db, request.userId, request.query.phaseId),
+          ),
+        )
         .groupBy(jobStatus);
 
       return sortByStatus(rows, jobStatuses);
@@ -129,11 +142,15 @@ export const jobRoutes: FastifyPluginAsyncZod = async (app) => {
 
   app.post(
     "/jobs",
-    { schema: { body: jobInputSchema, response: { 201: jobSchema } } },
+    { schema: { body: jobInputSchema, response: { 201: jobSchema, 409: noActivePhaseSchema } } },
     async (request, reply) => {
+      const { userId } = request;
+      const phaseId = await findActivePhaseId(app.db, userId);
+      if (!phaseId) return reply.code(409).send({ error: "noActivePhase" });
+
       const [row] = await app.db
         .insert(jobs)
-        .values({ ...toSalaryColumns(request.body), userId: request.userId, viewedAt: new Date() })
+        .values({ ...toSalaryColumns(request.body), userId, phaseId, viewedAt: new Date() })
         .returning();
 
       return reply.code(201).send(toJob(row!, null));
@@ -158,10 +175,11 @@ export const jobRoutes: FastifyPluginAsyncZod = async (app) => {
   app.put(
     "/jobs/:id/pin",
     {
+      preHandler: requireActivePhaseOfJob,
       schema: {
         params: idParamsSchema,
         body: pinInputSchema,
-        response: { 204: z.null(), 404: notFoundSchema },
+        response: { 204: z.null(), 404: notFoundSchema, 409: phaseCompletedSchema },
       },
     },
     async (request, reply) => {
@@ -179,10 +197,11 @@ export const jobRoutes: FastifyPluginAsyncZod = async (app) => {
   app.put(
     "/jobs/:id",
     {
+      preHandler: requireActivePhaseOfJob,
       schema: {
         params: idParamsSchema,
         body: jobInputSchema,
-        response: { 200: jobSchema, 404: notFoundSchema, 409: appliedSchema },
+        response: { 200: jobSchema, 404: notFoundSchema, 409: notEditableSchema },
       },
     },
     async (request, reply) => {
@@ -203,9 +222,10 @@ export const jobRoutes: FastifyPluginAsyncZod = async (app) => {
   app.delete(
     "/jobs/:id",
     {
+      preHandler: requireActivePhaseOfJob,
       schema: {
         params: idParamsSchema,
-        response: { 204: z.null(), 404: notFoundSchema, 409: appliedSchema },
+        response: { 204: z.null(), 404: notFoundSchema, 409: notEditableSchema },
       },
     },
     async (request, reply) => {

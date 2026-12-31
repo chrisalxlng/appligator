@@ -8,6 +8,7 @@ import {
 } from "./jobForm.ts";
 
 const job: Job = {
+  phaseId: "3b0d5c7e-2f64-4c1b-8d0e-6a7b8c9d0e1f",
   id: "8f9c1a52-7d1e-4b8a-9a43-1c2d3e4f5a6b",
   link: "https://www.stepstone.de/jobs/view/123",
   description: "<p>Description</p>",
@@ -47,6 +48,7 @@ function valuesWith(overrides: Partial<JobFormValues>): JobFormValues {
 
 test("turns the values of an existing job back into the same input", () => {
   const {
+    phaseId: _phaseId,
     id: _id,
     status: _status,
     isNew: _isNew,

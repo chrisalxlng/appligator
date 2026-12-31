@@ -3,7 +3,7 @@ import { eq, sql } from "drizzle-orm";
 import { beforeEach, expect, test } from "vite-plus/test";
 import { applications, jobs } from "../db/schema.ts";
 import { toSalaryColumns } from "./salaryColumns.ts";
-import { createTestDatabase } from "../testDatabase.ts";
+import { activePhaseIdOf, createTestDatabase, restartPhases } from "../testDatabase.ts";
 import { buildTestApp, signToken } from "../testAuth.ts";
 
 const db = await createTestDatabase();
@@ -66,6 +66,7 @@ const emptyInput: JobInput = {
 beforeEach(async () => {
   await db.delete(applications);
   await db.delete(jobs);
+  await restartPhases(db);
 });
 
 async function request(
@@ -112,6 +113,7 @@ test("POST /jobs creates a job", async () => {
   expect(response.json()).toEqual({
     ...jobInput,
     id: expect.any(String),
+    phaseId: await activePhaseIdOf(db, "user-id"),
     status: "open",
     isNew: false,
     pinned: false,
@@ -165,11 +167,13 @@ function toListItem({
 }
 
 async function insertJobs(count: number, createdAt: string) {
+  const phaseId = await activePhaseIdOf(db, "user-id");
   return db
     .insert(jobs)
     .values(
       Array.from({ length: count }, () => ({
         ...toSalaryColumns(emptyInput),
+        phaseId,
         userId: "user-id",
         createdAt: sql`${createdAt}::timestamptz`,
       })),
@@ -261,7 +265,11 @@ test.each([
 async function insertUnviewedJob() {
   const [row] = await db
     .insert(jobs)
-    .values({ ...toSalaryColumns(emptyInput), userId: "user-id" })
+    .values({
+      ...toSalaryColumns(emptyInput),
+      userId: "user-id",
+      phaseId: await activePhaseIdOf(db, "user-id"),
+    })
     .returning();
   return row!;
 }

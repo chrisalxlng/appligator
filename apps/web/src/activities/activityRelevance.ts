@@ -35,7 +35,7 @@ const successors: Partial<Record<ActivityType, ActivityType[]>> = {
   taskReceived: ["interviewScheduled"],
   taskSubmitted: ["interviewScheduled", "rejectionReceived", "offerReceived", "statusInquired"],
   documentsSubmitted: ["interviewScheduled", "offerReceived", "rejectionReceived"],
-  statusInquired: ["interviewScheduled", "rejectionReceived", "offerReceived"],
+  statusInquired: ["interviewScheduled", "rejectionReceived", "offerReceived", "noResponse"],
   applicationPaused: ["statusInquired", "interviewScheduled", "rejectionReceived"],
 };
 
@@ -44,6 +44,7 @@ const endings = new Set<ActivityType>([
   "offerDeclined",
   "rejectionReceived",
   "applicationWithdrawn",
+  "noResponse",
 ]);
 
 /**
