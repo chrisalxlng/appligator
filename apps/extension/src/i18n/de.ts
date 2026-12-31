@@ -17,8 +17,9 @@ export const de: Translations = {
     unsupportedPage: "Von dieser Seite können keine Stellen übermittelt werden.",
     logout: "Abmelden",
     errors: {
-      notConfigured: "Richte zuerst einen KI-Zugang in deinem Appligator-Profil ein.",
-      accessRejected: "Der Anbieter hat deinen KI-Zugang abgelehnt. Prüfe ihn in deinem Profil.",
+      notConfigured: "Richte zuerst einen KI-Zugang in den Einstellungen von Appligator ein.",
+      accessRejected:
+        "Der Anbieter hat deinen KI-Zugang abgelehnt. Prüfe ihn in den Einstellungen.",
       rateLimited:
         "Dein Schlüssel hat sein Limit erreicht. Prüfe Guthaben und Limits beim Anbieter.",
       providerUnavailable:

@@ -29,6 +29,7 @@ export {
 export { SearchList, type SearchListProps } from "./search-list/SearchList.tsx";
 export { Select, type SelectItem, type SelectProps } from "./select/Select.tsx";
 export { submitKeyShortcuts } from "./shortcut/submitShortcut.ts";
+export { SideDrawer, type SideDrawerProps } from "./side-drawer/SideDrawer.tsx";
 export { Spinner, type SpinnerProps } from "./spinner/Spinner.tsx";
 export { SpinnerCircle, type SpinnerCircleProps } from "./spinner/SpinnerCircle.tsx";
 export { Switch, type SwitchProps } from "./switch/Switch.tsx";

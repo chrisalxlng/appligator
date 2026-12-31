@@ -15,8 +15,8 @@ export const en = {
     unsupportedPage: "Jobs cannot be submitted from this page.",
     logout: "Log out",
     errors: {
-      notConfigured: "Set up AI access in your Appligator profile first.",
-      accessRejected: "The provider rejected your AI access. Check it in your profile.",
+      notConfigured: "Set up AI access in the Appligator settings first.",
+      accessRejected: "The provider rejected your AI access. Check it in the settings.",
       rateLimited:
         "Your key has reached its limit. Check your balance and limits with the provider.",
       providerUnavailable: "The provider is currently unavailable. Please try again later.",

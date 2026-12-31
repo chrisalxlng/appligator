@@ -3,14 +3,14 @@ import {
   IconHome,
   IconInbox,
   IconMail,
-  IconUser,
+  IconSettings,
   type Icon,
 } from "@tabler/icons-react";
 import type { Translations } from "../i18n/en.ts";
 import { useMailAccount } from "../mail/mailQueries.ts";
 
 export interface NavigationItem {
-  to: "/" | "/jobs" | "/applications" | "/emails" | "/profile";
+  to: "/" | "/jobs" | "/applications" | "/emails" | "/settings";
   labelKey: Exclude<keyof Translations["navigation"], "label">;
   icon: Icon;
 }
@@ -20,7 +20,7 @@ const navigationItems: NavigationItem[] = [
   { to: "/jobs", labelKey: "jobs", icon: IconBriefcase2 },
   { to: "/applications", labelKey: "applications", icon: IconInbox },
   { to: "/emails", labelKey: "emails", icon: IconMail },
-  { to: "/profile", labelKey: "profile", icon: IconUser },
+  { to: "/settings", labelKey: "settings", icon: IconSettings },
 ];
 
 export function useNavigationItems() {

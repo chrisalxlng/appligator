@@ -138,7 +138,7 @@ test("shows why the analysis failed and retries it", async () => {
 
   expect(await within(drawer).findByText("AI could not analyze the job ad")).toBeVisible();
   expect(analysisStatus(drawer)).toHaveTextContent(
-    "The provider rejected your AI access. Check it in your profile.",
+    "The provider rejected your AI access. Check it in the settings.",
   );
 
   api.recover();

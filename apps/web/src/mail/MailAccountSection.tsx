@@ -16,7 +16,7 @@ import listStyles from "../details/list.module.css";
 import { capitalize, formatRelativeTime } from "../i18n/formatRelativeTime.ts";
 import { LoadError } from "../loading/LoadError.tsx";
 import { useDelayedSpinner } from "../loading/useDelayedSpinner.ts";
-import styles from "../profile/settingsSection.module.css";
+import styles from "../settings/settingsSection.module.css";
 import { useShortcutHints } from "../shortcuts/useShortcutHints.ts";
 import a11y from "../styles/visuallyHidden.module.css";
 import { MailAccountDrawer } from "./MailAccountDrawer.tsx";

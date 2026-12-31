@@ -51,7 +51,7 @@ test("renders the not found page for unknown routes", async () => {
 });
 
 test("links the app logo to the home page", async () => {
-  renderAt("/profile");
+  renderAt("/settings");
 
   const [logoLink] = await screen.findAllByRole("link", { name: "Appligator home page" });
 
@@ -66,20 +66,20 @@ test("renders German texts when the language is German", async () => {
   expect(document.title).toBe("Stellen • Appligator");
 });
 
-test("shows the logged in user on the profile page", async () => {
+test("opens the settings under the address of the former profile page", async () => {
   renderAt("/profile");
 
-  const account = await screen.findByRole("region", { name: "Account" });
-
-  expect(account).toHaveTextContent("Jane Doe");
-  expect(account).toHaveTextContent("jane@example.com");
-  expect(document.title).toBe("Profile • Appligator");
+  expect(await screen.findByRole("heading", { level: 1, name: "Settings" })).toBeInTheDocument();
+  expect(document.title).toBe("Settings • Appligator");
 });
 
-test("logs the user out from the profile page", async () => {
-  renderAt("/profile");
+test("shows the logged in user in the sidebar and logs them out", async () => {
+  renderAt("/jobs");
 
-  await userEvent.click(await screen.findByRole("button", { name: "Log out" }));
+  const account = await screen.findByRole("button", { name: "Open account menu of Jane Doe" });
+  expect(account).toHaveTextContent("Jane Doejane@example.com");
+  await userEvent.click(account);
+  await userEvent.click(await screen.findByRole("menuitem", { name: "Log out" }));
 
   expect(testAuth.logout).toHaveBeenCalledOnce();
 });

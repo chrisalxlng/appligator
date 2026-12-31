@@ -5,10 +5,10 @@ import { useNewMailNotification } from "../mail/useNewMailNotification.ts";
 import styles from "./AppShell.module.css";
 import { FloatingActionsSlotContext } from "./FloatingActions.tsx";
 import { Footer } from "./Footer.tsx";
+import { MobileBar } from "./MobileBar.tsx";
 import { RouteAnnouncer } from "./RouteAnnouncer.tsx";
 import { ScrollToTop } from "./ScrollToTop.tsx";
 import { Sidebar } from "./Sidebar.tsx";
-import { TabBar } from "./TabBar.tsx";
 import { useHideBarsOnScroll } from "./useHideBarsOnScroll.ts";
 import { useIsDesktop } from "./useMediaQuery.ts";
 
@@ -51,7 +51,7 @@ export function AppShell() {
         {t("navigation.skipToContent")}
       </a>
       <RouteAnnouncer />
-      <Sidebar />
+      {isDesktop && <Sidebar />}
       <main ref={mainRef} id="main" tabIndex={-1} className={styles.main}>
         <FloatingActionsSlotContext value={floatingActionsSlot}>
           <Outlet />
@@ -59,7 +59,7 @@ export function AppShell() {
         <Footer className={styles.footer} />
         {isDesktop && <ScrollToTop scrollsWith="window" className={styles.scrollToTop} />}
       </main>
-      <TabBar floatingActionsRef={setFloatingActionsSlot} />
+      {!isDesktop && <MobileBar floatingActionsRef={setFloatingActionsSlot} />}
     </div>
   );
 }
