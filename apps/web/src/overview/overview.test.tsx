@@ -105,6 +105,15 @@ test("downloads the summary with the name of the phase", async () => {
   expect(image).not.toHaveTextContent(jobFixture.company);
 });
 
+test("wraps a long phase name in the summary", async () => {
+  createApi(phaseWith({ name: "Senior Frontend Developer in Hamburg or fully remote" }));
+  renderApp("/");
+  await screen.findByRole("table", { name: "Overview" });
+
+  expect(screen.getByText("Senior Frontend Developer in")).toBeInTheDocument();
+  expect(screen.getByText("Hamburg or fully remote")).toBeInTheDocument();
+});
+
 test("offers the download of an active phase in its menu and reports a failure", async () => {
   createApi();
   vi.mocked(svgToPng).mockRejectedValueOnce(new Error("Drawing failed"));

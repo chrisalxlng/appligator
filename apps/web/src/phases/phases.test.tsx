@@ -1,7 +1,7 @@
 import type { Phase } from "@appligator/shared";
 import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { expect, test } from "vite-plus/test";
+import { afterEach, expect, test, vi } from "vite-plus/test";
 import {
   activityWith,
   applicationFor,
@@ -16,6 +16,10 @@ import {
   mailMessageFixture,
 } from "../testing/fakeMailApi.ts";
 import { renderApp } from "../testing/renderApp.tsx";
+
+afterEach(() => {
+  vi.restoreAllMocks();
+});
 
 const archivedPhase = phaseWith({
   id: "0f0e0d0c-0b0a-4908-8706-050403020100",
@@ -72,6 +76,20 @@ test("shows an archived phase with its period and without actions", async () => 
   expect(await screen.findByRole("heading", { level: 1, name: "Berlin" })).toBeVisible();
   expect(screen.getByRole("main")).toHaveTextContent("PeriodApril 12, 2024 – June 19, 2024");
   expect(screen.queryByRole("button", { name: "Complete" })).toBeNull();
+});
+
+test("selects a phase even if the browser blocks its storage", async () => {
+  const block = () => {
+    throw new DOMException("Blocked", "SecurityError");
+  };
+  vi.spyOn(Storage.prototype, "getItem").mockImplementation(block);
+  vi.spyOn(Storage.prototype, "setItem").mockImplementation(block);
+  createApi();
+  renderApp("/");
+
+  await selectPhase(/^Berlin/);
+
+  expect(await screen.findByRole("heading", { level: 1, name: "Berlin" })).toBeVisible();
 });
 
 test("filters the phases and marks the active and the selected one", async () => {
