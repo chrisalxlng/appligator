@@ -13,6 +13,7 @@ import {
   invalidateAllApplications,
   invalidateApplicationStatus,
 } from "../applications/applicationQueries.ts";
+import { counterpartOf } from "./counterpartOf.ts";
 import { createMailApi } from "./mailApi.ts";
 
 const mailAccountKey = ["mail", "account"] as const;
@@ -126,8 +127,8 @@ export function useMailMessage(id: string) {
     queryFn: () => mailApi.getMessage(id),
     select: (message) => ({
       ...message,
-      position: message.subject || t("emails.noSubject"),
-      company: message.from,
+      position: message.subject || t("attachments.email.noSubject"),
+      company: counterpartOf(message),
     }),
   });
 }

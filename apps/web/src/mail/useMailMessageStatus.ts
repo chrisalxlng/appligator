@@ -1,4 +1,4 @@
-import type { MailMessageStatus } from "@appligator/shared";
+import type { MailMessageListItem, MailMessageStatus } from "@appligator/shared";
 import type { BadgeTone } from "@appligator/ui";
 import { useTranslation } from "react-i18next";
 
@@ -15,4 +15,13 @@ export function useMailMessageStatus() {
     label: t(`emails.status.${status}`),
     tone: tones[status],
   });
+}
+
+export function useMailMessageBadge() {
+  const { t } = useTranslation();
+  const messageStatus = useMailMessageStatus();
+  return ({ status, hasSuggestion }: Pick<MailMessageListItem, "status" | "hasSuggestion">) =>
+    status === "pending" && hasSuggestion
+      ? { label: t("emails.suggestion.label"), tone: "highlight" as const }
+      : messageStatus(status);
 }

@@ -962,7 +962,7 @@ test("shows an error when pinning a job fails", async () => {
   await chooseFromActionsMenu("Pin");
 
   expect(await screen.findByRole("alert")).toHaveTextContent(
-    "The pin could not be saved. Please try again.",
+    "The change could not be saved. Please try again.",
   );
   await userEvent.click(screen.getByRole("button", { name: "Show more actions" }));
   expect(await screen.findByRole("menuitem", { name: "Pin" })).toBeInTheDocument();

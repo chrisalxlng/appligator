@@ -1,7 +1,6 @@
 import type { Activity, Application } from "@appligator/shared";
-import { Button } from "@appligator/ui";
+import { Button, Hint } from "@appligator/ui";
 import {
-  IconArrowRight,
   IconCalendarEvent,
   IconClipboardText,
   IconContract,
@@ -9,7 +8,7 @@ import {
   IconMessages,
   type Icon,
 } from "@tabler/icons-react";
-import { useId, useState } from "react";
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { daysAgo, formatDate, formatDateTime, formatIsoDate } from "../details/format.ts";
 import { useActivities } from "./activityQueries.ts";
@@ -17,7 +16,6 @@ import { followUps } from "./activityRelevance.ts";
 import { AddActivityDrawer } from "./AddActivityDrawer.tsx";
 import { EditActivityDrawer } from "./EditActivityDrawer.tsx";
 import { nextStepOf, type NextStep } from "./nextStep.ts";
-import styles from "./NextStepHint.module.css";
 
 const icons: Record<NextStep["kind"], Icon> = {
   offer: IconContract,
@@ -35,7 +33,7 @@ export function NextStepHint({ application }: { application: Application }) {
 
   return (
     <>
-      {step && <Hint step={step} onAction={() => setOpened({ step, open: true })} />}
+      {step && <StepHint step={step} onAction={() => setOpened({ step, open: true })} />}
       {opened && (
         <NextStepDrawer
           application={application}
@@ -87,32 +85,25 @@ function useDescription({ kind, timing, activity }: NextStep) {
   }
 }
 
-function Hint({ step, onAction }: { step: NextStep; onAction: () => void }) {
+function StepHint({ step, onAction }: { step: NextStep; onAction: () => void }) {
   const { t } = useTranslation();
-  const titleId = useId();
   const description = useDescription(step);
   const StepIcon = icons[step.kind];
   const isOffer = step.kind === "offer";
 
   return (
-    <section
-      className={`${styles.hint} ${isOffer ? styles.highlight : styles.info}`}
-      aria-labelledby={titleId}
-    >
-      <StepIcon size={20} stroke={2} aria-hidden />
-      <h3 id={titleId} className={styles.title}>
-        {t(`activities.nextStep.${step.kind}.title`)}
-      </h3>
-      <p className={styles.description}>{description}</p>
-      <Button
-        variant={isOffer ? "highlightSecondary" : "infoSecondary"}
-        className={styles.action}
-        onClick={onAction}
-      >
-        <IconArrowRight size={20} stroke={2.4} aria-hidden />
-        {t(`activities.nextStep.${step.kind}.action`)}
-      </Button>
-    </section>
+    <Hint
+      tone={isOffer ? "highlight" : "info"}
+      icon={<StepIcon size={20} stroke={2} aria-hidden />}
+      title={t(`activities.nextStep.${step.kind}.title`)}
+      description={description}
+      headingLevel={3}
+      action={
+        <Button variant={isOffer ? "highlightSecondary" : "infoSecondary"} onClick={onAction}>
+          {t(`activities.nextStep.${step.kind}.action`)}
+        </Button>
+      }
+    />
   );
 }
 

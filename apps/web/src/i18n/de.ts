@@ -30,7 +30,7 @@ export const de: Translations = {
     unpinned: "Weitere",
     pin: "Anpinnen",
     unpin: "Lösen",
-    pinError: "Das Anpinnen konnte nicht gespeichert werden. Bitte versuche es erneut.",
+    pinError: "Die Änderung konnte nicht gespeichert werden. Bitte versuche es erneut.",
     toast: {
       pinned: "Angepinnt",
       unpinned: "Gelöst",
@@ -181,8 +181,8 @@ export const de: Translations = {
     },
     picker: {
       title: "Stelle auswählen",
-      search: "Stelle suchen",
-      searchPlaceholder: "Stelle suchen …",
+      search: "Stellen durchsuchen",
+      searchPlaceholder: "Unternehmen oder Position",
       loading: "Stellen werden geladen …",
       noOpenJobs: {
         title: "Keine offenen Stellen",
@@ -548,7 +548,7 @@ export const de: Translations = {
     link: "Link",
     description: "Beschreibung",
     summary: "Zusammenfassung",
-    company: "Firma",
+    company: "Unternehmen",
     position: "Position",
     salary: "Gehalt",
     currency: "Währung",
@@ -586,7 +586,7 @@ export const de: Translations = {
     selectPlaceholder: "Bitte wählen",
     clear: "Eingabe entfernen",
     errors: {
-      companyRequired: "Bitte gib eine Firma an.",
+      companyRequired: "Bitte gib ein Unternehmen an.",
       positionRequired: "Bitte gib eine Position an.",
       tooLong: "Dieser Text ist zu lang. Bitte kürze ihn.",
       linkInvalid: "Bitte gib einen gültigen Link an.",
@@ -814,7 +814,7 @@ export const de: Translations = {
     notFound: {
       title: "E-Mail nicht gefunden",
       description: "Diese E-Mail gibt es nicht oder sie wurde gelöscht.",
-      back: "Zu den E-Mails wechseln",
+      back: "Alle E-Mails anzeigen",
     },
     empty: {
       title: "Noch keine E-Mails",
@@ -832,7 +832,6 @@ export const de: Translations = {
       failed: "Die E-Mails konnten nicht abgerufen werden. Bitte versuche es erneut.",
     },
     sync: "Abrufen",
-    noSubject: "(Kein Betreff)",
     status: {
       pending: "Zu prüfen",
       autoAssigned: "Automatisch zugeordnet",
@@ -863,7 +862,7 @@ export const de: Translations = {
       noMatches: "Keine Bewerbung passt zu „{{search}}“.",
       noApplications: {
         title: "Keine Bewerbungen",
-        description: "Erstelle zuerst eine Bewerbung, um ihr E-Mails zuzuordnen.",
+        description: "Füge zuerst eine Bewerbung hinzu, um ihr E-Mails zuzuordnen.",
       },
     },
     autoAssign: {
@@ -877,7 +876,7 @@ export const de: Translations = {
     },
     suggestion: {
       label: "KI-Vorschlag",
-      hint: "KI-Vorschlag: „{{type}}“ bei {{position}}",
+      description: "„{{type}}“ bei {{position}}",
       accept: "Vorschlag übernehmen",
       error: "Der Vorschlag konnte nicht übernommen werden. Bitte versuche es erneut.",
     },

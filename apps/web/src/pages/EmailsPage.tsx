@@ -13,8 +13,9 @@ import {
   useMailMessageStatusCounts,
   useSyncMail,
 } from "../mail/mailQueries.ts";
+import { counterpartOf } from "../mail/counterpartOf.ts";
 import { useMailDateLabel } from "../mail/useMailDateLabel.ts";
-import { useMailMessageStatus } from "../mail/useMailMessageStatus.ts";
+import { useMailMessageBadge, useMailMessageStatus } from "../mail/useMailMessageStatus.ts";
 import styles from "./EmailsPage.module.css";
 
 export function EmailsPage() {
@@ -25,6 +26,7 @@ export function EmailsPage() {
   const [status, setStatus] = useStatusFilter(statusCounts.data);
   const messages = useMailMessages(status);
   const messageStatus = useMailMessageStatus();
+  const messageBadge = useMailMessageBadge();
   const mailDateLabel = useMailDateLabel();
   const sync = useSyncMail();
   const showInfo = useInfoToast();
@@ -92,18 +94,14 @@ export function EmailsPage() {
         <CardList
           items={items.map((message) => ({
             ...message,
-            position: message.subject || t("emails.noSubject"),
-            company: message.folder === "sent" ? message.to : message.from,
+            position: message.subject || t("attachments.email.noSubject"),
+            company: counterpartOf(message),
             pinned: false,
             createdAt: message.sentAt ?? message.createdAt,
           }))}
           dateLabel={mailDateLabel}
           openedId={messageId}
-          status={(message) =>
-            message.status === "pending" && message.hasSuggestion
-              ? { label: t("emails.suggestion.label"), tone: "highlight" }
-              : messageStatus(message.status)
-          }
+          status={messageBadge}
           renderLink={(message, props) => (
             <Link to="/emails/$messageId" params={{ messageId: message.id }} {...props} />
           )}

@@ -1,5 +1,5 @@
-import { Button, IconButton, SpinnerCircle } from "@appligator/ui";
-import { IconAlertTriangle, IconRefresh, IconSparkles, IconX } from "@tabler/icons-react";
+import { Button, Hint, IconButton, SpinnerCircle } from "@appligator/ui";
+import { IconAlertTriangle, IconSparkles, IconX } from "@tabler/icons-react";
 import { useTranslation } from "react-i18next";
 import styles from "./JobAnalysisStatus.module.css";
 import type { JobAnalysis } from "./useJobAnalysis.ts";
@@ -14,20 +14,31 @@ interface JobAnalysisStatusProps {
 
 export function JobAnalysisStatus({ analysis, onRetry, onDismiss }: JobAnalysisStatusProps) {
   return (
-    <output className={styles.status} data-status={analysis.status}>
+    <output className={styles.status}>
       {analysis.status !== "idle" && (
-        <StatusContent analysis={analysis} onRetry={onRetry} onDismiss={onDismiss} />
+        <StatusHint analysis={analysis} onRetry={onRetry} onDismiss={onDismiss} />
       )}
     </output>
   );
 }
 
-interface StatusContentProps extends JobAnalysisStatusProps {
+interface StatusHintProps extends JobAnalysisStatusProps {
   analysis: ActiveAnalysis;
 }
 
-function StatusContent({ analysis, onRetry, onDismiss }: StatusContentProps) {
+function StatusHint({ analysis, onRetry, onDismiss }: StatusHintProps) {
   const { t, i18n } = useTranslation();
+
+  if (analysis.status === "analyzing") {
+    return (
+      <Hint
+        tone="highlight"
+        icon={<SpinnerCircle size={20} />}
+        title={t("jobs.analysis.analyzing")}
+        description={t("jobs.analysis.analyzingHint")}
+      />
+    );
+  }
 
   const dismissButton = (
     <IconButton
@@ -40,55 +51,43 @@ function StatusContent({ analysis, onRetry, onDismiss }: StatusContentProps) {
     </IconButton>
   );
 
-  if (analysis.status === "analyzing") {
-    return (
-      <>
-        <SpinnerCircle size={20} className={styles.icon} />
-        <span className={styles.text}>
-          <span className={styles.title}>{t("jobs.analysis.analyzing")}</span>
-          <span className={styles.description}>{t("jobs.analysis.analyzingHint")}</span>
-        </span>
-      </>
-    );
-  }
-
   if (analysis.status === "failed") {
     return (
-      <>
-        <IconAlertTriangle className={styles.icon} size={20} stroke={2} aria-hidden />
-        <span className={styles.text}>
-          <span className={styles.title}>{t("jobs.analysis.failed")}</span>
-          <span className={styles.description}>{t(`jobs.analysis.errors.${analysis.error}`)}</span>
-          <Button variant="destructiveSecondary" className={styles.retry} onClick={onRetry}>
-            <IconRefresh size={20} stroke={2.4} aria-hidden />
+      <Hint
+        tone="destructive"
+        icon={<IconAlertTriangle size={20} stroke={2} aria-hidden />}
+        title={t("jobs.analysis.failed")}
+        description={t(`jobs.analysis.errors.${analysis.error}`)}
+        action={
+          <Button variant="destructiveSecondary" onClick={onRetry}>
             {t("jobs.analysis.retry")}
           </Button>
-        </span>
-        {dismissButton}
-      </>
+        }
+        dismissButton={dismissButton}
+      />
     );
   }
 
+  const { filledFields } = analysis;
   const fieldList = new Intl.ListFormat(i18n.language).format(
-    analysis.filledFields.map((field) => t(`fields.${field}`)),
+    filledFields.map((field) => t(`fields.${field}`)),
   );
 
   return (
-    <>
-      <IconSparkles className={styles.icon} size={20} stroke={2} aria-hidden />
-      <span className={styles.text}>
-        <span className={styles.title}>
-          {analysis.filledFields.length > 0
-            ? t("jobs.analysis.filled", { count: analysis.filledFields.length })
-            : t("jobs.analysis.nothingFilled")}
-        </span>
-        <span className={styles.description}>
-          {analysis.filledFields.length > 0
-            ? t("jobs.analysis.filledFields", { fields: fieldList })
-            : t("jobs.analysis.nothingFilledHint")}
-        </span>
-      </span>
-      {dismissButton}
-    </>
+    <Hint
+      tone="highlight"
+      icon={<IconSparkles size={20} stroke={2} aria-hidden />}
+      title={
+        filledFields.length > 0
+          ? t("jobs.analysis.filled", { count: filledFields.length })
+          : t("jobs.analysis.nothingFilled")
+      }
+      description={
+        filledFields.length > 0
+          ? t("jobs.analysis.filledFields", { fields: fieldList })
+          : t("jobs.analysis.nothingFilledHint")
+      }
+      dismissButton={dismissButton}
+    />
   );
 }

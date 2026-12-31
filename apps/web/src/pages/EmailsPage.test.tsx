@@ -81,7 +81,7 @@ test("lists the emails with subject, sender and status", async () => {
   expect(card).toHaveTextContent("jobs@acme.example");
   expect(card).toHaveTextContent("To review");
 
-  const sent = await messageCard(/^\(No subject\)/);
+  const sent = await messageCard(/^No subject/);
   expect(sent).toHaveTextContent("hr@acme.example");
   expect(sent).toHaveTextContent("Dismissed");
 });
@@ -133,6 +133,17 @@ test("shows the email with its properties above the message", async () => {
   expect(within(detail).getByText("Wir laden Sie ein.")).toBeVisible();
 });
 
+test("names the recipient of a sent email in the list and above the message", async () => {
+  createFakeMailApi(mailAccountFixture, [
+    { ...mailMessageFixture, folder: "sent", from: "bewerbung@example.com", to: "hr@acme.example" },
+  ]);
+  renderApp(messagePath);
+
+  expect(await messageCard()).toHaveTextContent("hr@acme.example");
+  const heading = await screen.findByRole("heading", { level: 2, name: "Einladung zum Gespräch" });
+  expect(heading.previousElementSibling).toHaveTextContent("hr@acme.example");
+});
+
 test("says when an email doesn't exist", async () => {
   createFakeMailApi(mailAccountFixture);
   renderApp(messagePath);
@@ -176,7 +187,11 @@ test("offers to dismiss an email in the menu on mobile", async () => {
   await screen.findByRole("article");
   expect(screen.queryByRole("button", { name: "Dismiss" })).toBeNull();
 
-  await userEvent.click(await screen.findByRole("button", { name: "Show more actions" }));
+  const menuButton = await screen.findByRole("button", { name: "Show more actions" });
+  const assignButton = screen.getByRole("button", { name: "Assign to application" });
+  expect(menuButton.compareDocumentPosition(assignButton)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+
+  await userEvent.click(menuButton);
   await userEvent.click(await screen.findByRole("menuitem", { name: "Dismiss" }));
 
   expect(await screen.findByRole("alertdialog", { name: "Dismiss email?" })).toBeVisible();
@@ -346,9 +361,9 @@ test("marks a suggestion in the list and accepts it in one step", async () => {
 
   expect(await messageCard()).toHaveTextContent("AI suggestion");
   const detail = await screen.findByRole("article");
-  expect(detail).toHaveTextContent(
-    `AI suggestion: “Interview scheduled” at ${application.position}`,
-  );
+  expect(within(detail).getAllByText("AI suggestion")).toHaveLength(2);
+  expect(within(detail).queryByText("To review")).toBeNull();
+  expect(detail).toHaveTextContent(`“Interview scheduled” at ${application.position}`);
 
   await userEvent.click(within(detail).getByRole("button", { name: "Accept suggestion" }));
 
