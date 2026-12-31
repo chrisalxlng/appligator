@@ -2,7 +2,7 @@ import type { Translations } from "./en.ts";
 
 export const de: Translations = {
   brand: {
-    homeLink: "Appligator Startseite",
+    homeLink: "Appligator Startseite öffnen",
   },
   navigation: {
     label: "Hauptnavigation",
@@ -358,7 +358,7 @@ export const de: Translations = {
         task: "Abgabe: Aufgabe",
         documents: "Abgabe: Dokumente",
       },
-      showAll: "Alle ansehen",
+      showAll: "Alle anzeigen",
       noUpcoming: "Keine anstehenden Aktivitäten.",
       overdue: "Überfällig",
       dayFilter: "Nach Tag filtern",
@@ -674,11 +674,11 @@ export const de: Translations = {
     },
   },
   formatting: {
-    bold: "Fett",
-    italic: "Kursiv",
-    heading: "Überschrift",
-    bulletList: "Aufzählung",
-    orderedList: "Nummerierte Liste",
+    bold: "Fett formatieren",
+    italic: "Kursiv formatieren",
+    heading: "Als Überschrift formatieren",
+    bulletList: "Als Aufzählung formatieren",
+    orderedList: "Als nummerierte Liste formatieren",
   },
   shortcuts: {
     submit: "Strg+Enter",
@@ -712,9 +712,9 @@ export const de: Translations = {
     picker: {
       open: "Bewerbungsphase auswählen, aktuell {{name}}",
       title: "Bewerbungsphase auswählen",
-      search: "Bewerbungsphase suchen",
-      searchPlaceholder: "Bewerbungsphase suchen …",
-      noMatches: "Keine Bewerbungsphase zu „{{search}}“ gefunden.",
+      search: "Bewerbungsphasen durchsuchen",
+      searchPlaceholder: "Bewerbungsphasen durchsuchen …",
+      noMatches: "Keine Bewerbungsphase passt zu „{{search}}“.",
       selected: "ausgewählt",
     },
     addTitle: "Bewerbungsphase hinzufügen",

@@ -103,7 +103,7 @@ test("filters the phases and marks the active and the selected one", async () =>
   await userEvent.type(within(picker).getByRole("combobox"), "berl");
   expect(within(picker).getAllByRole("option")).toHaveLength(1);
   await userEvent.type(within(picker).getByRole("combobox"), "x");
-  expect(within(picker).getByText("No application phase found for “berlx”.")).toBeVisible();
+  expect(within(picker).getByText("No application phase matches “berlx”.")).toBeVisible();
 });
 
 test("lists the jobs and applications of the selected phase without actions", async () => {

@@ -1,6 +1,6 @@
 export const en = {
   brand: {
-    homeLink: "Appligator home page",
+    homeLink: "Open Appligator home page",
   },
   navigation: {
     label: "Main navigation",
@@ -349,7 +349,7 @@ export const en = {
         task: "Submission: Task",
         documents: "Submission: Documents",
       },
-      showAll: "View all",
+      showAll: "Show all",
       noUpcoming: "No upcoming activities.",
       overdue: "Overdue",
       dayFilter: "Filter by day",
@@ -661,11 +661,11 @@ export const en = {
     },
   },
   formatting: {
-    bold: "Bold",
-    italic: "Italic",
-    heading: "Heading",
-    bulletList: "Bulleted list",
-    orderedList: "Numbered list",
+    bold: "Format as bold",
+    italic: "Format as italic",
+    heading: "Format as heading",
+    bulletList: "Format as bulleted list",
+    orderedList: "Format as numbered list",
   },
   shortcuts: {
     submit: "Ctrl+Enter",
@@ -701,7 +701,7 @@ export const en = {
       title: "Select application phase",
       search: "Search application phases",
       searchPlaceholder: "Search application phases …",
-      noMatches: "No application phase found for “{{search}}”.",
+      noMatches: "No application phase matches “{{search}}”.",
       selected: "selected",
     },
     addTitle: "Add application phase",
