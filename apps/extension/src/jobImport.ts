@@ -1,13 +1,12 @@
-import type { AiErrorCode } from "@appligator/shared";
-
 export const apiImportErrors = [
+  "noActivePhase",
   "notConfigured",
   "accessRejected",
   "rateLimited",
   "providerUnavailable",
   "extractionFailed",
   "noJobFound",
-] as const satisfies readonly AiErrorCode[];
+] as const;
 
 export type JobImportError =
   | (typeof apiImportErrors)[number]

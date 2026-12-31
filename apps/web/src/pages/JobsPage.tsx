@@ -1,4 +1,4 @@
-import type { JobStatus } from "@appligator/shared";
+import type { JobStatus, Phase } from "@appligator/shared";
 import { Button } from "@appligator/ui";
 import { IconPlus } from "@tabler/icons-react";
 import { Link, useNavigate, useParams } from "@tanstack/react-router";
@@ -12,22 +12,34 @@ import { useStatusFilter } from "../collection/useStatusFilter.ts";
 import { JobFormDrawer } from "../jobs/JobFormDrawer.tsx";
 import { useJobs, useJobStatusCounts } from "../jobs/jobQueries.ts";
 import { useJobStatus } from "../jobs/useJobStatus.ts";
+import { PhaseContent } from "../phases/PhaseContent.tsx";
 import { ShortcutTooltip } from "../shortcuts/ShortcutTooltip.tsx";
 import { useAltShortcut } from "../shortcuts/useAltShortcut.ts";
 import { useShortcutHints } from "../shortcuts/useShortcutHints.ts";
 
 export function JobsPage() {
   const { t } = useTranslation();
+
+  return (
+    <PhaseContent title={t("navigation.jobs")}>
+      {(phase) => <JobsOfPhase key={phase.id} phase={phase} />}
+    </PhaseContent>
+  );
+}
+
+function JobsOfPhase({ phase }: { phase: Phase }) {
+  const { t } = useTranslation();
+  const isActive = phase.completedAt === null;
   const [pinnedCollapsed, setPinnedCollapsed] = usePinnedCollapsed("jobs");
   const navigate = useNavigate();
   const { jobId } = useParams({ strict: false });
-  const statusCounts = useJobStatusCounts();
+  const statusCounts = useJobStatusCounts(phase.id);
   const [status, setStatus] = useStatusFilter<JobStatus>(statusCounts.data);
-  const jobs = useJobs(status);
+  const jobs = useJobs(phase.id, status);
   const jobStatus = useJobStatus();
   const [isAdding, setIsAdding] = useState(false);
   const shortcutHints = useShortcutHints();
-  useAltShortcut("N", () => setIsAdding(true));
+  useAltShortcut("N", () => setIsAdding(isActive));
 
   return (
     <CollectionPage
@@ -37,17 +49,19 @@ export function JobsPage() {
         loadingMore: t("jobs.loadingMore"),
         loadError: t("jobs.loadError", { returnObjects: true }),
         loadMoreError: t("jobs.loadMoreError", { returnObjects: true }),
-        empty: t("jobs.empty", { returnObjects: true }),
+        empty: t(isActive ? "jobs.empty" : "jobs.emptyArchive", { returnObjects: true }),
       }}
       query={jobs}
       openedId={jobId}
       action={
-        <ShortcutTooltip hint={shortcutHints?.alt("N")}>
-          <Button onClick={() => setIsAdding(true)} aria-keyshortcuts="Alt+N">
-            <IconPlus size={20} stroke={2.4} aria-hidden />
-            {t("jobs.add")}
-          </Button>
-        </ShortcutTooltip>
+        isActive && (
+          <ShortcutTooltip hint={shortcutHints?.alt("N")}>
+            <Button onClick={() => setIsAdding(true)} aria-keyshortcuts="Alt+N">
+              <IconPlus size={20} stroke={2.4} aria-hidden />
+              {t("jobs.add")}
+            </Button>
+          </ShortcutTooltip>
+        )
       }
       filter={
         <StatusFilter

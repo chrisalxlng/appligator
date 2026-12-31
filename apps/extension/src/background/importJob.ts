@@ -1,4 +1,4 @@
-import { aiErrorSchema, type JobImportInput } from "@appligator/shared";
+import type { JobImportInput } from "@appligator/shared";
 import { z } from "zod";
 import { apiUrl } from "../config.ts";
 import {
@@ -16,6 +16,7 @@ const badges: Record<JobImport["status"], { text: string; color: string }> = {
   failed: { text: "!", color: "#802f2f" },
 };
 
+const importErrorSchema = z.object({ error: z.enum(apiImportErrors) });
 const importedJobSchema = z.object({ id: z.uuid() });
 
 async function showBadge(tabId: number, status: JobImport["status"]) {
@@ -37,8 +38,7 @@ async function readPageHtml(tabId: number) {
 
 async function errorCode(response: Response): Promise<JobImportError> {
   const body: unknown = await response.json().catch(() => undefined);
-  const code = aiErrorSchema.safeParse(body).data?.error;
-  return apiImportErrors.find((importError) => importError === code) ?? "failed";
+  return importErrorSchema.safeParse(body).data?.error ?? "failed";
 }
 
 async function postJobImport(input: JobImportInput): Promise<JobImport> {

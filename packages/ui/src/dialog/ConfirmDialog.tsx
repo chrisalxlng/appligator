@@ -1,5 +1,5 @@
 import { AlertDialog } from "@base-ui/react/alert-dialog";
-import type { KeyboardEvent } from "react";
+import type { KeyboardEvent, ReactNode } from "react";
 import { Button } from "../button/Button.tsx";
 import { isSubmitShortcut, submitKeyShortcuts } from "../shortcut/submitShortcut.ts";
 import { Tooltip } from "../tooltip/Tooltip.tsx";
@@ -10,7 +10,7 @@ export interface ConfirmDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   title: string;
-  description: string;
+  description: ReactNode;
   confirmLabel: string;
   cancelLabel: string;
   onConfirm: () => void;
@@ -58,7 +58,7 @@ export function ConfirmDialog({
         <AlertDialog.Viewport className={styles.viewport}>
           <AlertDialog.Popup className={styles.popup} onKeyDown={confirmOnShortcut}>
             <AlertDialog.Title className={styles.title}>{title}</AlertDialog.Title>
-            <AlertDialog.Description className={styles.description}>
+            <AlertDialog.Description render={<div />} className={styles.description}>
               {description}
             </AlertDialog.Description>
             {error && <ErrorMessage>{error}</ErrorMessage>}

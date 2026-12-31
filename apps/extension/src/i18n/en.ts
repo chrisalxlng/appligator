@@ -15,6 +15,7 @@ export const en = {
     unsupportedPage: "Jobs cannot be submitted from this page.",
     logout: "Log out",
     errors: {
+      noActivePhase: "Start an application phase in Appligator first.",
       notConfigured: "Set up AI access in the Appligator settings first.",
       accessRejected: "The provider rejected your AI access. Check it in the settings.",
       rateLimited:

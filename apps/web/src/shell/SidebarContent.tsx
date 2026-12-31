@@ -3,6 +3,7 @@ import { Link } from "@tanstack/react-router";
 import { useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { usePendingMailCount } from "../mail/mailQueries.ts";
+import { PhasePicker } from "../phases/PhasePicker.tsx";
 import { ActiveIndicator } from "./ActiveIndicator.tsx";
 import { Brand } from "./Brand.tsx";
 import { Footer } from "./Footer.tsx";
@@ -51,6 +52,7 @@ export function SidebarContent({ onNavigate }: SidebarContentProps) {
       </nav>
       <div className={styles.bottom}>
         <UserMenu />
+        <PhasePicker onSelected={onNavigate} />
         <Footer />
       </div>
     </div>

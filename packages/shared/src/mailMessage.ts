@@ -28,7 +28,7 @@ const linkedApplicationSchema = z.object({ id: z.uuid(), position: z.string() })
 
 export const mailMessageSchema = mailMessageListItemSchema.extend({
   body: z.string(),
-  application: linkedApplicationSchema.nullable(),
+  application: linkedApplicationSchema.extend({ phaseId: z.uuid() }).nullable(),
   suggestion: z
     .object({
       application: linkedApplicationSchema,

@@ -11,11 +11,18 @@ import { listPath } from "../api/listPath.ts";
 
 export function createApplicationsApi(api: ApiClient) {
   return {
-    list: (cursor: string | null, status: ApplicationStatus | null) =>
-      api.request(listPath("/applications", { cursor, status }), applicationListPageSchema),
+    list: (phaseId: string, cursor: string | null, status: ApplicationStatus | null) =>
+      api.request(
+        listPath("/applications", { phaseId, cursor, status }),
+        applicationListPageSchema,
+      ),
     search: (search: string, limit: number) =>
       api.request(listPath("/applications", { search, limit }), applicationListPageSchema),
-    statusCounts: () => api.request("/applications/status-counts", applicationStatusCountsSchema),
+    statusCounts: (phaseId: string) =>
+      api.request(
+        listPath("/applications/status-counts", { phaseId }),
+        applicationStatusCountsSchema,
+      ),
     get: (id: string) => api.request(`/applications/${id}`, applicationSchema),
     create: (input: ApplicationCreate) =>
       api.request("/applications", applicationSchema, { method: "POST", body: input }),

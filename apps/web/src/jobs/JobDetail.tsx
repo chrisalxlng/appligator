@@ -8,6 +8,7 @@ import { DetailView, NotSpecified, Property, Section } from "../collection/Detai
 import a11y from "../styles/visuallyHidden.module.css";
 import { DetailsSection } from "../details/DetailsSection.tsx";
 import { formatIsoDate } from "../details/format.ts";
+import { useSelectPhaseOf } from "../phases/useSelectPhaseOf.ts";
 import { JobActions } from "./JobActions.tsx";
 import styles from "./JobDetail.module.css";
 import { useMarkJobViewed } from "./jobQueries.ts";
@@ -18,11 +19,12 @@ export function JobDetail({ job }: { job: Job }) {
   const jobStatus = useJobStatus()(job.status);
   const applicationStatus = useApplicationStatus();
   useMarkJobViewed(job);
+  useSelectPhaseOf(job);
 
   return (
     <DetailView
-      company={job.company}
-      position={job.position}
+      subtitle={job.company}
+      title={job.position}
       actions={<JobActions job={job} />}
       properties={
         <>

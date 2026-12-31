@@ -230,7 +230,7 @@ test("loads the jobs only once when opening the first job", async () => {
 
   await screen.findByRole("heading", { level: 2, name: "Lead Developer Frontend" });
 
-  expect(api.requestsWith("GET").filter(({ path }) => path === "/jobs")).toHaveLength(1);
+  expect(api.requestsWith("GET").filter(({ path }) => path.startsWith("/jobs?"))).toHaveLength(1);
 });
 
 test("shows the list and an opened job one at a time on medium screens", async () => {
@@ -280,7 +280,7 @@ test.each(["mobile", "tablet", "desktop"] as const)(
 );
 
 test("shows a spinner while the jobs take long to load", async () => {
-  vi.stubGlobal("fetch", () => new Promise(() => {}));
+  createFakeApi().holdResponses("GET");
   renderApp("/jobs");
 
   expect(screen.queryByRole("status")).not.toBeInTheDocument();

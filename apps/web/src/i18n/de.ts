@@ -65,6 +65,10 @@ export const de: Translations = {
       title: "Weitere Stellen konnten nicht geladen werden",
       description: "Prüfe deine Verbindung und versuche es erneut.",
     },
+    emptyArchive: {
+      title: "Keine Stellen",
+      description: "Diese Bewerbungsphase enthält keine Stellen.",
+    },
     empty: {
       title: "Noch keine Stellen",
       description: "Füge deine erste Stelle hinzu.",
@@ -144,6 +148,10 @@ export const de: Translations = {
     loadMoreError: {
       title: "Weitere Bewerbungen konnten nicht geladen werden",
       description: "Prüfe deine Verbindung und versuche es erneut.",
+    },
+    emptyArchive: {
+      title: "Keine Bewerbungen",
+      description: "Diese Bewerbungsphase enthält keine Bewerbungen.",
     },
     empty: {
       title: "Noch keine Bewerbungen",
@@ -647,6 +655,66 @@ export const de: Translations = {
   },
   shortcuts: {
     submit: "Strg+Enter",
+  },
+  phases: {
+    activePhase: "Aktive Bewerbungsphase",
+    archivedPhase: "Archivierte Bewerbungsphase",
+    active: "Aktiv",
+    name: "Name",
+    jobCount_one: "{{count}} Stelle",
+    jobCount_other: "{{count}} Stellen",
+    applicationCount_one: "{{count}} Bewerbung",
+    applicationCount_other: "{{count}} Bewerbungen",
+    properties: {
+      start: "Start",
+      period: "Zeitraum",
+      jobs: "Stellen",
+      applications: "Bewerbungen",
+    },
+    loading: "Bewerbungsphasen werden geladen …",
+    loadError: {
+      title: "Bewerbungsphasen konnten nicht geladen werden",
+      description: "Prüfe deine Verbindung und versuche es erneut.",
+    },
+    empty: {
+      title: "Noch keine Bewerbungsphase",
+      description:
+        "Starte deine Jobsuche mit einer Bewerbungsphase. Sie bündelt alle Stellen und Bewerbungen.",
+    },
+    picker: {
+      open: "Bewerbungsphase auswählen, aktuell {{name}}",
+      title: "Bewerbungsphase auswählen",
+      search: "Bewerbungsphase suchen",
+      searchPlaceholder: "Bewerbungsphase suchen …",
+      noMatches: "Keine Bewerbungsphase zu „{{search}}“ gefunden.",
+      selected: "ausgewählt",
+    },
+    addTitle: "Bewerbungsphase hinzufügen",
+    addSubmit: "Hinzufügen",
+    edit: "Bearbeiten",
+    editTitle: "Bewerbungsphase bearbeiten",
+    editSubmit: "Aktualisieren",
+    saveError: "Die Bewerbungsphase konnte nicht gespeichert werden. Bitte versuche es erneut.",
+    toast: {
+      added: "Bewerbungsphase hinzugefügt",
+      updated: "Bewerbungsphase aktualisiert",
+      completed: "Bewerbungsphase abgeschlossen",
+    },
+    complete: {
+      action: "Abschließen",
+      title: "Aktive Bewerbungsphase abschließen?",
+      beforeNext:
+        "Um eine neue Bewerbungsphase zu starten, wird deine aktuelle Phase „{{name}}“ abgeschlossen und archiviert.",
+      archive: "Deine aktuelle Phase „{{name}}“ wird abgeschlossen und archiviert.",
+      pendingApplications_one:
+        "<strong>{{count}} noch ausstehende Bewerbung</strong> aus dieser Phase erhält dabei automatisch den Status „Keine Antwort“.",
+      pendingApplications_other:
+        "Alle <strong>{{count}} noch ausstehenden Bewerbungen</strong> aus dieser Phase erhalten dabei automatisch den Status „Keine Antwort“.",
+      final: "Diese Aktion ist endgültig und kann nicht rückgängig gemacht werden.",
+      confirm: "Abschließen",
+      cancel: "Abbrechen",
+      error: "Die Bewerbungsphase konnte nicht abgeschlossen werden. Bitte versuche es erneut.",
+    },
   },
   account: {
     openMenu: "Konto-Menü von {{name}} öffnen",

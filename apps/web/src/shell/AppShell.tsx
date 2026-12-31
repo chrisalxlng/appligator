@@ -2,6 +2,7 @@ import { Outlet, useLocation } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useNewMailNotification } from "../mail/useNewMailNotification.ts";
+import { PhaseSelectionProvider } from "../phases/PhaseSelection.tsx";
 import styles from "./AppShell.module.css";
 import { FloatingActionsSlotContext } from "./FloatingActions.tsx";
 import { Footer } from "./Footer.tsx";
@@ -13,6 +14,14 @@ import { useHideBarsOnScroll } from "./useHideBarsOnScroll.ts";
 import { useIsDesktop } from "./useMediaQuery.ts";
 
 export function AppShell() {
+  return (
+    <PhaseSelectionProvider>
+      <Shell />
+    </PhaseSelectionProvider>
+  );
+}
+
+function Shell() {
   const { t } = useTranslation();
   const pathname = useLocation({ select: (location) => location.pathname });
   const mainRef = useRef<HTMLElement>(null);

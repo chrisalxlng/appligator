@@ -21,7 +21,12 @@ import styles from "./ActivityLog.module.css";
 import { EditActivityDrawer } from "./EditActivityDrawer.tsx";
 import { useActivityDateLabel } from "./useActivityDateLabel.ts";
 
-export function ActivityLog({ application }: { application: Application }) {
+interface ActivityLogProps {
+  application: Application;
+  readOnly: boolean;
+}
+
+export function ActivityLog({ application, readOnly }: ActivityLogProps) {
   const { t } = useTranslation();
   const activities = useActivities(application.id);
 
@@ -40,7 +45,7 @@ export function ActivityLog({ application }: { application: Application }) {
         <p className={styles.empty}>{t("activities.empty")}</p>
       ) : (
         <>
-          <AdoptTermsHint application={application} activities={activities.data} />
+          {!readOnly && <AdoptTermsHint application={application} activities={activities.data} />}
           <ol className={styles.log}>
             {activities.data.map((activity, index) => (
               <ActivityEntry
@@ -49,6 +54,7 @@ export function ActivityLog({ application }: { application: Application }) {
                 activity={activity}
                 activities={activities.data}
                 isLatest={index === 0}
+                readOnly={readOnly}
               />
             ))}
           </ol>
@@ -105,9 +111,16 @@ interface ActivityEntryProps {
   activity: Activity;
   activities: Activity[];
   isLatest: boolean;
+  readOnly: boolean;
 }
 
-function ActivityEntry({ application, activity, activities, isLatest }: ActivityEntryProps) {
+function ActivityEntry({
+  application,
+  activity,
+  activities,
+  isLatest,
+  readOnly,
+}: ActivityEntryProps) {
   const { t } = useTranslation();
   const [isEditing, setIsEditing] = useState(false);
   const dateLabel = useActivityDateLabel()(activity.occurredAt);
@@ -121,15 +134,21 @@ function ActivityEntry({ application, activity, activities, isLatest }: Activity
           <h4 className={styles.title}>{typeLabel}</h4>
           {activity.automatic && <Badge tone="highlight">{t("activities.automatic")}</Badge>}
         </div>
-        <button
-          type="button"
-          className={styles.edit}
-          aria-label={t("activities.edit", { date: dateLabel, type: typeLabel })}
-          onClick={() => setIsEditing(true)}
-        >
-          <time dateTime={activity.occurredAt}>{dateLabel}</time>
-          <IconChevronRight size={16} stroke={2} aria-hidden />
-        </button>
+        {readOnly ? (
+          <time dateTime={activity.occurredAt} className={styles.date}>
+            {dateLabel}
+          </time>
+        ) : (
+          <button
+            type="button"
+            className={styles.edit}
+            aria-label={t("activities.edit", { date: dateLabel, type: typeLabel })}
+            onClick={() => setIsEditing(true)}
+          >
+            <time dateTime={activity.occurredAt}>{dateLabel}</time>
+            <IconChevronRight size={16} stroke={2} aria-hidden />
+          </button>
+        )}
       </div>
       {properties.length > 0 && (
         <div className={styles.properties}>

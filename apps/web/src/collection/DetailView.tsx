@@ -7,21 +7,30 @@ import a11y from "../styles/visuallyHidden.module.css";
 export const DetailTitleRefContext = createContext<Ref<HTMLElement> | undefined>(undefined);
 
 interface DetailViewProps {
-  company: string;
-  position: string;
-  actions: ReactNode;
+  subtitle: string;
+  title: string;
+  headingLevel?: 1 | 2;
+  actions?: ReactNode;
   properties: ReactNode;
   children?: ReactNode;
 }
 
-export function DetailView({ company, position, actions, properties, children }: DetailViewProps) {
+export function DetailView({
+  subtitle,
+  title,
+  headingLevel = 2,
+  actions,
+  properties,
+  children,
+}: DetailViewProps) {
+  const Heading = `h${headingLevel}` as const;
   const titleRef = useContext(DetailTitleRefContext);
 
   return (
     <article className={styles.detail}>
       <header ref={titleRef} className={styles.header}>
-        <p className={styles.company}>{company}</p>
-        <h2 className={styles.position}>{position}</h2>
+        <p className={styles.subtitle}>{subtitle}</p>
+        <Heading className={styles.title}>{title}</Heading>
       </header>
       {actions}
       <dl className={`${styles.properties} ${styles.meta}`}>{properties}</dl>

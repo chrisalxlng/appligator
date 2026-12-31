@@ -1,0 +1,41 @@
+.add {
+  color: var(--active-text-secondary);
+  font: var(--font-label-m);
+  letter-spacing: var(--tracking-label-m);
+}
+
+.option {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-3);
+}
+
+.text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--spacing-0-5);
+  min-width: 0;
+}
+
+.heading {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-2);
+}
+
+.name {
+  overflow-wrap: anywhere;
+  font: var(--font-label-m);
+  letter-spacing: var(--tracking-label-m);
+}
+
+.meta {
+  color: var(--text-secondary);
+  font: var(--font-body-s);
+}
+
+.check {
+  flex-shrink: 0;
+  color: var(--active-text-secondary);
+}

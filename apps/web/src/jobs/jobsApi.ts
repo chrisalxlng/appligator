@@ -9,6 +9,7 @@ import type { ApiClient } from "../api/apiClient.ts";
 import { listPath } from "../api/listPath.ts";
 
 interface JobListParams {
+  phaseId?: string;
   cursor?: string | null;
   status?: JobStatus | null;
   search?: string;
@@ -19,7 +20,8 @@ export function createJobsApi(api: ApiClient) {
   return {
     list: (params: JobListParams) =>
       api.request(listPath("/jobs", { ...params }), jobListPageSchema),
-    statusCounts: () => api.request("/jobs/status-counts", jobStatusCountsSchema),
+    statusCounts: (phaseId: string) =>
+      api.request(listPath("/jobs/status-counts", { phaseId }), jobStatusCountsSchema),
     get: (id: string) => api.request(`/jobs/${id}`, jobSchema),
     create: (input: JobInput) => api.request("/jobs", jobSchema, { method: "POST", body: input }),
     update: (id: string, input: JobInput) =>

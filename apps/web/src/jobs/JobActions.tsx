@@ -6,12 +6,25 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ApplyDrawer } from "../applications/ApplyDrawer.tsx";
 import { DetailActions } from "../collection/DetailActions.tsx";
+import { ResponsiveActions } from "../collection/ResponsiveActions.tsx";
+import { useIsPhaseCompleted } from "../phases/PhaseSelection.tsx";
 import { useAltShortcut } from "../shortcuts/useAltShortcut.ts";
 import { useShortcutHints } from "../shortcuts/useShortcutHints.ts";
 import { JobFormDrawer } from "./JobFormDrawer.tsx";
 import { useDeleteJob, usePinJob } from "./jobQueries.ts";
 
 export function JobActions({ job }: { job: Job }) {
+  const isArchived = useIsPhaseCompleted(job.phaseId);
+
+  if (isArchived) {
+    return (
+      job.application && (
+        <ResponsiveActions
+          primaryAction={<OpenApplicationLink applicationId={job.application.id} />}
+        />
+      )
+    );
+  }
   return job.application ? (
     <ApplicationJobActions job={job} applicationId={job.application.id} />
   ) : (
@@ -19,18 +32,23 @@ export function JobActions({ job }: { job: Job }) {
   );
 }
 
-function ApplicationJobActions({ job, applicationId }: { job: Job; applicationId: string }) {
+function OpenApplicationLink({ applicationId }: { applicationId: string }) {
   const { t } = useTranslation();
+
+  return (
+    <LinkButton render={<Link to="/applications/$applicationId" params={{ applicationId }} />}>
+      <IconArrowUpRight size={20} stroke={2.4} aria-hidden />
+      {t("jobs.openApplication")}
+    </LinkButton>
+  );
+}
+
+function ApplicationJobActions({ job, applicationId }: { job: Job; applicationId: string }) {
   const pin = usePinJob(job.id);
 
   return (
     <DetailActions
-      primaryAction={
-        <LinkButton render={<Link to="/applications/$applicationId" params={{ applicationId }} />}>
-          <IconArrowUpRight size={20} stroke={2.4} aria-hidden />
-          {t("jobs.openApplication")}
-        </LinkButton>
-      }
+      primaryAction={<OpenApplicationLink applicationId={applicationId} />}
       pinned={job.pinned}
       pin={pin}
     />

@@ -2,12 +2,11 @@ import { Button, ErrorMessage, IconButton, Menu, MenuItem } from "@appligator/ui
 import { IconDots, IconPencil } from "@tabler/icons-react";
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
-import { FloatingActions } from "../shell/FloatingActions.tsx";
 import { useIsDesktop } from "../shell/useMediaQuery.ts";
 import { ShortcutTooltip } from "../shortcuts/ShortcutTooltip.tsx";
 import { useShortcutHints } from "../shortcuts/useShortcutHints.ts";
-import styles from "./DetailActions.module.css";
 import { PinMenuItem, type PinMenuItemProps } from "./PinMenuItem.tsx";
+import { ResponsiveActions } from "./ResponsiveActions.tsx";
 
 interface DetailActionsProps extends PinMenuItemProps {
   primaryAction: ReactNode;
@@ -46,24 +45,19 @@ export function DetailActions({
 
   return (
     <>
-      {isDesktop ? (
-        <div className={styles.actions}>
-          {primaryAction}
-          {edit && (
+      <ResponsiveActions
+        primaryAction={primaryAction}
+        secondaryAction={
+          edit && (
             <ShortcutTooltip hint={shortcutHints?.alt("E")}>
               <Button variant="surface" onClick={edit.onClick} aria-keyshortcuts="Alt+E">
                 {edit.label}
               </Button>
             </ShortcutTooltip>
-          )}
-          {menu}
-        </div>
-      ) : (
-        <FloatingActions>
-          {menu}
-          {primaryAction}
-        </FloatingActions>
-      )}
+          )
+        }
+        menu={menu}
+      />
       {pin.isError && <ErrorMessage>{t("common.pinError")}</ErrorMessage>}
     </>
   );
