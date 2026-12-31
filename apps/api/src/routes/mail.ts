@@ -36,6 +36,7 @@ import { idParamsSchema } from "./idParams.ts";
 import { notFoundSchema } from "./notFound.ts";
 import { afterCursor, cursorCreatedAt, pageQuerySchema, toPage } from "./pagination.ts";
 import { isInCompletedPhase, isMailOfPhase } from "./phaseAccess.ts";
+import { phaseQuerySchema } from "./phaseQuery.ts";
 import { sortByStatus } from "./statusCounts.ts";
 
 export interface MailOptions {
@@ -67,10 +68,8 @@ function toMailAccount({
 }
 
 // Without a phase the emails of all phases count, because new ones are noticed by their number.
-const phaseQuerySchema = z.object({ phaseId: z.uuid().optional() });
-
 const mailMessageListQuerySchema = pageQuerySchema.extend({
-  phaseId: z.uuid().optional(),
+  ...phaseQuerySchema.shape,
   status: z.enum(mailMessageStatuses).optional(),
 });
 

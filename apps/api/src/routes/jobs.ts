@@ -17,6 +17,7 @@ import { applications, jobs } from "../db/schema.ts";
 import { idParamsSchema } from "./idParams.ts";
 import { notFoundSchema } from "./notFound.ts";
 import { findActivePhaseId, inPhase, requireActivePhaseOfJob } from "./phaseAccess.ts";
+import { phaseQuerySchema } from "./phaseQuery.ts";
 import { matchesSearch } from "./search.ts";
 import { afterCursor, cursorCreatedAt, pageOrder, pageQuerySchema, toPage } from "./pagination.ts";
 import { fromSalaryColumns, toSalaryColumns } from "./salaryColumns.ts";
@@ -26,12 +27,11 @@ type JobRow = typeof jobs.$inferSelect;
 type JobApplication = NonNullable<Job["application"]>;
 
 const jobListQuerySchema = pageQuerySchema.extend({
-  phaseId: z.uuid().optional(),
+  ...phaseQuerySchema.shape,
   status: z.enum(jobStatuses).optional(),
   search: z.string().trim().max(200).optional(),
 });
 
-const phaseQuerySchema = z.object({ phaseId: z.uuid().optional() });
 const notEditableSchema = z.object({ error: z.enum(["applied", "phaseCompleted"]) });
 
 const jobStatus = sql<JobStatus>`case when ${applications.id} is null then 'open' else 'applied' end`;
