@@ -45,7 +45,7 @@ catalog:
   i18next: ^26.5.11
   imapflow: ^2.12.2
   jose: ^6.3.0
-  jsdom: ^30.1.3
+  jsdom: ^31.3.0
   keycloak-js: ^26.2.5
   node-html-parser: ^9.0.15
   pg: ^8.23.1
