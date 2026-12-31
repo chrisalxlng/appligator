@@ -1,8 +1,11 @@
 import { useTranslation } from "react-i18next";
+import toneStyles from "./ActivityTone.module.css";
+import { activityToneOf } from "./activityTone.ts";
 import styles from "./UpcomingDays.module.css";
 import { isDueOn, type UpcomingStep } from "./upcomingSteps.ts";
 
 const dayCount = 7;
+const maxDots = 3;
 
 interface UpcomingDaysProps {
   steps: UpcomingStep[];
@@ -24,7 +27,8 @@ export function UpcomingDays({ steps, selected, onSelect }: UpcomingDaysProps) {
   return (
     <fieldset aria-label={t("activities.overview.dayFilter")} className={styles.days}>
       {nextDays().map((day) => {
-        const count = steps.filter((step) => isDueOn(step, day)).length;
+        const stepsOfDay = steps.filter((step) => isDueOn(step, day));
+        const count = stepsOfDay.length;
         const isSelected = day.getTime() === selected?.getTime();
         const date = day.toLocaleDateString(i18n.language, {
           weekday: "long",
@@ -45,7 +49,15 @@ export function UpcomingDays({ steps, selected, onSelect }: UpcomingDaysProps) {
               {day.toLocaleDateString(i18n.language, { weekday: "short" })}
             </span>
             <span className={styles.number}>{day.getDate()}</span>
-            <span className={styles.dot} data-visible={count > 0 ? "" : undefined} />
+            <span className={styles.dots}>
+              {stepsOfDay.slice(0, maxDots).map(({ activity }) => (
+                <span
+                  key={activity.id}
+                  className={`${styles.dot} ${toneStyles.tone}`}
+                  data-tone={activityToneOf(activity.type)}
+                />
+              ))}
+            </span>
           </button>
         );
       })}

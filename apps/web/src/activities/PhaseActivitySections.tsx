@@ -1,5 +1,5 @@
 import type { Phase, PhaseActivity } from "@appligator/shared";
-import { LinkButton, Spinner } from "@appligator/ui";
+import { Spinner } from "@appligator/ui";
 import { Link } from "@tanstack/react-router";
 import { useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
@@ -17,10 +17,10 @@ export function PhaseActivitySections({ phase }: { phase: Phase }) {
   return (
     <PhaseActivities phase={phase}>
       {(activities) => (
-        <>
+        <div className={styles.columns}>
           <UpcomingPreview activities={activities} />
           <PastPreview activities={activities} />
-        </>
+        </div>
       )}
     </PhaseActivities>
   );
@@ -48,47 +48,55 @@ export function PhaseActivities({ phase, children }: PhaseActivitiesProps) {
   return children(activities.data);
 }
 
+function ShowAllLink({ show, section }: { show: "upcoming" | "past"; section: string }) {
+  const { t } = useTranslation();
+  const label = t("activities.overview.showAll");
+
+  return (
+    <Link
+      to="/activities"
+      search={{ show }}
+      aria-label={`${section}: ${label}`}
+      className={styles.showAll}
+    >
+      {label}
+    </Link>
+  );
+}
+
 function UpcomingPreview({ activities }: { activities: PhaseActivity[] }) {
   const { t } = useTranslation();
   const [day, setDay] = useState<Date | null>(null);
+  const title = t("activities.overview.upcoming");
   const steps = upcomingStepsOf(activities);
   const stepsOfDay = day ? steps.filter((step) => isDueOn(step, day)) : [];
   const isFiltered = stepsOfDay.length > 0;
 
   return (
-    <Section title={t("activities.overview.upcoming")} headingLevel={2}>
+    <Section
+      title={title}
+      headingLevel={2}
+      action={steps.length > 0 && <ShowAllLink show="upcoming" section={title} />}
+    >
       {steps.length > 0 && (
         <UpcomingDays steps={steps} selected={isFiltered ? day : null} onSelect={setDay} />
       )}
       <UpcomingStepList steps={isFiltered ? stepsOfDay : steps.slice(0, previewCount)} />
-      {steps.length > 0 && (
-        <LinkButton
-          variant="surface"
-          className={styles.showAll}
-          render={<Link to="/activities" search={{ show: "upcoming" }} />}
-        >
-          {t("activities.overview.showUpcoming")}
-        </LinkButton>
-      )}
     </Section>
   );
 }
 
 function PastPreview({ activities }: { activities: PhaseActivity[] }) {
   const { t } = useTranslation();
+  const title = t("activities.overview.recent");
 
   return (
-    <Section title={t("activities.overview.recent")} headingLevel={2}>
+    <Section
+      title={title}
+      headingLevel={2}
+      action={activities.length > 0 && <ShowAllLink show="past" section={title} />}
+    >
       <PastActivityList activities={activities.slice(0, previewCount)} />
-      {activities.length > 0 && (
-        <LinkButton
-          variant="surface"
-          className={styles.showAll}
-          render={<Link to="/activities" search={{ show: "past" }} />}
-        >
-          {t("activities.overview.showPast")}
-        </LinkButton>
-      )}
     </Section>
   );
 }

@@ -3,6 +3,7 @@ export {
   activityLimits,
   activityListSchema,
   activitySchema,
+  activityStatusOf,
   activityTermsSchema,
   activityTypeFields,
   activityTypes,

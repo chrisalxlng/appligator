@@ -51,8 +51,10 @@ export function SidebarContent({ onNavigate }: SidebarContentProps) {
         ))}
       </nav>
       <div className={styles.bottom}>
-        <UserMenu />
-        <PhasePicker onSelected={onNavigate} />
+        <div className={styles.buttons}>
+          <UserMenu />
+          <PhasePicker onSelected={onNavigate} />
+        </div>
         <Footer />
       </div>
     </div>

@@ -15,7 +15,7 @@ const route = getRouteApi("/shell/activities");
 
 export function ActivitiesPage() {
   const { t } = useTranslation();
-  const title = t("activities.title");
+  const title = t("navigation.activities");
 
   return (
     <PhaseContent title={title}>

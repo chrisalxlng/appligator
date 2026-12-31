@@ -1,13 +1,30 @@
 import type { PhaseActivity } from "@appligator/shared";
 import { Badge } from "@appligator/ui";
+import { IconChevronRight } from "@tabler/icons-react";
 import { Link } from "@tanstack/react-router";
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
+import { daysAgo, formatDate, formatTime } from "../details/format.ts";
 import logStyles from "./ActivityLog.module.css";
+import toneStyles from "./ActivityTone.module.css";
+import { activityToneOf } from "./activityTone.ts";
+import { dueTimeOf } from "./nextStep.ts";
 import styles from "./PhaseActivityList.module.css";
 import type { UpcomingStep } from "./upcomingSteps.ts";
 import { useActivityDateLabel } from "./useActivityDateLabel.ts";
-import { useDueDateLabel } from "./useDueDateLabel.ts";
+
+function useDueDateLabel() {
+  const { i18n } = useTranslation();
+
+  return ({ activity }: UpcomingStep) => {
+    const dueTime = dueTimeOf(activity);
+    if (dueTime === null) return null;
+    const date = formatDate(new Date(dueTime).toISOString(), i18n.language);
+    return activity.appointmentAt
+      ? `${date}, ${formatTime(activity.appointmentAt, i18n.language)}`
+      : date;
+  };
+}
 
 export function UpcomingStepList({ steps }: { steps: UpcomingStep[] }) {
   const { t } = useTranslation();
@@ -18,71 +35,86 @@ export function UpcomingStepList({ steps }: { steps: UpcomingStep[] }) {
   }
 
   return (
-    <ul className={logStyles.log}>
-      {steps.map((step) => (
-        <Entry
-          key={step.activity.id}
-          activity={step.activity}
-          title={t(`activities.nextStep.${step.kind}.title`)}
-          badge={
-            step.timing === "overdue" &&
-            step.kind !== "pastInterview" && (
-              <Badge tone="negative">{t("activities.overview.overdue")}</Badge>
-            )
-          }
-          date={dueDateLabel(step)}
-        />
-      ))}
+    <ul className={styles.list}>
+      {steps.map((step) => {
+        const dueDate = dueDateLabel(step);
+        const isMissed = step.timing === "overdue" && step.kind !== "pastInterview";
+        return (
+          <li key={step.activity.id}>
+            <ActivityCard
+              activity={step.activity}
+              title={t(`activities.overview.steps.${step.kind}`)}
+            >
+              {dueDate && (
+                <span className={styles.due}>
+                  {dueDate}
+                  {isMissed && <Badge tone="negative">{t("activities.overview.overdue")}</Badge>}
+                </span>
+              )}
+            </ActivityCard>
+          </li>
+        );
+      })}
     </ul>
   );
 }
 
 export function PastActivityList({ activities }: { activities: PhaseActivity[] }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const dateLabel = useActivityDateLabel();
 
   if (activities.length === 0) return <p className={logStyles.empty}>{t("activities.empty")}</p>;
 
   return (
     <ol className={logStyles.log}>
-      {activities.map((activity) => (
-        <Entry
+      {activities.map((activity, index) => (
+        <li
           key={activity.id}
-          activity={activity}
-          title={t(`activities.types.${activity.type}.label`)}
-          date={dateLabel(activity.occurredAt)}
-        />
+          className={`${logStyles.entry} ${styles.entry} ${index === 0 ? logStyles.latest : ""}`}
+        >
+          <ActivityCard
+            activity={activity}
+            title={t(`activities.types.${activity.type}.label`)}
+            date={
+              daysAgo(activity.occurredAt) === 0
+                ? formatTime(activity.occurredAt, i18n.language)
+                : dateLabel(activity.occurredAt)
+            }
+          />
+        </li>
       ))}
     </ol>
   );
 }
 
-interface EntryProps {
+interface ActivityCardProps {
   activity: PhaseActivity;
   title: string;
-  badge?: ReactNode;
-  date: string | null;
+  date?: string;
+  children?: ReactNode;
 }
 
-function Entry({ activity: { application }, title, badge, date }: EntryProps) {
+function ActivityCard({ activity, title, date, children }: ActivityCardProps) {
+  const { id, company, position } = activity.application;
+
   return (
-    <li className={`${logStyles.entry} ${styles.entry}`}>
-      <Link
-        to="/applications/$applicationId"
-        params={{ applicationId: application.id }}
-        className={styles.link}
-      >
-        <span className={styles.text}>
-          <span className={logStyles.heading}>
-            <span className={logStyles.title}>{title}</span>
-            {badge}
-          </span>
+    <Link to="/applications/$applicationId" params={{ applicationId: id }} className={styles.card}>
+      <span
+        className={`${styles.bar} ${toneStyles.tone}`}
+        data-tone={activityToneOf(activity.type)}
+        aria-hidden
+      />
+      <span className={styles.text}>
+        <span className={styles.header}>
           <span className={styles.application}>
-            {application.company} • {application.position}
+            {position} • {company}
           </span>
+          {date && <span className={styles.date}>{date}</span>}
+          <IconChevronRight size={16} stroke={2} className={styles.chevron} aria-hidden />
         </span>
-        {date && <span className={logStyles.date}>{date}</span>}
-      </Link>
-    </li>
+        <span className={logStyles.title}>{title}</span>
+        {children}
+      </span>
+    </Link>
   );
 }

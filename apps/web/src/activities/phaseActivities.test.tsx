@@ -65,12 +65,12 @@ test("lists overdue steps before upcoming ones, and the latest activities", asyn
 
   const upcoming = await findEntries("Upcoming activities");
   expect(upcoming).toHaveLength(2);
-  expect(upcoming[0]).toMatch(/^Open taskOverdueGlobex • /);
-  expect(upcoming[1]).toMatch(/^Upcoming interview.* • .*Tomorrow, 2:00 PM$/);
+  expect(upcoming[0]).toMatch(/ • GlobexSubmission: Task.*Overdue$/);
+  expect(upcoming[1]).toMatch(/Appointment: Interview.*, 2:00\sPM$/);
 
   const recent = await findEntries("Recent activities");
   expect(recent).toHaveLength(4);
-  expect(recent[0]).toMatch(/^Interview scheduled.*Yesterday$/);
+  expect(recent[0]).toMatch(/YesterdayInterview scheduled$/);
 });
 
 test("filters the upcoming steps by day", async () => {
@@ -91,7 +91,7 @@ test("opens the application of an activity", async () => {
   createApi();
   const router = renderApp("/");
 
-  await userEvent.click(await screen.findByRole("link", { name: /^Open task/ }));
+  await userEvent.click(await screen.findByRole("link", { name: /Submission: Task/ }));
 
   expect(router.state.location.pathname).toBe(`/applications/${second.id}`);
 });
@@ -100,7 +100,7 @@ test("shows all activities on a page of their own that can be filtered", async (
   createApi();
   const router = renderApp("/");
 
-  await userEvent.click(await screen.findByRole("link", { name: "View all past" }));
+  await userEvent.click(await screen.findByRole("link", { name: "Recent activities: View all" }));
 
   expect(await screen.findByRole("region", { name: "Past activities" })).toBeVisible();
   expect(screen.queryByRole("region", { name: "Upcoming activities" })).toBeNull();

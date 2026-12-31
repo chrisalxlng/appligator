@@ -75,18 +75,22 @@ export function NotSpecified() {
 interface SectionProps {
   title: string;
   headingLevel?: 2 | 3;
+  action?: ReactNode;
   children: ReactNode;
 }
 
-export function Section({ title, headingLevel = 3, children }: SectionProps) {
+export function Section({ title, headingLevel = 3, action, children }: SectionProps) {
   const titleId = useId();
   const Heading = `h${headingLevel}` as const;
 
   return (
     <section className={styles.section} aria-labelledby={titleId}>
-      <Heading id={titleId} className={styles.sectionTitle}>
-        {title}
-      </Heading>
+      <div className={styles.sectionHeader}>
+        <Heading id={titleId} className={styles.sectionTitle}>
+          {title}
+        </Heading>
+        {action}
+      </div>
       {children}
     </section>
   );
