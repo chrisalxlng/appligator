@@ -1,6 +1,7 @@
 import type { Phase } from "@appligator/shared";
 import { IconBriefcase2, IconCalendar, IconInbox, IconRocket } from "@tabler/icons-react";
 import { useTranslation } from "react-i18next";
+import { PhaseActivitySections } from "../activities/PhaseActivitySections.tsx";
 import { DetailView, Property } from "../collection/DetailView.tsx";
 import { formatDate } from "../details/format.ts";
 import { PhaseFlowSection } from "../overview/PhaseFlowSection.tsx";
@@ -19,10 +20,11 @@ export function HomePage() {
   return (
     <PhaseContent title={title}>
       {(phase) => (
-        <Page title={title} hideHeader className={styles.page}>
+        <Page key={phase.id} title={title} hideHeader className={styles.page}>
           <DocumentTitle title={title} />
-          <PhaseOverview key={phase.id} phase={phase} />
+          <PhaseOverview phase={phase} />
           <PhaseFlowSection phase={phase} />
+          {!phase.completedAt && <PhaseActivitySections phase={phase} />}
         </Page>
       )}
     </PhaseContent>

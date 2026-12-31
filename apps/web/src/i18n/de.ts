@@ -25,6 +25,7 @@ export const de: Translations = {
     moreActions: "Weitere Aktionen anzeigen",
     today: "Heute",
     yesterday: "Gestern",
+    tomorrow: "Morgen",
     notSpecified: "Keine Angabe",
     newHint: "Noch nicht angesehen",
     new: "Neu",
@@ -336,6 +337,21 @@ export const de: Translations = {
       addTitle: "Konditionen hinzufügen",
       editTitle: "Konditionen bearbeiten",
       remove: "Konditionen entfernen",
+    },
+    overview: {
+      upcoming: "Anstehende Aktivitäten",
+      recent: "Letzte Aktivitäten",
+      past: "Vergangene Aktivitäten",
+      filter: {
+        upcoming: "Anstehend",
+        past: "Vergangen",
+      },
+      showUpcoming: "Alle anstehenden ansehen",
+      showPast: "Alle vergangenen ansehen",
+      noUpcoming: "Keine anstehenden Aktivitäten.",
+      overdue: "Überfällig",
+      dayFilter: "Nach Tag filtern",
+      day: "{{date}}: {{count}} anstehend",
     },
     nextStep: {
       since: {

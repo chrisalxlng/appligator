@@ -389,3 +389,31 @@ test("GET /phases/:id/flow responds with 404 for the phase of another user", asy
 
   expect(response.statusCode).toBe(404);
 });
+
+test("GET /phases/:id/activities lists the activities of the phase, latest first", async () => {
+  const { id } = await startPhase();
+  await createApplication("offerReceived");
+  await complete(id);
+  await startPhase();
+  await createApplication();
+
+  const list = (await request("GET", `/phases/${id}/activities`)).json();
+
+  expect(list.map(({ type }: { type: string }) => type)).toEqual([
+    "noResponse",
+    "offerReceived",
+    "applicationSubmitted",
+  ]);
+  expect(list[1]).toMatchObject({
+    appointmentAt: null,
+    application: { company: "Acme", position: "Developer" },
+  });
+});
+
+test("GET /phases/:id/activities responds with 404 for the phase of another user", async () => {
+  const { id } = await startPhase();
+
+  const response = await request("GET", `/phases/${id}/activities`, { userId: "other-user" });
+
+  expect(response.statusCode).toBe(404);
+});

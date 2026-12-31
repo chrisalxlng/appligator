@@ -13,6 +13,7 @@ import { ApplicationsIndex } from "./applications/ApplicationsIndex.tsx";
 import type { Auth } from "./auth/authenticate.ts";
 import { JobsIndex } from "./jobs/JobsIndex.tsx";
 import { EmailsIndex } from "./mail/EmailsIndex.tsx";
+import { ActivitiesPage } from "./pages/ActivitiesPage.tsx";
 import { ApplicationDetailPage } from "./pages/ApplicationDetailPage.tsx";
 import { ApplicationsPage } from "./pages/ApplicationsPage.tsx";
 import { ErrorPage } from "./pages/ErrorPage.tsx";
@@ -102,6 +103,14 @@ const emailDetailRoute = createRoute({
   component: EmailDetailPage,
 });
 
+const activitiesRoute = createRoute({
+  getParentRoute: () => shellRoute,
+  path: "/activities",
+  validateSearch: ({ show }: Record<string, unknown>): { show?: "upcoming" | "past" } =>
+    show === "upcoming" || show === "past" ? { show } : {},
+  component: ActivitiesPage,
+});
+
 const settingsRoute = createRoute({
   getParentRoute: () => shellRoute,
   path: "/settings",
@@ -123,6 +132,7 @@ const routeTree = rootRoute.addChildren([
     jobsRoute.addChildren([jobsIndexRoute, jobDetailRoute]),
     applicationsRoute.addChildren([applicationsIndexRoute, applicationDetailRoute]),
     emailsRoute.addChildren([emailsIndexRoute, emailDetailRoute]),
+    activitiesRoute,
     settingsRoute,
     profileRoute,
   ]),

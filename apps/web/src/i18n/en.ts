@@ -23,6 +23,7 @@ export const en = {
     moreActions: "Show more actions",
     today: "Today",
     yesterday: "Yesterday",
+    tomorrow: "Tomorrow",
     notSpecified: "Not specified",
     newHint: "Not viewed yet",
     new: "New",
@@ -327,6 +328,21 @@ export const en = {
       addTitle: "Add terms",
       editTitle: "Edit terms",
       remove: "Remove terms",
+    },
+    overview: {
+      upcoming: "Upcoming activities",
+      recent: "Recent activities",
+      past: "Past activities",
+      filter: {
+        upcoming: "Upcoming",
+        past: "Past",
+      },
+      showUpcoming: "View all upcoming",
+      showPast: "View all past",
+      noUpcoming: "No upcoming activities.",
+      overdue: "Overdue",
+      dayFilter: "Filter by day",
+      day: "{{date}}: {{count}} upcoming",
     },
     nextStep: {
       since: {

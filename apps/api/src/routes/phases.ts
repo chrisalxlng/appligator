@@ -4,6 +4,7 @@ import {
   type PhaseFlow,
   pendingApplicationStatuses,
   phaseCompletedSchema,
+  phaseActivityListSchema,
   phaseCreateSchema,
   phaseFlowSchema,
   phaseInputSchema,
@@ -92,9 +93,42 @@ async function loadFlow(db: Database, phaseId: string): Promise<PhaseFlow> {
   return [...flow.values()];
 }
 
+async function loadActivities(db: Database, phaseId: string) {
+  const rows = await db
+    .select({
+      id: activities.id,
+      type: activities.type,
+      occurredAt: activities.occurredAt,
+      appointmentAt: activities.appointmentAt,
+      dueDate: activities.dueDate,
+      responseDeadline: activities.responseDeadline,
+      application: {
+        id: applications.id,
+        company: applications.company,
+        position: applications.position,
+      },
+    })
+    .from(activities)
+    .innerJoin(applications, eq(applications.id, activities.applicationId))
+    .innerJoin(jobs, eq(jobs.id, applications.jobId))
+    .where(eq(jobs.phaseId, phaseId))
+    .orderBy(desc(activities.occurredAt), desc(activities.createdAt));
+
+  return rows.map(({ occurredAt, appointmentAt, ...activity }) => ({
+    ...activity,
+    occurredAt: occurredAt.toISOString(),
+    appointmentAt: appointmentAt?.toISOString() ?? null,
+  }));
+}
+
 export const phaseRoutes: FastifyPluginAsyncZod = async (app) => {
   const ownPhase = (id: string, userId: string) =>
     and(eq(phases.id, id), eq(phases.userId, userId));
+
+  async function isOwnPhase(id: string, userId: string) {
+    const [phase] = await app.db.select({ id: phases.id }).from(phases).where(ownPhase(id, userId));
+    return phase !== undefined;
+  }
 
   async function listPhases(userId: string, id?: string) {
     const rows = await app.db
@@ -137,12 +171,27 @@ export const phaseRoutes: FastifyPluginAsyncZod = async (app) => {
     },
     async (request, reply) => {
       const { id } = request.params;
-      const [phase] = await app.db
-        .select({ id: phases.id })
-        .from(phases)
-        .where(ownPhase(id, request.userId));
-      if (!phase) return reply.code(404).send({ error: "Not Found" });
+      if (!(await isOwnPhase(id, request.userId))) {
+        return reply.code(404).send({ error: "Not Found" });
+      }
       return loadFlow(app.db, id);
+    },
+  );
+
+  app.get(
+    "/phases/:id/activities",
+    {
+      schema: {
+        params: idParamsSchema,
+        response: { 200: phaseActivityListSchema, 404: notFoundSchema },
+      },
+    },
+    async (request, reply) => {
+      const { id } = request.params;
+      if (!(await isOwnPhase(id, request.userId))) {
+        return reply.code(404).send({ error: "Not Found" });
+      }
+      return loadActivities(app.db, id);
     },
   );
 

@@ -12,6 +12,7 @@ import {
   type ApplicationInput,
   type Job,
   type Phase,
+  type PhaseActivity,
   type PhaseCreate,
   type PhaseFlow,
   type PinInput,
@@ -212,12 +213,27 @@ export function createFakeApi(
       }));
   }
 
+  function phaseActivitiesOf(phaseId: string): PhaseActivity[] {
+    return applications
+      .filter((application) => application.phaseId === phaseId)
+      .flatMap(({ id, company, position }) =>
+        activitiesOf(id).map((activity) => ({
+          ...activity,
+          application: { id, company, position },
+        })),
+      )
+      .toSorted((a, b) => b.occurredAt.localeCompare(a.occurredAt));
+  }
+
   function handlePhases(method: string, pathname: string, body?: PhaseCreate) {
     const now = new Date().toISOString();
     const complete = (id: string) => {
       phases = phases.map((phase) => (phase.id === id ? { ...phase, completedAt: now } : phase));
     };
     if (pathname.endsWith("/flow")) return json(flowOf(pathname.split("/")[2]!));
+    if (pathname.endsWith("/activities")) {
+      return json(phaseActivitiesOf(pathname.split("/")[2]!));
+    }
     if (method === "GET") return json(phases.map(withCounts));
     if (pathname === "/phases") {
       const active = phases.find(({ completedAt }) => completedAt === null);

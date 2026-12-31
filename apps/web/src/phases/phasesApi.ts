@@ -1,4 +1,5 @@
 import {
+  phaseActivityListSchema,
   phaseFlowSchema,
   phaseListSchema,
   phaseSchema,
@@ -11,6 +12,7 @@ export function createPhasesApi(api: ApiClient) {
   return {
     list: () => api.request("/phases", phaseListSchema),
     flow: (id: string) => api.request(`/phases/${id}/flow`, phaseFlowSchema),
+    activities: (id: string) => api.request(`/phases/${id}/activities`, phaseActivityListSchema),
     create: (input: PhaseCreate) =>
       api.request("/phases", phaseSchema, { method: "POST", body: input }),
     update: (id: string, input: PhaseInput) =>

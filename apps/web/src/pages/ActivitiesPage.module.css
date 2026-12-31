@@ -1,0 +1,4 @@
+.page {
+  width: 100%;
+  max-width: calc(720px + 2 * var(--page-padding));
+}
