@@ -22,7 +22,7 @@ catalog:
   "@tabler/icons-react": ^3.56.0
   "@tanstack/react-query": ^5.108.6
   "@tanstack/react-router": ^1.171.0
-  "@testing-library/jest-dom": ^7.0.1
+  "@testing-library/jest-dom": ^8.0.0
   "@testing-library/react": ^16.3.3
   "@testing-library/user-event": ^14.6.14
   "@tiptap/extension-bubble-menu": ^3.35.2
@@ -42,17 +42,17 @@ catalog:
   drizzle-orm: ^0.45.4
   fastify: ^5.12.8
   fastify-type-provider-zod: ^7.0.0
-  i18next: ^26.5.11
+  i18next: ^27.2.17
   imapflow: ^2.12.2
   jose: ^6.3.0
-  jsdom: ^30.1.3
+  jsdom: ^31.3.0
   keycloak-js: ^26.2.5
   node-html-parser: ^9.0.15
   pg: ^8.23.1
   postal-mime: 4.2.1
   react: ^19.3.1
   react-dom: ^19.3.1
-  react-i18next: ^17.1.9
+  react-i18next: ^18.0.3
   storybook: ^11.0.7
   typescript: ^7.0.2
   vite: npm:@voidzero-dev/vite-plus-core@8.4.0
