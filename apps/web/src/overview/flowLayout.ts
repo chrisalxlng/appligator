@@ -17,6 +17,8 @@ export interface FlowLink {
   source: FlowStep;
   target: FlowStep;
   count: number;
+  /** The second half of a ribbon that leads past a stage. */
+  isContinuation: boolean;
   path: string;
 }
 
@@ -169,6 +171,7 @@ export function layOutFlow(flow: PhaseFlow, width: number, labelWidth: number): 
         source: from.isPassage ? ("applied" as const) : from.step,
         target: to.step,
         count,
+        isContinuation: from.isPassage,
         path: ribbon(
           from.x + nodeWidth,
           from.y + fromOffset,

@@ -57,6 +57,17 @@ test("shows the course of the applications as a table as well", async () => {
   );
 });
 
+test("lists an offer without an interview only once", async () => {
+  createFakeApi([jobFixture, otherJob], [interviewed, pending], {
+    [interviewed.id]: [activityWith({ type: "interviewHeld" })],
+    [pending.id]: [activityWith({ type: "offerReceived" })],
+  });
+  renderApp("/");
+
+  const table = await screen.findByRole("table", { name: "Overview" });
+  expect(within(table).getAllByRole("row", { name: "Applied Offer 1" })).toHaveLength(1);
+});
+
 test("explains the overview without applications and offers no download", async () => {
   createFakeApi([jobFixture], [], {}, [phaseWith({ completedAt: "2026-12-01T09:00:00.000Z" })]);
   renderApp("/");
