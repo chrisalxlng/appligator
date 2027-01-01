@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 import { PhaseActivitySections } from "../activities/PhaseActivitySections.tsx";
 import { DetailView, Property } from "../collection/DetailView.tsx";
 import { formatDate } from "../details/format.ts";
+import { FirstSteps } from "../onboarding/FirstSteps.tsx";
 import { PhaseFlowSection } from "../overview/PhaseFlowSection.tsx";
 import { PhaseActions } from "../phases/PhaseActions.tsx";
 import { PhaseContent } from "../phases/PhaseContent.tsx";
@@ -23,6 +24,7 @@ export function HomePage() {
         <Page key={phase.id} title={title} hideHeader className={styles.page}>
           <DocumentTitle title={title} />
           <PhaseOverview phase={phase} />
+          <FirstSteps phase={phase} />
           <PhaseFlowSection phase={phase} />
           {!phase.completedAt && <PhaseActivitySections phase={phase} />}
         </Page>
