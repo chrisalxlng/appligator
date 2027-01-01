@@ -14,7 +14,7 @@ export function NotFoundPage() {
       title={t("notFound.title")}
       description={t("notFound.description")}
       action={
-        <LinkButton render={<Link to="/" />}>
+        <LinkButton render={<Link to="/app" />}>
           <IconArrowRight size={20} stroke={2.4} aria-hidden />
           {t("notFound.openHomePage")}
         </LinkButton>

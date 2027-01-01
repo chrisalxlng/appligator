@@ -41,7 +41,7 @@ function createApi(phase = phaseWith()) {
 
 test("shows the course of the applications as a table as well", async () => {
   createApi();
-  renderApp("/");
+  renderApp("/app");
 
   const table = await screen.findByRole("table", { name: "Overview" });
   const rows = within(table)
@@ -62,7 +62,7 @@ test("lists an offer without an interview only once", async () => {
     [interviewed.id]: [activityWith({ type: "interviewHeld" })],
     [pending.id]: [activityWith({ type: "offerReceived" })],
   });
-  renderApp("/");
+  renderApp("/app");
 
   const table = await screen.findByRole("table", { name: "Overview" });
   expect(within(table).getAllByRole("row", { name: "Applied Offer 1" })).toHaveLength(1);
@@ -70,7 +70,7 @@ test("lists an offer without an interview only once", async () => {
 
 test("explains the overview without applications and offers no download", async () => {
   createFakeApi([jobFixture], [], {}, [phaseWith({ completedAt: "2026-12-01T09:00:00.000Z" })]);
-  renderApp("/");
+  renderApp("/app");
 
   expect(await screen.findByText(/^The course of your applications appears here/)).toBeVisible();
   expect(screen.queryByRole("button", { name: "Download summary" })).toBeNull();
@@ -79,7 +79,7 @@ test("explains the overview without applications and offers no download", async 
 test("offers to retry when the overview can't be loaded", async () => {
   const api = createApi();
   api.failWith("GET", 500, "/flow");
-  renderApp("/");
+  renderApp("/app");
 
   expect(await screen.findByText("The overview could not be loaded")).toBeVisible();
   api.recover();
@@ -92,7 +92,7 @@ test("downloads the summary with the name of the phase", async () => {
   createApi(phaseWith({ name: "Berlin/Hamburg", completedAt: "2026-12-01T09:00:00.000Z" }));
   URL.createObjectURL = vi.fn(() => "blob:summary");
   const click = vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(() => {});
-  renderApp("/");
+  renderApp("/app");
 
   await userEvent.click(await screen.findByRole("button", { name: "Download summary" }));
 
@@ -107,7 +107,7 @@ test("downloads the summary with the name of the phase", async () => {
 
 test("wraps a long phase name in the summary", async () => {
   createApi(phaseWith({ name: "Senior Frontend Developer in Hamburg or fully remote" }));
-  renderApp("/");
+  renderApp("/app");
   await screen.findByRole("table", { name: "Overview" });
 
   expect(screen.getByText("Senior Frontend Developer in")).toBeInTheDocument();
@@ -117,7 +117,7 @@ test("wraps a long phase name in the summary", async () => {
 test("offers the download of an active phase in its menu and reports a failure", async () => {
   createApi();
   vi.mocked(svgToPng).mockRejectedValueOnce(new Error("Drawing failed"));
-  renderApp("/");
+  renderApp("/app");
   await screen.findByRole("table", { name: "Overview" });
 
   await userEvent.click(screen.getByRole("button", { name: "Show more actions" }));

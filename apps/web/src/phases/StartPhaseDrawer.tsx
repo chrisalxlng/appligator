@@ -28,7 +28,7 @@ export function StartPhaseDrawer({ open, onOpenChange, onStarted }: StartPhaseDr
     onOpenChange(false);
     showSuccess(t("phases.toast.added"));
     // Leaves the details of an item first, because they would select their own phase again.
-    void navigate({ to: "/" }).then(() => {
+    void navigate({ to: "/app" }).then(() => {
       selectPhase(phase.id);
       onStarted?.();
     });

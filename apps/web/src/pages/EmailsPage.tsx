@@ -85,7 +85,9 @@ function EmailsOfPhase({ phase }: { phase: Phase }) {
           </Button>
         ) : (
           account.data === null && (
-            <LinkButton render={<Link to="/settings" />}>{t("emails.noAccount.action")}</LinkButton>
+            <LinkButton render={<Link to="/app/settings" />}>
+              {t("emails.noAccount.action")}
+            </LinkButton>
           )
         ))
       }
@@ -113,7 +115,7 @@ function EmailsOfPhase({ phase }: { phase: Phase }) {
           openedId={messageId}
           status={messageBadge}
           renderLink={(message, props) => (
-            <Link to="/emails/$messageId" params={{ messageId: message.id }} {...props} />
+            <Link to="/app/emails/$messageId" params={{ messageId: message.id }} {...props} />
           )}
           pinnedCollapsed={false}
           onPinnedCollapsedChange={() => {}}

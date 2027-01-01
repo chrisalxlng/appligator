@@ -18,7 +18,7 @@ import { DocumentTitle } from "../shell/DocumentTitle.tsx";
 import styles from "./ActivitiesPage.module.css";
 import { Page } from "./Page.tsx";
 
-const route = getRouteApi("/shell/activities");
+const route = getRouteApi("/app/activities");
 const kinds = ["upcoming", "past"] as const;
 const lists = { upcoming: UpcomingActivityList, past: PastActivityList };
 

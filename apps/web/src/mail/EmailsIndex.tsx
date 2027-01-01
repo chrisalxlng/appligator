@@ -8,5 +8,5 @@ export function EmailsIndex() {
   const firstMessageId = useMailMessages(useSelectedPhase()!.id).data?.[0]?.id;
 
   if (!isWide || !firstMessageId) return null;
-  return <Navigate to="/emails/$messageId" params={{ messageId: firstMessageId }} replace />;
+  return <Navigate to="/app/emails/$messageId" params={{ messageId: firstMessageId }} replace />;
 }

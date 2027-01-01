@@ -42,7 +42,7 @@ export function MailMessageDetail({ message }: { message: MailMessage }) {
               <LinkChip
                 render={
                   <Link
-                    to="/applications/$applicationId"
+                    to="/app/applications/$applicationId"
                     params={{ applicationId: message.application.id }}
                   />
                 }

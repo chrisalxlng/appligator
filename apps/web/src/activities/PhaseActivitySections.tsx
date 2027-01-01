@@ -29,7 +29,7 @@ function ShowAllLink({ show, section }: { show: ActivityKind; section: string })
 
   return (
     <Link
-      to="/activities"
+      to="/app/activities"
       search={{ show }}
       aria-label={`${section}: ${label}`}
       className={styles.showAll}

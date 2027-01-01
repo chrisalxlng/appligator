@@ -14,17 +14,17 @@ async function openMenu() {
 }
 
 test("navigates from the menu and closes it", async () => {
-  const router = renderApp("/", { viewport: "mobile" });
+  const router = renderApp("/app", { viewport: "mobile" });
   const menu = await openMenu();
 
   await userEvent.click(within(menu).getByRole("link", { name: "Jobs" }));
 
   await waitFor(() => expect(menu).not.toBeInTheDocument());
-  expect(router.state.location.pathname).toBe("/jobs");
+  expect(router.state.location.pathname).toBe("/app/jobs");
 });
 
 test("closes the menu when choosing the page that is already open", async () => {
-  renderApp("/jobs", { viewport: "mobile" });
+  renderApp("/app/jobs", { viewport: "mobile" });
   const menu = await openMenu();
 
   await userEvent.click(within(menu).getByRole("link", { name: "Jobs" }));
@@ -33,7 +33,7 @@ test("closes the menu when choosing the page that is already open", async () => 
 });
 
 test("shows the sidebar instead of the menu button on desktop", async () => {
-  renderApp("/");
+  renderApp("/app");
 
   expect(await screen.findByRole("navigation", { name: "Main navigation" })).toBeInTheDocument();
   expect(screen.queryByRole("button", { name: "Open menu" })).toBeNull();

@@ -73,7 +73,7 @@ export function JobPicker() {
         onOpenChange={(nextOpen) => setApply((current) => ({ ...current, open: nextOpen }))}
         onApplied={(application) =>
           void navigate({
-            to: "/applications/$applicationId",
+            to: "/app/applications/$applicationId",
             params: { applicationId: application.id },
           })
         }

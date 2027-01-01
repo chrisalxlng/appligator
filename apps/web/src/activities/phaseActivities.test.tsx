@@ -62,7 +62,7 @@ async function findEntries(section: string) {
 
 test("lists overdue steps before upcoming ones, and the latest activities", async () => {
   createApi();
-  renderApp("/");
+  renderApp("/app");
 
   const upcoming = await findEntries("Upcoming activities");
   expect(upcoming).toHaveLength(2);
@@ -87,7 +87,7 @@ test("asks for the result of a past interview and names missing dates", async ()
     [third.id]: [activityWith({ type: "offerReceived" })],
     [fourth.id]: [activityWith({ type: "documentsRequested" })],
   });
-  renderApp("/");
+  renderApp("/app");
 
   const upcoming = await findEntries("Upcoming activities");
   expect(upcoming).toHaveLength(4);
@@ -103,7 +103,7 @@ test("asks for the result of a past interview and names missing dates", async ()
 
 test("filters the upcoming steps by day", async () => {
   createApi();
-  renderApp("/");
+  renderApp("/app");
   const days = await screen.findByRole("group", { name: "Filter by day" });
   const [today, tomorrow] = within(days).getAllByRole("button");
   expect(today).toBeDisabled();
@@ -117,11 +117,11 @@ test("filters the upcoming steps by day", async () => {
 
 test("opens the application of an activity", async () => {
   createApi();
-  const router = renderApp("/");
+  const router = renderApp("/app");
 
   await userEvent.click(await screen.findByRole("link", { name: /Submission: Task/ }));
 
-  expect(router.state.location.pathname).toBe(`/applications/${second.id}`);
+  expect(router.state.location.pathname).toBe(`/app/applications/${second.id}`);
 });
 
 function createApiWithTasks(count: number) {
@@ -137,7 +137,7 @@ function createApiWithTasks(count: number) {
 
 test("loads only five activities of each kind on the home page", async () => {
   const api = createApiWithTasks(8);
-  renderApp("/");
+  renderApp("/app");
 
   expect(await findEntries("Upcoming activities")).toHaveLength(5);
   expect(await findEntries("Recent activities")).toHaveLength(5);
@@ -151,7 +151,7 @@ test("loads only five activities of each kind on the home page", async () => {
 
 test("shows either the upcoming or the past activities", async () => {
   createApi();
-  const router = renderApp("/activities");
+  const router = renderApp("/app/activities");
 
   expect(await screen.findAllByRole("listitem")).toHaveLength(2);
   const filter = screen.getByRole("group", { name: "Filter by period" });
@@ -172,7 +172,7 @@ test.each([
   ["past", "No activities yet"],
 ])("explains the page without %s activities", async (show, title) => {
   createFakeApi([jobFixture], []);
-  renderApp(`/activities?show=${show}`);
+  renderApp(`/app/activities?show=${show}`);
 
   expect(await screen.findByRole("heading", { name: title })).toBeVisible();
   expect(screen.getByRole("group", { name: "Filter by period" })).toBeVisible();
@@ -180,7 +180,7 @@ test.each([
 
 test("opens the past activities from the home page", async () => {
   createApi();
-  renderApp("/");
+  renderApp("/app");
 
   await userEvent.click(await screen.findByRole("link", { name: "Recent activities: Show all" }));
 
@@ -192,7 +192,7 @@ test("opens the past activities from the home page", async () => {
 
 test("starts with the past activities of a completed phase", async () => {
   createApi(phaseWith({ completedAt: "2026-12-01T09:00:00.000Z" }));
-  renderApp("/activities");
+  renderApp("/app/activities");
 
   expect(await screen.findByRole("button", { name: "4 Past" })).toHaveAttribute(
     "aria-pressed",
@@ -202,7 +202,7 @@ test("starts with the past activities of a completed phase", async () => {
 
 test.each(["upcoming", "past"])("loads more %s activities while scrolling", async (show) => {
   createApiWithTasks(fakePageSize + 2);
-  renderApp(`/activities?show=${show}`);
+  renderApp(`/app/activities?show=${show}`);
   expect(await screen.findAllByRole("listitem")).toHaveLength(fakePageSize);
 
   act(() => scrollObservedElementsIntoView());
@@ -212,7 +212,7 @@ test.each(["upcoming", "past"])("loads more %s activities while scrolling", asyn
 
 test("offers to retry when more activities can't be loaded", async () => {
   const api = createApiWithTasks(fakePageSize + 2);
-  renderApp("/activities?show=past");
+  renderApp("/app/activities?show=past");
   await screen.findAllByRole("listitem");
   api.failWith("GET", 500, "/activities");
 
@@ -228,7 +228,7 @@ test("offers to retry when more activities can't be loaded", async () => {
 
 test("leaves out the activities on the home page of a completed phase", async () => {
   createApi(phaseWith({ completedAt: "2026-12-01T09:00:00.000Z" }));
-  renderApp("/");
+  renderApp("/app");
 
   expect(await screen.findByRole("table", { name: "Overview" })).toBeInTheDocument();
   expect(screen.queryByRole("region", { name: "Recent activities" })).toBeNull();
@@ -237,7 +237,7 @@ test("leaves out the activities on the home page of a completed phase", async ()
 test("offers to retry when the activities can't be loaded", async () => {
   const api = createApi();
   api.failWith("GET", 500, "/activities");
-  renderApp("/activities?show=past");
+  renderApp("/app/activities?show=past");
 
   expect(await screen.findByText("Activities could not be loaded")).toBeVisible();
   api.recover();

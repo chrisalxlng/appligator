@@ -26,7 +26,7 @@ function ImportedJob({ jobId }: { jobId: string }) {
       <LinkButton
         variant="secondary"
         className={styles.action}
-        href={`${appUrl}/jobs/${jobId}`}
+        href={`${appUrl}/app/jobs/${jobId}`}
         target="_blank"
         rel="noreferrer"
       >

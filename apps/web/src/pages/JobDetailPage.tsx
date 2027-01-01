@@ -7,7 +7,7 @@ import { useJob } from "../jobs/jobQueries.ts";
 export function JobDetailPage() {
   const { t } = useTranslation();
   const navigate = useNavigate();
-  const { jobId } = useParams({ from: "/shell/jobs/$jobId" });
+  const { jobId } = useParams({ from: "/app/jobs/$jobId" });
 
   return (
     <DetailPage
@@ -18,8 +18,8 @@ export function JobDetailPage() {
         loadError: t("jobs.detailLoadError", { returnObjects: true }),
       }}
       query={useJob(jobId)}
-      onClose={() => void navigate({ to: "/jobs" })}
-      backLink={<Link to="/jobs" />}
+      onClose={() => void navigate({ to: "/app/jobs" })}
+      backLink={<Link to="/app/jobs" />}
     >
       {(job) => <JobDetail job={job} />}
     </DetailPage>

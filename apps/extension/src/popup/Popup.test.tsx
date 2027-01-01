@@ -76,7 +76,7 @@ test("links the imported job", async () => {
   expect(await screen.findByText("Job imported")).toBeInTheDocument();
   expect(screen.getByRole("link", { name: /^Open in Appligator/ })).toHaveAttribute(
     "href",
-    "http://localhost:5173/jobs/job-id",
+    "http://localhost:5173/app/jobs/job-id",
   );
   expect(screen.queryByRole("button", { name: "Submit" })).not.toBeInTheDocument();
 });

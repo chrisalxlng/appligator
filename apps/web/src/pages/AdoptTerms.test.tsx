@@ -24,7 +24,7 @@ const offer = activityWith({
 
 function renderAdoption(activities = [offer, submission]) {
   const api = createFakeApi([jobFixture], [application], { [application.id]: activities });
-  renderApp(`/applications/${application.id}`);
+  renderApp(`/app/applications/${application.id}`);
   return api;
 }
 
@@ -177,7 +177,7 @@ test("takes over terms into empty details without asking", async () => {
   const api = createFakeApi([jobFixture], [{ ...application, vacationDays: null }], {
     [application.id]: [{ ...offer, detailsReviewed: true }],
   });
-  renderApp(`/applications/${application.id}`);
+  renderApp(`/app/applications/${application.id}`);
 
   await addInterviewWithVacationDays("28");
 

@@ -77,7 +77,7 @@ function JobsOfPhase({ phase }: { phase: Phase }) {
           openedId={jobId}
           status={(job) => jobStatus(job.status)}
           renderLink={(job, props) => (
-            <Link to="/jobs/$jobId" params={{ jobId: job.id }} {...props} />
+            <Link to="/app/jobs/$jobId" params={{ jobId: job.id }} {...props} />
           )}
           pinnedCollapsed={pinnedCollapsed}
           onPinnedCollapsedChange={setPinnedCollapsed}
@@ -88,7 +88,7 @@ function JobsOfPhase({ phase }: { phase: Phase }) {
       <JobFormDrawer
         open={isAdding}
         onOpenChange={setIsAdding}
-        onSaved={(job) => void navigate({ to: "/jobs/$jobId", params: { jobId: job.id } })}
+        onSaved={(job) => void navigate({ to: "/app/jobs/$jobId", params: { jobId: job.id } })}
       />
     </CollectionPage>
   );

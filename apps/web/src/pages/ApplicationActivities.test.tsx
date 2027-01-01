@@ -22,7 +22,7 @@ const task = activityWith({
 
 function renderActivities(activities = [task, interview, submission]) {
   const api = createFakeApi([jobFixture], [application], { [application.id]: activities });
-  renderApp(`/applications/${application.id}`);
+  renderApp(`/app/applications/${application.id}`);
   return api;
 }
 

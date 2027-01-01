@@ -33,7 +33,7 @@ export function ApplicationActions({ application }: { application: Application }
         deleteFiles(fileIds);
         setIsConfirmingDelete(false);
         showSuccess(t("applications.toast.deleted"));
-        void navigate({ to: "/applications" });
+        void navigate({ to: "/app/applications" });
       },
     });
   }

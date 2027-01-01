@@ -43,7 +43,7 @@ export function JobDetail({ job }: { job: Job }) {
               <LinkChip
                 render={
                   <Link
-                    to="/applications/$applicationId"
+                    to="/app/applications/$applicationId"
                     params={{ applicationId: job.application.id }}
                   />
                 }

@@ -15,7 +15,7 @@ export function ApplicationsIndex() {
   if (!isWide || !firstApplicationId) return null;
   return (
     <Navigate
-      to="/applications/$applicationId"
+      to="/app/applications/$applicationId"
       params={{ applicationId: firstApplicationId }}
       replace
     />

@@ -14,7 +14,7 @@ beforeEach(() => {
 });
 
 async function openAddDrawer() {
-  renderApp("/jobs");
+  renderApp("/app/jobs");
   await userEvent.click(await screen.findByRole("button", { name: "Add" }));
   return screen.findByRole("dialog", { name: "Add job" });
 }
@@ -69,7 +69,7 @@ test("does not overwrite fields the user already filled in", async () => {
 test("tells the user when all fields were already filled in", async () => {
   createFakeApi([jobWith({ description: "" })]);
   createFakeAiApi(aiSettingsFixture);
-  renderApp("/jobs");
+  renderApp("/app/jobs");
   await userEvent.click(await screen.findByRole("button", { name: "Edit" }));
   const drawer = await screen.findByRole("dialog", { name: "Edit job" });
 

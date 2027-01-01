@@ -36,7 +36,7 @@ function OpenApplicationLink({ applicationId }: { applicationId: string }) {
   const { t } = useTranslation();
 
   return (
-    <LinkButton render={<Link to="/applications/$applicationId" params={{ applicationId }} />}>
+    <LinkButton render={<Link to="/app/applications/$applicationId" params={{ applicationId }} />}>
       <IconArrowUpRight size={20} stroke={2.4} aria-hidden />
       {t("jobs.openApplication")}
     </LinkButton>
@@ -72,7 +72,7 @@ function OpenJobActions({ job }: { job: Job }) {
       onSuccess: () => {
         setIsConfirmingDelete(false);
         showSuccess(t("jobs.toast.deleted"));
-        void navigate({ to: "/jobs" });
+        void navigate({ to: "/app/jobs" });
       },
     });
   }
