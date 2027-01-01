@@ -74,6 +74,33 @@ test("lists overdue steps before upcoming ones, and the latest activities", asyn
   expect(recent[0]).toMatch(/YesterdayInterview scheduled$/);
 });
 
+test("asks for the result of a past interview and names missing dates", async () => {
+  const thirdJob = jobWith({ id: crypto.randomUUID() });
+  const fourthJob = jobWith({ id: crypto.randomUUID() });
+  const third = applicationFor(thirdJob);
+  const fourth = applicationFor(fourthJob);
+  createFakeApi([jobFixture, otherJob, thirdJob, fourthJob], [first, second, third, fourth], {
+    [first.id]: [
+      activityWith({ type: "interviewScheduled", appointmentAt: dateIn(-1).toISOString() }),
+    ],
+    [second.id]: [activityWith({ type: "interviewScheduled" })],
+    [third.id]: [activityWith({ type: "offerReceived" })],
+    [fourth.id]: [activityWith({ type: "documentsRequested" })],
+  });
+  renderApp("/");
+
+  const upcoming = await findEntries("Upcoming activities");
+  expect(upcoming).toHaveLength(4);
+  expect(upcoming).toEqual(
+    expect.arrayContaining([
+      expect.stringMatching(/Result: Interview.*, 2:00\sPM$/),
+      expect.stringMatching(/Appointment: InterviewNo appointment$/),
+      expect.stringMatching(/Response: OfferNo deadline$/),
+      expect.stringMatching(/Submission: Documents$/),
+    ]),
+  );
+});
+
 test("filters the upcoming steps by day", async () => {
   createApi();
   renderApp("/");
