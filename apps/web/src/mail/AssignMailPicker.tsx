@@ -12,7 +12,7 @@ import {
   useInfoToast,
   useSuccessToast,
 } from "@appligator/ui";
-import { IconLink, IconMailQuestion, IconPlus } from "@tabler/icons-react";
+import { IconLink, IconLock, IconMailQuestion, IconPlus } from "@tabler/icons-react";
 import { useRef, useState, type RefObject } from "react";
 import { useTranslation } from "react-i18next";
 import { ActivityForm } from "../activities/ActivityForm.tsx";
@@ -21,6 +21,7 @@ import { rankActivityTypes } from "../activities/activityRelevance.ts";
 import { ActivityTypePicker } from "../activities/ActivityTypePicker.tsx";
 import { useApplicationSearch } from "../applications/applicationQueries.ts";
 import { useApplicationStatus } from "../applications/useApplicationStatus.ts";
+import { useAuth } from "../auth/useAuth.ts";
 import pickerStyles from "../picker/picker.module.css";
 import { PickerOption } from "../picker/PickerOption.tsx";
 import { PickerPopup } from "../picker/PickerPopup.tsx";
@@ -99,6 +100,7 @@ function ApplicationSearch({
   onAssignedAutomatically,
 }: ApplicationSearchProps) {
   const { t } = useTranslation();
+  const { user } = useAuth();
   const applicationStatus = useApplicationStatus();
   const pickerSearch = usePickerSearch();
   const { debouncedSearch } = pickerSearch;
@@ -118,6 +120,7 @@ function ApplicationSearch({
 
   function choose(option: AssignOption) {
     if (option.kind === "application") return onSelect(option.id);
+    if (user.isDemo) return showInfo(t("demo.restricted"), IconLock);
     if (assignAutomatically.isPending) return;
 
     assignAutomatically.mutate(undefined, {

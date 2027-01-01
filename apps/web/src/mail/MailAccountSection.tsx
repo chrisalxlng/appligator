@@ -12,6 +12,8 @@ import { useId, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { aiProviderNames } from "../ai/aiProviders.ts";
 import { useAiSettings } from "../ai/aiQueries.ts";
+import { useAuth } from "../auth/useAuth.ts";
+import { DemoRestrictionHint } from "../demo/DemoRestrictionHint.tsx";
 import listStyles from "../details/list.module.css";
 import { capitalize, formatRelativeTime } from "../i18n/formatRelativeTime.ts";
 import { LoadError } from "../loading/LoadError.tsx";
@@ -24,6 +26,7 @@ import { useDeleteMailAccount, useMailAccount, useSetMailAiAssignment } from "./
 
 export function MailAccountSection() {
   const { t } = useTranslation();
+  const { user } = useAuth();
   const titleId = useId();
   const account = useMailAccount();
   const showSpinner = useDelayedSpinner(account.isPending);
@@ -47,7 +50,16 @@ export function MailAccountSection() {
         />
       )}
       {account.data !== undefined &&
-        (account.data ? (
+        (account.data && user.isDemo ? (
+          <>
+            <div className={`${styles.card} ${styles.staticCard}`}>
+              <span className={styles.cardContent}>
+                <MailAccountDetails account={account.data} />
+              </span>
+            </div>
+            <DemoRestrictionHint feature="mailAccount" />
+          </>
+        ) : account.data ? (
           <>
             <MailAccountCard account={account.data} onEdit={() => setIsDrawerOpen(true)} />
             <MailAiAssignmentSetting account={account.data} />
@@ -72,8 +84,30 @@ export function MailAccountSection() {
   );
 }
 
-function MailAccountCard({ account, onEdit }: { account: MailAccount; onEdit: () => void }) {
+function MailAccountDetails({ account }: { account: MailAccount }) {
   const { t, i18n } = useTranslation();
+
+  return (
+    <>
+      <span className={styles.cardTitle}>{account.username}</span>
+      <span className={styles.cardText}>{account.host}</span>
+      <span className={styles.cardCaption}>
+        {capitalize(
+          account.lastSyncedAt
+            ? t("mail.account.synced", {
+                time: formatRelativeTime(account.lastSyncedAt, i18n.language),
+              })
+            : t("mail.account.updated", {
+                time: formatRelativeTime(account.accessUpdatedAt, i18n.language),
+              }),
+        )}
+      </span>
+    </>
+  );
+}
+
+function MailAccountCard({ account, onEdit }: { account: MailAccount; onEdit: () => void }) {
+  const { t } = useTranslation();
   const deleteAccount = useDeleteMailAccount();
   const [isConfirmingDelete, setIsConfirmingDelete] = useState(false);
   const showSuccess = useSuccessToast();
@@ -92,19 +126,7 @@ function MailAccountCard({ account, onEdit }: { account: MailAccount; onEdit: ()
     <>
       <div className={`${styles.card} ${styles.accessCard}`}>
         <button type="button" className={styles.cardButton} onClick={onEdit}>
-          <span className={styles.cardTitle}>{account.username}</span>
-          <span className={styles.cardText}>{account.host}</span>
-          <span className={styles.cardCaption}>
-            {capitalize(
-              account.lastSyncedAt
-                ? t("mail.account.synced", {
-                    time: formatRelativeTime(account.lastSyncedAt, i18n.language),
-                  })
-                : t("mail.account.updated", {
-                    time: formatRelativeTime(account.accessUpdatedAt, i18n.language),
-                  }),
-            )}
-          </span>
+          <MailAccountDetails account={account} />
           <span className={a11y.visuallyHidden}>{t("common.editHint")}</span>
         </button>
         <IconButton

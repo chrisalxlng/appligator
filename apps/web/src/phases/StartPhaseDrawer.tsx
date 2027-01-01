@@ -4,6 +4,7 @@ import { IconPlus } from "@tabler/icons-react";
 import { useNavigate } from "@tanstack/react-router";
 import { useRef, useState, type FormEvent, type RefObject } from "react";
 import { useTranslation } from "react-i18next";
+import { useSaveErrorText } from "../demo/useSaveErrorText.ts";
 import styles from "../details/form.module.css";
 import { SubmitButton } from "../shortcuts/SubmitButton.tsx";
 import { CompletePhaseDialog } from "./CompletePhaseDialog.tsx";
@@ -55,6 +56,7 @@ interface StartPhaseFormProps {
 function StartPhaseForm({ nameRef, onStarted }: StartPhaseFormProps) {
   const { t } = useTranslation();
   const activePhase = useActivePhase();
+  const saveErrorText = useSaveErrorText();
   const startPhase = useStartPhase();
   const [name, setName] = useState("");
   const [startedAt] = useState(() => new Date());
@@ -82,7 +84,9 @@ function StartPhaseForm({ nameRef, onStarted }: StartPhaseFormProps) {
   return (
     <form className={styles.form} onSubmit={submit} noValidate>
       <PhaseNameField startedAt={startedAt} name={name} onNameChange={setName} inputRef={nameRef} />
-      {startPhase.isError && !isConfirming && <ErrorMessage>{t("phases.saveError")}</ErrorMessage>}
+      {startPhase.isError && !isConfirming && (
+        <ErrorMessage>{saveErrorText(startPhase.error, t("phases.saveError"))}</ErrorMessage>
+      )}
       <SubmitButton icon={IconPlus} pending={startPhase.isPending}>
         {t("phases.addSubmit")}
       </SubmitButton>

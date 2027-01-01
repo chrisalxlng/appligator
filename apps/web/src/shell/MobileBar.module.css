@@ -20,10 +20,10 @@
   }
 }
 
-/* Sits above the floating actions and leaves the screen together with the bars. */
+/* Sit above the menu and the floating actions and leave the screen together with the bars. */
+.demoButton,
 .scrollToTop {
   position: absolute;
-  right: var(--spacing-4);
   bottom: 100%;
   translate: 0 calc((100% + var(--spacing-4)) * var(--bars-hidden, 0));
 
@@ -32,6 +32,14 @@
       transition: translate 300ms cubic-bezier(0.22, 1, 0.36, 1);
     }
   }
+}
+
+.demoButton {
+  left: var(--spacing-4);
+}
+
+.scrollToTop {
+  right: var(--spacing-4);
 }
 
 .menu {

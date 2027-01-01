@@ -6,6 +6,7 @@ export const apiImportErrors = [
   "providerUnavailable",
   "extractionFailed",
   "noJobFound",
+  "demoRestricted",
 ] as const;
 
 export type JobImportError =

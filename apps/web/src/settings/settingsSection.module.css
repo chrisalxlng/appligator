@@ -32,6 +32,10 @@
   color: var(--text-primary);
 }
 
+.staticCard {
+  padding: var(--spacing-4);
+}
+
 .languageCard,
 .accessCard {
   cursor: pointer;

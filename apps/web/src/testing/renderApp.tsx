@@ -6,9 +6,14 @@ import type { Auth } from "../auth/authenticate.ts";
 import { createAppRouter } from "../router.tsx";
 
 export const testAuth: Auth = {
-  user: { name: "Jane Doe", email: "jane@example.com" },
+  user: { name: "Jane Doe", email: "jane@example.com", isDemo: false },
   getToken: async () => "token",
   logout: vi.fn(),
+};
+
+export const demoAuth: Auth = {
+  ...testAuth,
+  user: { name: "Demo User", email: "demo@example.com", isDemo: true },
 };
 
 const viewportWidths = { mobile: 402, tablet: 1040, desktop: 1280 };

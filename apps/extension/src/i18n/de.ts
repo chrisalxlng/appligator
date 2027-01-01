@@ -28,6 +28,7 @@ export const de: Translations = {
       extractionFailed:
         "Die Antwort der KI konnte nicht verarbeitet werden. Bitte versuche es erneut.",
       noJobFound: "Auf dieser Seite wurde keine Stellenanzeige erkannt.",
+      demoRestricted: "Der Import ist im Demo-Modus deaktiviert.",
       pageUnreadable: "Die Seite konnte nicht gelesen werden. Lade sie neu und versuche es erneut.",
       loggedOut: "Deine Sitzung ist abgelaufen. Bitte versuche es erneut.",
       failed: "Etwas ist schiefgelaufen. Bitte versuche es erneut.",

@@ -23,6 +23,7 @@ export const en = {
       providerUnavailable: "The provider is currently unavailable. Please try again later.",
       extractionFailed: "The AI response could not be processed. Please try again.",
       noJobFound: "No job ad was found on this page.",
+      demoRestricted: "The import is disabled in demo mode.",
       pageUnreadable: "The page could not be read. Reload it and try again.",
       loggedOut: "Your session has expired. Please try again.",
       failed: "Something went wrong. Please try again.",

@@ -4,6 +4,8 @@ import { IconChevronRight, IconPlugConnected, IconPlus, IconTrash } from "@table
 import { useId, useState } from "react";
 import { useTranslation } from "react-i18next";
 import a11y from "../styles/visuallyHidden.module.css";
+import { useAuth } from "../auth/useAuth.ts";
+import { DemoRestrictionHint } from "../demo/DemoRestrictionHint.tsx";
 import listStyles from "../details/list.module.css";
 import { capitalize, formatRelativeTime } from "../i18n/formatRelativeTime.ts";
 import { LoadError } from "../loading/LoadError.tsx";
@@ -20,6 +22,7 @@ type OpenDrawer = "access" | "language" | null;
 
 export function AiSettingsSection() {
   const { t } = useTranslation();
+  const { user } = useAuth();
   const titleId = useId();
   const settings = useAiSettings();
   const showSpinner = useDelayedSpinner(settings.isPending);
@@ -62,6 +65,8 @@ export function AiSettingsSection() {
               onOpenChange={setDrawerOpen("language")}
             />
           </>
+        ) : user.isDemo ? (
+          <DemoRestrictionHint feature="aiAccess" />
         ) : (
           <button
             type="button"

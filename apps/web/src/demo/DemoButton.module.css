@@ -1,0 +1,23 @@
+.button {
+  display: flex;
+  padding: var(--spacing-2) 0;
+  border: none;
+  border-radius: var(--radius-full);
+  background: none;
+  cursor: pointer;
+
+  @media (hover: hover) {
+    &:hover > span {
+      background: var(--info-fill-hover);
+    }
+  }
+
+  &:active > span {
+    background: var(--info-fill-press);
+  }
+
+  &:focus-visible {
+    outline: var(--focus-ring-width) solid var(--active-separator);
+    outline-offset: var(--focus-ring-offset);
+  }
+}

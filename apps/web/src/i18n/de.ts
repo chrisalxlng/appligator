@@ -775,6 +775,42 @@ export const de: Translations = {
     openMenu: "Konto-Menü von {{name}} öffnen",
     logout: "Abmelden",
   },
+  demo: {
+    label: "Demo",
+    explain: "Demo-Modus erklären",
+    title: "Willkommen in der Demo",
+    introduction:
+      "Hier kannst du Appligator mit Beispieldaten ausprobieren. Füge Stellen hinzu, bewirb dich und halte fest, wie es weitergeht.",
+    points: {
+      ownData: {
+        title: "Deine Änderungen siehst nur du",
+        description:
+          "Nach dem Abmelden oder spätestens nach 24 Stunden werden sie gelöscht, und die Demo beginnt von vorn. Dateien landen in einem gemeinsamen Konto, lade daher keine persönlichen Dokumente hoch.",
+      },
+      restrictions: {
+        title: "Einige Funktionen sind deaktiviert",
+        description:
+          "Ein KI-Zugang und ein eigenes E-Mail-Postfach lassen sich nur mit einem richtigen Konto verbinden. Die Beispieldaten zeigen dir, was damit möglich ist.",
+      },
+      limits: {
+        title: "Die Anzahl der Einträge ist begrenzt",
+        description:
+          "Möglich sind bis zu {{jobs}} Stellen, {{activities}} Aktivitäten und {{phases}} Bewerbungsphasen.",
+      },
+    },
+    start: "Demo erkunden",
+    restricted: "Im Demo-Modus deaktiviert",
+    restrictions: {
+      aiAccess:
+        "Mit einem eigenen KI-Zugang füllt Appligator Stellen automatisch aus und ordnet E-Mails deinen Bewerbungen zu.",
+      mailAccount:
+        "Dieses Postfach ist ein Beispiel. Normalerweise verbindest du hier dein eigenes, und Appligator ruft neue E-Mails automatisch ab.",
+      jobAnalysis:
+        "Mit einem eigenen KI-Zugang würde Appligator jetzt die leeren Felder anhand der Stellenanzeige ausfüllen.",
+    },
+    limitReached:
+      "Du hast ein Limit des Demo-Modus erreicht. Lösche nicht mehr benötigte Einträge oder kürze deine Eingaben.",
+  },
   ai: {
     title: "KI-Funktionen",
     description:
