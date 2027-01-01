@@ -116,7 +116,7 @@ export const aiRoutes: FastifyPluginAsyncZod<AiOptions> = async (
   app.put(
     "/ai/settings",
     {
-      config: { rateLimit: providerCallRateLimit },
+      config: { rateLimit: providerCallRateLimit, blockedInDemo: true },
       schema: {
         body: aiSettingsInputSchema,
         response: { 200: aiSettingsSchema, ...aiErrorResponses },
@@ -166,7 +166,7 @@ export const aiRoutes: FastifyPluginAsyncZod<AiOptions> = async (
   app.post(
     "/ai/settings/verification",
     {
-      config: { rateLimit: providerCallRateLimit },
+      config: { rateLimit: providerCallRateLimit, blockedInDemo: true },
       schema: { response: { 204: z.null(), ...aiErrorResponses } },
     },
     async (request, reply) => {
@@ -189,7 +189,7 @@ export const aiRoutes: FastifyPluginAsyncZod<AiOptions> = async (
   app.post(
     "/ai/job-extraction",
     {
-      config: { rateLimit: providerCallRateLimit },
+      config: { rateLimit: providerCallRateLimit, blockedInDemo: true },
       schema: {
         body: jobExtractionInputSchema,
         response: { 200: jobExtractionSchema, ...aiErrorResponses },
@@ -218,7 +218,7 @@ export const aiRoutes: FastifyPluginAsyncZod<AiOptions> = async (
     "/ai/job-import",
     {
       bodyLimit: maxJobPageBytes,
-      config: { rateLimit: providerCallRateLimit },
+      config: { rateLimit: providerCallRateLimit, blockedInDemo: true },
       schema: {
         body: jobImportInputSchema,
         response: {
@@ -276,7 +276,10 @@ export const aiRoutes: FastifyPluginAsyncZod<AiOptions> = async (
 
   app.delete(
     "/ai/settings",
-    { schema: { response: { 204: z.null(), 404: notFoundSchema } } },
+    {
+      config: { blockedInDemo: true },
+      schema: { response: { 204: z.null(), 404: notFoundSchema } },
+    },
     async (request, reply) => {
       const [row] = await app.db
         .delete(aiSettings)

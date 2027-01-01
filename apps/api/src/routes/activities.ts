@@ -56,6 +56,7 @@ export const activityRoutes: FastifyPluginAsyncZod = async (app) => {
   app.post(
     "/applications/:id/activities",
     {
+      config: { createsInDemo: "activities" },
       preHandler: requireActivePhaseOfApplication,
       bodyLimit: maxActivityBodyBytes,
       schema: {

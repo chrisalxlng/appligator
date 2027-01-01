@@ -176,6 +176,7 @@ export const applicationRoutes: FastifyPluginAsyncZod = async (app) => {
   app.post(
     "/applications",
     {
+      config: { createsInDemo: "activities" },
       bodyLimit: maxActivityBodyBytes,
       schema: {
         body: applicationCreateSchema,

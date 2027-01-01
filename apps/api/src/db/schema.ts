@@ -273,3 +273,8 @@ export const mailAssignments = pgTable(
     index().on(table.userId, table.sender),
   ],
 );
+
+export const demoSessions = pgTable("demo_sessions", {
+  userId: text().primaryKey(),
+  createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
+});

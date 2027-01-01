@@ -92,7 +92,7 @@ export const mailRoutes: FastifyPluginAsyncZod<MailOptions> = async (
   app.put(
     "/mail/account",
     {
-      config: { rateLimit: connectionRateLimit },
+      config: { rateLimit: connectionRateLimit, blockedInDemo: true },
       schema: {
         body: mailAccountInputSchema,
         response: { 200: mailAccountSchema, 422: mailErrorSchema },
@@ -152,7 +152,10 @@ export const mailRoutes: FastifyPluginAsyncZod<MailOptions> = async (
 
   app.delete(
     "/mail/account",
-    { schema: { response: { 204: z.null(), 404: notFoundSchema } } },
+    {
+      config: { blockedInDemo: true },
+      schema: { response: { 204: z.null(), 404: notFoundSchema } },
+    },
     async (request, reply) => {
       const row = await app.db.transaction(async (tx) => {
         await tx.delete(mailMessages).where(eq(mailMessages.userId, request.userId));
@@ -172,7 +175,7 @@ export const mailRoutes: FastifyPluginAsyncZod<MailOptions> = async (
   app.post(
     "/mail/sync",
     {
-      config: { rateLimit: connectionRateLimit },
+      config: { rateLimit: connectionRateLimit, blockedInDemo: true },
       schema: {
         response: { 200: mailSyncResultSchema, 404: notFoundSchema, 422: mailErrorSchema },
       },
@@ -326,6 +329,7 @@ export const mailRoutes: FastifyPluginAsyncZod<MailOptions> = async (
   app.post(
     "/mail/messages/:id/assignment",
     {
+      config: { createsInDemo: "activities" },
       bodyLimit: maxActivityBodyBytes,
       schema: {
         params: idParamsSchema,
@@ -363,7 +367,7 @@ export const mailRoutes: FastifyPluginAsyncZod<MailOptions> = async (
   app.post(
     "/mail/messages/:id/auto-assignment",
     {
-      config: { rateLimit: connectionRateLimit },
+      config: { rateLimit: connectionRateLimit, blockedInDemo: true },
       schema: {
         params: idParamsSchema,
         response: {

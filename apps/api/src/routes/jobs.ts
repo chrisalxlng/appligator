@@ -142,7 +142,10 @@ export const jobRoutes: FastifyPluginAsyncZod = async (app) => {
 
   app.post(
     "/jobs",
-    { schema: { body: jobInputSchema, response: { 201: jobSchema, 409: noActivePhaseSchema } } },
+    {
+      config: { createsInDemo: "jobs" },
+      schema: { body: jobInputSchema, response: { 201: jobSchema, 409: noActivePhaseSchema } },
+    },
     async (request, reply) => {
       const { userId } = request;
       const phaseId = await findActivePhaseId(app.db, userId);

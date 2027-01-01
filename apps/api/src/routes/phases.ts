@@ -139,6 +139,7 @@ export const phaseRoutes: FastifyPluginAsyncZod = async (app) => {
   app.post(
     "/phases",
     {
+      config: { createsInDemo: "phases" },
       schema: {
         body: phaseCreateSchema,
         response: { 201: phaseSchema, 409: activePhaseExistsSchema },
