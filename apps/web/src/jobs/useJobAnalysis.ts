@@ -2,6 +2,7 @@ import type { AiErrorCode, JobExtraction } from "@appligator/shared";
 import { useEffect, useRef, useState } from "react";
 import { useAiApi, useAiSettings } from "../ai/aiQueries.ts";
 import { ApiError } from "../api/apiClient.ts";
+import { useAuth } from "../auth/useAuth.ts";
 import type { ExtractedField } from "../details/detailsForm.ts";
 
 const minPastedLength = 100;
@@ -19,6 +20,7 @@ export type AnalysisError = (typeof analysisErrors)[number] | "failed";
 export type JobAnalysis =
   | { status: "idle" }
   | { status: "analyzing" }
+  | { status: "demoRestricted" }
   | { status: "done"; filledFields: ExtractedField[] }
   | { status: "failed"; error: AnalysisError };
 
@@ -33,6 +35,7 @@ function textLength(html: string) {
 
 export function useJobAnalysis(applyExtraction: (extraction: JobExtraction) => ExtractedField[]) {
   const aiApi = useAiApi();
+  const { user } = useAuth();
   const settings = useAiSettings();
   const [analysis, setAnalysis] = useState<JobAnalysis>({ status: "idle" });
   const abortControllerRef = useRef<AbortController | null>(null);
@@ -58,9 +61,10 @@ export function useJobAnalysis(applyExtraction: (extraction: JobExtraction) => E
   return {
     analysis,
     analyzePaste: (previousDescription: string, description: string) => {
-      const isAiConfigured = Boolean(settings.data);
       const pastedLength = textLength(description) - textLength(previousDescription);
-      if (isAiConfigured && pastedLength >= minPastedLength) void analyze(description);
+      if (pastedLength < minPastedLength) return;
+      if (user.isDemo) setAnalysis({ status: "demoRestricted" });
+      else if (settings.data) void analyze(description);
     },
     retry: (description: string) => void analyze(description),
     dismiss: () => setAnalysis({ status: "idle" }),

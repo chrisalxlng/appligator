@@ -2,6 +2,7 @@ import { activityInputFromMail, type MailMessage } from "@appligator/shared";
 import { Button, ErrorMessage, Hint, useSuccessToast } from "@appligator/ui";
 import { IconSparkles } from "@tabler/icons-react";
 import { useTranslation } from "react-i18next";
+import { useSaveErrorText } from "../demo/useSaveErrorText.ts";
 import { useAssignMailMessage } from "./mailQueries.ts";
 
 interface MailSuggestionHintProps {
@@ -14,6 +15,7 @@ export function MailSuggestionHint({
   suggestion: { application, activityType, ...dates },
 }: MailSuggestionHintProps) {
   const { t } = useTranslation();
+  const saveErrorText = useSaveErrorText();
   const assign = useAssignMailMessage(message.id, application.id);
   const showSuccess = useSuccessToast();
 
@@ -43,7 +45,9 @@ export function MailSuggestionHint({
           </Button>
         }
       />
-      {assign.isError && <ErrorMessage>{t("emails.suggestion.error")}</ErrorMessage>}
+      {assign.isError && (
+        <ErrorMessage>{saveErrorText(assign.error, t("emails.suggestion.error"))}</ErrorMessage>
+      )}
     </>
   );
 }

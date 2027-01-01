@@ -763,6 +763,42 @@ export const en = {
     openMenu: "Open account menu of {{name}}",
     logout: "Log out",
   },
+  demo: {
+    label: "Demo",
+    explain: "Explain demo mode",
+    title: "Welcome to the demo",
+    introduction:
+      "Here you can try out Appligator with sample data. Add jobs, apply for them and keep track of what happens next.",
+    points: {
+      ownData: {
+        title: "Only you can see your changes",
+        description:
+          "They are deleted once you log out or after 24 hours at the latest, and the demo starts over. Files end up in a shared account, so don't upload any personal documents.",
+      },
+      restrictions: {
+        title: "Some features are disabled",
+        description:
+          "Connecting an AI access or your own email inbox requires a real account. The sample data shows you what they make possible.",
+      },
+      limits: {
+        title: "The number of entries is limited",
+        description:
+          "You can have up to {{jobs}} jobs, {{activities}} activities and {{phases}} application phases.",
+      },
+    },
+    start: "Explore demo",
+    restricted: "Disabled in demo mode",
+    restrictions: {
+      aiAccess:
+        "With your own AI access, Appligator fills in jobs automatically and assigns emails to your applications.",
+      mailAccount:
+        "This inbox is an example. Normally you connect your own here, and Appligator retrieves new emails automatically.",
+      jobAnalysis:
+        "With your own AI access, Appligator would now fill in the empty fields based on the job ad.",
+    },
+    limitReached:
+      "You have reached a limit of the demo mode. Delete entries you no longer need or shorten your input.",
+  },
   ai: {
     title: "AI features",
     description:

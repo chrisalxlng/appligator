@@ -3,6 +3,7 @@ import Keycloak from "keycloak-js";
 export interface User {
   name: string;
   email: string;
+  isDemo: boolean;
 }
 
 export interface Auth {
@@ -30,6 +31,7 @@ export async function authenticate(): Promise<Auth> {
     user: {
       name: keycloak.tokenParsed?.name ?? "",
       email: keycloak.tokenParsed?.email ?? "",
+      isDemo: keycloak.tokenParsed?.is_demo === true,
     },
     getToken: async () => {
       try {

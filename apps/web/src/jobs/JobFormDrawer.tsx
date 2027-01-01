@@ -12,6 +12,7 @@ import {
 import { IconPencil, IconPlus } from "@tabler/icons-react";
 import { useEffect, useRef, useState, type FormEvent, type RefObject } from "react";
 import { useTranslation } from "react-i18next";
+import { useSaveErrorText } from "../demo/useSaveErrorText.ts";
 import { DetailsFields } from "../details/DetailsFields.tsx";
 import { NotesField } from "../details/NotesField.tsx";
 import styles from "../details/form.module.css";
@@ -76,6 +77,7 @@ interface JobFormProps {
 function JobForm({ job, firstFieldRef, onSaved }: JobFormProps) {
   const { t } = useTranslation();
   const formatLabels = useFormatLabels();
+  const saveErrorText = useSaveErrorText();
   const save = useSaveJob(job?.id);
   const [values, setValues] = useState(() => toFormValues(job));
   const [errors, setErrors] = useState<JobFormErrors>({});
@@ -165,7 +167,9 @@ function JobForm({ job, firstFieldRef, onSaved }: JobFormProps) {
         onValueChange={setValue("notes")}
         error={errorFor("notes")}
       />
-      {save.isError && <ErrorMessage>{t("jobs.form.saveError")}</ErrorMessage>}
+      {save.isError && (
+        <ErrorMessage>{saveErrorText(save.error, t("jobs.form.saveError"))}</ErrorMessage>
+      )}
       <SubmitButton icon={job ? IconPencil : IconPlus} pending={save.isPending}>
         {t(job ? "jobs.form.update" : "jobs.form.add")}
       </SubmitButton>

@@ -1,6 +1,7 @@
 import { Button, Hint, IconButton, SpinnerCircle } from "@appligator/ui";
 import { IconAlertTriangle, IconSparkles, IconX } from "@tabler/icons-react";
 import { useTranslation } from "react-i18next";
+import { DemoRestrictionHint } from "../demo/DemoRestrictionHint.tsx";
 import styles from "./JobAnalysisStatus.module.css";
 import type { JobAnalysis } from "./useJobAnalysis.ts";
 
@@ -22,6 +23,12 @@ export function JobAnalysisStatus({ analysis, onRetry, onDismiss }: JobAnalysisS
   );
 }
 
+const dismissVariants = {
+  demoRestricted: "infoSecondary",
+  failed: "destructiveSecondary",
+  done: "highlightSecondary",
+} as const;
+
 interface StatusHintProps extends JobAnalysisStatusProps {
   analysis: ActiveAnalysis;
 }
@@ -42,7 +49,7 @@ function StatusHint({ analysis, onRetry, onDismiss }: StatusHintProps) {
 
   const dismissButton = (
     <IconButton
-      variant={analysis.status === "failed" ? "destructiveSecondary" : "highlightSecondary"}
+      variant={dismissVariants[analysis.status]}
       size="small"
       label={t("jobs.analysis.dismiss")}
       onClick={onDismiss}
@@ -50,6 +57,10 @@ function StatusHint({ analysis, onRetry, onDismiss }: StatusHintProps) {
       <IconX size={16} stroke={2.4} aria-hidden />
     </IconButton>
   );
+
+  if (analysis.status === "demoRestricted") {
+    return <DemoRestrictionHint feature="jobAnalysis" dismissButton={dismissButton} />;
+  }
 
   if (analysis.status === "failed") {
     return (

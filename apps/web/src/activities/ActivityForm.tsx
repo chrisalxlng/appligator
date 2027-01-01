@@ -11,6 +11,7 @@ import type { Icon } from "@tabler/icons-react";
 import type { UseMutationResult } from "@tanstack/react-query";
 import { useState, type FormEvent, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
+import { useSaveErrorText } from "../demo/useSaveErrorText.ts";
 import { NotesField } from "../details/NotesField.tsx";
 import formStyles from "../details/form.module.css";
 import { SubmitButton } from "../shortcuts/SubmitButton.tsx";
@@ -49,6 +50,7 @@ export function ActivityForm<Result>({
   secondaryAction,
 }: ActivityFormProps<Result>) {
   const { t } = useTranslation();
+  const saveErrorText = useSaveErrorText();
   const [values, setValues] = useState(() => toActivityFormValues(activity, prefill));
   const [errors, setErrors] = useState<ActivityFormErrors>({});
   const formRef = useFocusFirstError(errors);
@@ -147,7 +149,9 @@ export function ActivityForm<Result>({
           error={addedFiles.error}
           onChange={updateAttachments}
         />
-        {save.isError && <ErrorMessage>{t("activities.form.saveError")}</ErrorMessage>}
+        {save.isError && (
+          <ErrorMessage>{saveErrorText(save.error, t("activities.form.saveError"))}</ErrorMessage>
+        )}
         {secondaryAction ? (
           <div className={formStyles.actions}>
             {secondaryAction}

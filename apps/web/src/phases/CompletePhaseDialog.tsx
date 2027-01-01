@@ -1,6 +1,7 @@
 import type { Phase } from "@appligator/shared";
 import { ConfirmDialog } from "@appligator/ui";
 import { Trans, useTranslation } from "react-i18next";
+import { useSaveErrorText } from "../demo/useSaveErrorText.ts";
 import { useShortcutHints } from "../shortcuts/useShortcutHints.ts";
 import { usePhaseName } from "./usePhaseName.ts";
 
@@ -10,7 +11,7 @@ interface CompletePhaseDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   onConfirm: () => void;
-  mutation: { isPending: boolean; isError: boolean };
+  mutation: { isPending: boolean; error: Error | null };
 }
 
 export function CompletePhaseDialog({
@@ -23,6 +24,7 @@ export function CompletePhaseDialog({
 }: CompletePhaseDialogProps) {
   const { t } = useTranslation();
   const name = usePhaseName()(phase);
+  const saveErrorText = useSaveErrorText();
   const shortcutHints = useShortcutHints();
   const count = phase.pendingApplicationCount;
 
@@ -52,7 +54,7 @@ export function CompletePhaseDialog({
       cancelLabel={t("phases.complete.cancel")}
       onConfirm={onConfirm}
       pending={mutation.isPending}
-      error={mutation.isError ? t("phases.complete.error") : undefined}
+      error={mutation.error ? saveErrorText(mutation.error, t("phases.complete.error")) : undefined}
       confirmShortcutHint={shortcutHints?.submit}
     />
   );

@@ -33,7 +33,15 @@ test("requires a login before the app starts", async () => {
 test("provides the logged in user", async () => {
   const { user } = await authenticate();
 
-  expect(user).toEqual({ name: "Jane Doe", email: "jane@example.com" });
+  expect(user).toEqual({ name: "Jane Doe", email: "jane@example.com", isDemo: false });
+});
+
+test("recognizes the demo user", async () => {
+  keycloak.tokenParsed = { name: "Demo User", email: "demo@example.com", is_demo: true };
+
+  const { user } = await authenticate();
+
+  expect(user.isDemo).toBe(true);
 });
 
 test("logs out and returns to the app", async () => {

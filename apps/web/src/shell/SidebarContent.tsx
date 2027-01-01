@@ -2,6 +2,7 @@ import { Badge } from "@appligator/ui";
 import { Link } from "@tanstack/react-router";
 import { useRef } from "react";
 import { useTranslation } from "react-i18next";
+import { DemoButton } from "../demo/DemoButton.tsx";
 import { usePendingMailCount } from "../mail/mailQueries.ts";
 import { PhasePicker } from "../phases/PhasePicker.tsx";
 import { ActiveIndicator } from "./ActiveIndicator.tsx";
@@ -25,7 +26,10 @@ export function SidebarContent({ onNavigate }: SidebarContentProps) {
 
   return (
     <div className={styles.content}>
-      <Brand onClick={onNavigate} />
+      <div className={styles.header}>
+        <Brand onClick={onNavigate} />
+        <DemoButton />
+      </div>
       <nav ref={navRef} aria-label={t("navigation.label")} className={styles.nav}>
         <ActiveIndicator rect={activeLinkRect} className={styles.indicator} />
         {navigationItems.map(({ to, labelKey, icon: Icon }) => (

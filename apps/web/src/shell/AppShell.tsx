@@ -1,6 +1,7 @@
 import { Outlet, useLocation } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { DemoIntroduction } from "../demo/DemoIntroduction.tsx";
 import { useNewMailNotification } from "../mail/useNewMailNotification.ts";
 import { PhaseSelectionProvider } from "../phases/PhaseSelection.tsx";
 import styles from "./AppShell.module.css";
@@ -60,6 +61,7 @@ function Shell() {
         {t("navigation.skipToContent")}
       </a>
       <RouteAnnouncer />
+      <DemoIntroduction />
       {isDesktop && <Sidebar />}
       <main ref={mainRef} id="main" tabIndex={-1} className={styles.main}>
         <FloatingActionsSlotContext value={floatingActionsSlot}>

@@ -174,7 +174,7 @@ export function createFakeApi(
     ]),
   );
   const requests: RecordedRequest[] = [];
-  const failures = new Map<string, { status: number; pathSuffix: string }>();
+  const failures = new Map<string, { status: number; pathSuffix: string; error?: string }>();
   const holds = new Map<string, Promise<void>>();
 
   function withStatus(job: Job): Job {
@@ -566,7 +566,7 @@ export function createFakeApi(
 
     const failure = failures.get(method);
     if (failure && pathname.endsWith(failure.pathSuffix)) {
-      return new Response(null, { status: failure.status });
+      return json(failure.error ? { error: failure.error } : null, failure.status);
     }
 
     if (pathname.startsWith("/phases")) return handlePhases(method, pathname, searchParams, body);
@@ -586,8 +586,8 @@ export function createFakeApi(
     stashRequests,
     failStashWith: (status: number) => (stashFailure = status),
     requestsWith: (method: string) => requests.filter((request) => request.method === method),
-    failWith: (method: string, status: number, pathSuffix = "") =>
-      failures.set(method, { status, pathSuffix }),
+    failWith: (method: string, status: number, pathSuffix = "", error?: string) =>
+      failures.set(method, { status, pathSuffix, error }),
     failPhases: () => (phasesFail = true),
     recover: () => {
       failures.clear();

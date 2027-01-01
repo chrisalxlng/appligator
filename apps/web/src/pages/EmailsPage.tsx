@@ -1,9 +1,10 @@
 import type { Phase } from "@appligator/shared";
 import { Button, ErrorMessage, LinkButton, useInfoToast } from "@appligator/ui";
-import { IconMail, IconRefresh } from "@tabler/icons-react";
+import { IconLock, IconMail, IconRefresh } from "@tabler/icons-react";
 import { Link, useParams } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
 import { ApiError } from "../api/apiClient.ts";
+import { useAuth } from "../auth/useAuth.ts";
 import { CardList } from "../collection/CardList.tsx";
 import { CollectionPage } from "../collection/CollectionPage.tsx";
 import { StatusFilter } from "../collection/StatusFilter.tsx";
@@ -31,6 +32,7 @@ export function EmailsPage() {
 
 function EmailsOfPhase({ phase }: { phase: Phase }) {
   const { t } = useTranslation();
+  const { user } = useAuth();
   const isActive = phase.completedAt === null;
   const { messageId } = useParams({ strict: false });
   const account = useMailAccount();
@@ -44,6 +46,7 @@ function EmailsOfPhase({ phase }: { phase: Phase }) {
   const showInfo = useInfoToast();
 
   function retrieve() {
+    if (user.isDemo) return showInfo(t("demo.restricted"), IconLock);
     sync.mutate(undefined, {
       onSuccess: ({ newMails }) => {
         if (newMails === 0) showInfo(t("emails.toast.noNewMails"), IconMail);
