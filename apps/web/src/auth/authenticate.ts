@@ -14,12 +14,30 @@ export interface Auth {
 
 const minTokenValiditySeconds = 30;
 
-export async function authenticate(): Promise<Auth> {
-  const keycloak = new Keycloak({
+function createKeycloak() {
+  return new Keycloak({
     url: import.meta.env.VITE_KEYCLOAK_URL,
     realm: import.meta.env.VITE_KEYCLOAK_REALM,
     clientId: import.meta.env.VITE_KEYCLOAK_CLIENT_ID,
   });
+}
+
+/** Returns the login page with the public access data of the demo already filled in. */
+export async function createDemoLoginUrl() {
+  const keycloak = createKeycloak();
+  await keycloak.init({ checkLoginIframe: false });
+  const url = new URL(
+    await keycloak.createLoginUrl({
+      redirectUri: `${window.location.origin}/app`,
+      loginHint: import.meta.env.VITE_DEMO_EMAIL,
+    }),
+  );
+  url.searchParams.set("password", import.meta.env.VITE_DEMO_PASSWORD);
+  return url.href;
+}
+
+export async function authenticate(): Promise<Auth> {
+  const keycloak = createKeycloak();
 
   keycloak.onTokenExpired = () => {
     keycloak.updateToken().catch(() => keycloak.login());

@@ -40,11 +40,14 @@ test("marks the current route as active in the navigation", async () => {
   expect(homeLink).not.toHaveAttribute("data-status");
 });
 
-test("renders the not found page for unknown routes", async () => {
-  renderApp("/does-not-exist");
+test.each([
+  ["/does-not-exist", "/"],
+  ["/app/does-not-exist", "/app"],
+])("renders the not found page for %s", async (path, homePath) => {
+  renderApp(path);
 
   expect(await screen.findByRole("heading", { name: "Page not found" })).toBeInTheDocument();
-  expect(screen.getByRole("link", { name: "Open home page" })).toHaveAttribute("href", "/app");
+  expect(screen.getByRole("link", { name: "Open home page" })).toHaveAttribute("href", homePath);
   expect(document.title).toBe("Page not found • Appligator");
 });
 
@@ -62,13 +65,6 @@ test("renders German texts when the language is German", async () => {
 
   expect(await screen.findByRole("heading", { name: "Stellen" })).toBeInTheDocument();
   expect(document.title).toBe("Stellen • Appligator");
-});
-
-test("opens the home page below /app", async () => {
-  const router = renderApp("/");
-
-  expect(await screen.findByRole("link", { name: "Jobs" })).toBeInTheDocument();
-  expect(router.state.location.pathname).toBe("/app");
 });
 
 test("logs the user in once for all pages of the app", async () => {

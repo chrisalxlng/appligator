@@ -5,13 +5,13 @@ import {
   createRoute,
   createRouter,
   Outlet,
-  redirect,
   type RouterHistory,
 } from "@tanstack/react-router";
 import { createQueryClient } from "./api/queryClient.ts";
 import { ApplicationsIndex } from "./applications/ApplicationsIndex.tsx";
 import type { Auth } from "./auth/authenticate.ts";
 import { JobsIndex } from "./jobs/JobsIndex.tsx";
+import { LandingPage } from "./landing/LandingPage.tsx";
 import { EmailsIndex } from "./mail/EmailsIndex.tsx";
 import { ActivitiesPage } from "./pages/ActivitiesPage.tsx";
 import { ApplicationDetailPage } from "./pages/ApplicationDetailPage.tsx";
@@ -36,12 +36,10 @@ const rootRoute = createRootRouteWithContext<RouterContext>()({
   errorComponent: ErrorPage,
 });
 
-const rootIndexRoute = createRoute({
+const landingRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: "/",
-  beforeLoad: () => {
-    throw redirect({ to: "/app", replace: true });
-  },
+  component: LandingPage,
 });
 
 const appRoute = createRoute({
@@ -126,7 +124,7 @@ const settingsRoute = createRoute({
 });
 
 const routeTree = rootRoute.addChildren([
-  rootIndexRoute,
+  landingRoute,
   appRoute.addChildren([
     homeRoute,
     jobsRoute.addChildren([jobsIndexRoute, jobDetailRoute]),
