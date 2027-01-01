@@ -1,5 +1,4 @@
 import type { Phase } from "@appligator/shared";
-import { Button } from "@appligator/ui";
 import {
   IconBriefcase2,
   IconCheck,
@@ -15,6 +14,7 @@ import { useTranslation } from "react-i18next";
 import { useAiSettings } from "../ai/aiQueries.ts";
 import { useAuth } from "../auth/useAuth.ts";
 import { Section } from "../collection/DetailView.tsx";
+import sectionActionStyles from "../collection/sectionAction.module.css";
 import { useMailAccount } from "../mail/mailQueries.ts";
 import { usePhases } from "../phases/phaseQueries.ts";
 import { createSafeStorage } from "../storage/safeStorage.ts";
@@ -66,9 +66,9 @@ function StepList({ phase, onDismiss }: { phase: Phase; onDismiss: () => void })
       title={t("onboarding.title")}
       headingLevel={2}
       action={
-        <Button variant="surface" onClick={onDismiss}>
+        <button type="button" className={sectionActionStyles.sectionAction} onClick={onDismiss}>
           {t("onboarding.dismiss")}
-        </Button>
+        </button>
       }
     >
       <ol className={styles.steps}>
