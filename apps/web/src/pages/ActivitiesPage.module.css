@@ -1,6 +1,14 @@
 .page {
   width: 100%;
   max-width: calc(720px + 2 * var(--page-padding));
+
+  &:has(.empty) {
+    max-width: none;
+  }
+}
+
+.empty {
+  margin-block: auto;
 }
 
 .list {

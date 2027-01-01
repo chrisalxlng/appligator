@@ -351,6 +351,16 @@ export const de: Translations = {
         upcoming: "Anstehend",
         past: "Vergangen",
       },
+      empty: {
+        upcoming: {
+          title: "Keine anstehenden Aktivitäten",
+          description: "Hier siehst du Termine, Fristen und nächste Schritte deiner Bewerbungen.",
+        },
+        past: {
+          title: "Noch keine Aktivitäten",
+          description: "Hier siehst du, was bei deinen Bewerbungen bereits passiert ist.",
+        },
+      },
       steps: {
         offer: "Rückmeldung: Angebot",
         upcomingInterview: "Termin: Gespräch",
