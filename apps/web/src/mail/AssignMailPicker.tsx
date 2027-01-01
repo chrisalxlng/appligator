@@ -19,19 +19,15 @@ import { ActivityForm } from "../activities/ActivityForm.tsx";
 import { useActivities } from "../activities/activityQueries.ts";
 import { rankActivityTypes } from "../activities/activityRelevance.ts";
 import { ActivityTypePicker } from "../activities/ActivityTypePicker.tsx";
-import { useAiSettings } from "../ai/aiQueries.ts";
 import { useApplicationSearch } from "../applications/applicationQueries.ts";
 import { useApplicationStatus } from "../applications/useApplicationStatus.ts";
+import pickerStyles from "../picker/picker.module.css";
 import { PickerOption } from "../picker/PickerOption.tsx";
 import { PickerPopup } from "../picker/PickerPopup.tsx";
 import { PickerSearchList } from "../picker/PickerSearchList.tsx";
 import { usePickerSearch } from "../picker/usePickerSearch.ts";
 import styles from "./AssignMailPicker.module.css";
-import {
-  useAssignMailMessage,
-  useAssignMailMessageAutomatically,
-  useMailAccount,
-} from "./mailQueries.ts";
+import { useAssignMailMessage, useAssignMailMessageAutomatically } from "./mailQueries.ts";
 
 export function AssignMailPicker({ message }: { message: MailMessage }) {
   const { t } = useTranslation();
@@ -104,9 +100,6 @@ function ApplicationSearch({
 }: ApplicationSearchProps) {
   const { t } = useTranslation();
   const applicationStatus = useApplicationStatus();
-  const { data: account } = useMailAccount();
-  const { data: aiSettings } = useAiSettings();
-  const usesAi = Boolean(account?.aiAssignment && aiSettings);
   const pickerSearch = usePickerSearch();
   const { debouncedSearch } = pickerSearch;
   const applications = useApplicationSearch(debouncedSearch);
@@ -151,16 +144,7 @@ function ApplicationSearch({
         renderItem={(option) =>
           option.kind === "automatic" ? (
             <span className={styles.automatic}>
-              <span className={styles.automaticText}>
-                <PickerOption
-                  title={t("emails.autoAssign.action")}
-                  meta={t(
-                    usesAi
-                      ? "emails.autoAssign.descriptionWithAi"
-                      : "emails.autoAssign.description",
-                  )}
-                />
-              </span>
+              <span className={pickerStyles.action}>{t("emails.autoAssign.action")}</span>
               {assignAutomatically.isPending && <SpinnerCircle size={20} />}
             </span>
           ) : (

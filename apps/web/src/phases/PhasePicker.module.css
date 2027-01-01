@@ -1,9 +1,3 @@
-.add {
-  color: var(--active-text-secondary);
-  font: var(--font-label-m);
-  letter-spacing: var(--tracking-label-m);
-}
-
 .option {
   display: flex;
   align-items: center;
