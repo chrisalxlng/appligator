@@ -8,16 +8,26 @@ import { daysAgo, formatDate, formatTime } from "../details/format.ts";
 import logStyles from "./ActivityLog.module.css";
 import toneStyles from "./ActivityTone.module.css";
 import { activityToneOf } from "./activityTone.ts";
-import { dueTimeOf, toStep } from "./nextStep.ts";
+import { dueTimeOf, toStep, type NextStep } from "./nextStep.ts";
 import styles from "./PhaseActivityList.module.css";
 import { useActivityDateLabel } from "./useActivityDateLabel.ts";
 
-function useDueDateLabel() {
-  const { i18n } = useTranslation();
+// Requested documents can't have a deadline, so there is none to miss.
+const missingDates: Partial<Record<NextStep["kind"], "noAppointment" | "noDeadline">> = {
+  upcomingInterview: "noAppointment",
+  offer: "noDeadline",
+  task: "noDeadline",
+};
 
-  return (activity: PhaseActivity) => {
+function useDueDateLabel() {
+  const { t, i18n } = useTranslation();
+
+  return ({ kind, activity }: NextStep<PhaseActivity>) => {
     const dueTime = dueTimeOf(activity);
-    if (dueTime === null) return null;
+    if (dueTime === null) {
+      const missingDate = missingDates[kind];
+      return missingDate && t(`activities.overview.${missingDate}`);
+    }
     const date = formatDate(new Date(dueTime).toISOString(), i18n.language);
     return activity.appointmentAt
       ? `${date}, ${formatTime(activity.appointmentAt, i18n.language)}`
@@ -39,13 +49,17 @@ export function UpcomingActivityList({ activities }: { activities: PhaseActivity
         const step = toStep(activity);
         if (!step) return null;
 
-        const dueDate = dueDateLabel(activity);
+        const dueDate = dueDateLabel(step);
         const isMissed = step.timing === "overdue" && step.kind !== "pastInterview";
         return (
           <li key={activity.id}>
             <ActivityCard activity={activity} title={t(`activities.overview.steps.${step.kind}`)}>
               {dueDate && (
-                <span className={styles.due}>
+                <span
+                  className={styles.due}
+                  data-undated={step.timing === "undated" || undefined}
+                  data-missed={isMissed || undefined}
+                >
                   {dueDate}
                   {isMissed && <Badge tone="negative">{t("activities.overview.overdue")}</Badge>}
                 </span>

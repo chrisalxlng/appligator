@@ -84,4 +84,13 @@
   align-items: center;
   gap: var(--spacing-1) var(--spacing-2);
   font: var(--font-body-s);
+
+  &[data-undated] {
+    color: var(--text-secondary);
+  }
+
+  /* The badge is higher than the text and would touch the title otherwise. */
+  &[data-missed] {
+    margin-top: var(--spacing-1);
+  }
 }
