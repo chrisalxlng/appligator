@@ -1,8 +1,10 @@
 import { aiLanguages, type AiLanguage, type AiSettings } from "@appligator/shared";
-import { Drawer, ErrorMessage, Field, Select, useSuccessToast } from "@appligator/ui";
+import { ErrorMessage, Field, Select, useSuccessToast } from "@appligator/ui";
 import { IconPencil } from "@tabler/icons-react";
 import { useState, type FormEvent } from "react";
 import { useTranslation } from "react-i18next";
+import { FormDrawer } from "../forms/FormDrawer.tsx";
+import { useUnsavedChanges } from "../forms/useUnsavedChanges.ts";
 import { SubmitButton } from "../shortcuts/SubmitButton.tsx";
 import styles from "../details/form.module.css";
 import { useSaveAiSettings } from "./aiQueries.ts";
@@ -23,14 +25,9 @@ export function AiLanguageDrawer({ settings, open, onOpenChange }: AiLanguageDra
   }
 
   return (
-    <Drawer
-      title={t("ai.language.title")}
-      closeLabel={t("common.close")}
-      open={open}
-      onOpenChange={onOpenChange}
-    >
+    <FormDrawer title={t("ai.language.title")} open={open} onOpenChange={onOpenChange}>
       <AiLanguageForm settings={settings} onSaved={handleSaved} />
-    </Drawer>
+    </FormDrawer>
   );
 }
 
@@ -38,6 +35,7 @@ function AiLanguageForm({ settings, onSaved }: { settings: AiSettings; onSaved: 
   const { t } = useTranslation();
   const save = useSaveAiSettings();
   const [language, setLanguage] = useState<AiLanguage>(settings.language);
+  useUnsavedChanges(language);
 
   function submit(event: FormEvent) {
     event.preventDefault();

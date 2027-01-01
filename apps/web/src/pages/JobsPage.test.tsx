@@ -407,6 +407,14 @@ test("shows that a job does not exist", async () => {
   expect(document.title).toBe("Job not found • Appligator");
 });
 
+test("shows that a job does not exist when its link is mistyped", async () => {
+  const api = createFakeApi([jobFixture]);
+  api.failWith("GET", 400, "/jobs/mistyped");
+  renderApp("/app/jobs/mistyped");
+
+  expect(await screen.findByRole("heading", { name: "Job not found" })).toBeInTheDocument();
+});
+
 test("retries loading the jobs after an error", async () => {
   const api = createFakeApi([jobFixture]);
   api.failWith("GET", 500);

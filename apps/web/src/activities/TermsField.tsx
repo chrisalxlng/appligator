@@ -1,8 +1,10 @@
 import type { ActivityTerms } from "@appligator/shared";
-import { Drawer, Field, Fieldset, IconButton, TextInput, useFocusFirstError } from "@appligator/ui";
+import { Field, Fieldset, IconButton, TextInput, useFocusFirstError } from "@appligator/ui";
 import { IconPencil, IconPlus, IconTrash } from "@tabler/icons-react";
 import { useState, type FormEvent } from "react";
 import { useTranslation } from "react-i18next";
+import { FormDrawer } from "../forms/FormDrawer.tsx";
+import { useUnsavedChanges } from "../forms/useUnsavedChanges.ts";
 import a11y from "../styles/visuallyHidden.module.css";
 import { DetailsFields } from "../details/DetailsFields.tsx";
 import { useDetails } from "../details/DetailsSection.tsx";
@@ -70,14 +72,13 @@ export function TermsField({ terms, onChange }: TermsFieldProps) {
           {t("activities.terms.add")}
         </button>
       )}
-      <Drawer
+      <FormDrawer
         title={t(terms ? "activities.terms.editTitle" : "activities.terms.addTitle")}
-        closeLabel={t("common.close")}
         open={isEditing}
         onOpenChange={setIsEditing}
       >
         <TermsForm terms={terms} onSave={save} />
-      </Drawer>
+      </FormDrawer>
     </Fieldset>
   );
 }
@@ -92,6 +93,7 @@ function TermsForm({ terms, onSave }: TermsFormProps) {
   const [values, setValues] = useState(() => toTermsFormValues(terms));
   const [errors, setErrors] = useState<TermsFormErrors>({});
   const formRef = useFocusFirstError(errors);
+  useUnsavedChanges(values);
 
   function update(changes: Partial<TermsFormValues>) {
     setValues((current) => ({ ...current, ...changes }));

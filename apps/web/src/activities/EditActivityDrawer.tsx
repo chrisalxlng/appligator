@@ -1,8 +1,9 @@
 import type { Activity, Application } from "@appligator/shared";
-import { Button, ConfirmDialog, Drawer, useSuccessToast } from "@appligator/ui";
+import { Button, ConfirmDialog, useSuccessToast } from "@appligator/ui";
 import { IconPencil } from "@tabler/icons-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
+import { FormDrawer } from "../forms/FormDrawer.tsx";
 import { fileIdsOf } from "../attachments/attachments.ts";
 import { useDeleteFiles } from "../attachments/useFileCleanup.ts";
 import { formatDate } from "../details/format.ts";
@@ -52,12 +53,7 @@ export function EditActivityDrawer({
 
   return (
     <>
-      <Drawer
-        title={typeLabel}
-        closeLabel={t("common.close")}
-        open={open}
-        onOpenChange={onOpenChange}
-      >
+      <FormDrawer title={typeLabel} open={open} onOpenChange={onOpenChange}>
         <ActivityForm
           type={activity.type}
           activity={activity}
@@ -81,7 +77,7 @@ export function EditActivityDrawer({
             </Button>
           }
         />
-      </Drawer>
+      </FormDrawer>
       <AdoptTermsDrawer
         application={application}
         activities={activities}

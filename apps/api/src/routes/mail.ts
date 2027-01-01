@@ -34,7 +34,7 @@ import type { ReadNewMail } from "../mail/mailReader.ts";
 import { maxActivityBodyBytes, toActivity } from "./activityRows.ts";
 import { idParamsSchema } from "./idParams.ts";
 import { notFoundSchema } from "./notFound.ts";
-import { afterCursor, cursorCreatedAt, pageQuerySchema, toPage } from "./pagination.ts";
+import { afterCursor, cursorTimestamp, pageQuerySchema, toPage } from "./pagination.ts";
 import { isInCompletedPhase, isMailOfPhase } from "./phaseAccess.ts";
 import { phaseQuerySchema } from "./phaseQuery.ts";
 import { sortByStatus } from "./statusCounts.ts";
@@ -237,7 +237,7 @@ export const mailRoutes: FastifyPluginAsyncZod<MailOptions> = async (
           hasSuggestion: sql<boolean>`${applications.id} is not null`,
           pinned: notPinned,
           createdAt: mailMessages.createdAt,
-          cursorCreatedAt: cursorCreatedAt(messagePageColumns),
+          cursorCreatedAt: cursorTimestamp(messagePageColumns.createdAt),
         })
         .from(mailMessages)
         .leftJoin(

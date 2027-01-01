@@ -129,6 +129,7 @@ function DetailContent<Data extends DetailData>({
   return children(query.data);
 }
 
+// The API rejects an id in a mistyped link as a bad request when it isn't even a UUID.
 function isNotFound(error: Error | null) {
-  return error instanceof ApiError && error.status === 404;
+  return error instanceof ApiError && (error.status === 404 || error.status === 400);
 }

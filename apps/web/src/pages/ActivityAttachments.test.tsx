@@ -49,6 +49,7 @@ const htmlEml = [
   '<p class="MsoNormal">Hallo Christopher,</p><p>&nbsp;</p>',
   '<p>Link zum Meeting: <a href="https://teams.microsoft.com/l/meetup/1">Hier klicken</a></p>',
   '<p>Link Aufgabenstellung: <a href="https://stackblitz.com/edit/challenge">https://stackblitz.com/edit/challenge</a></p>',
+  '<p><a href="https://example.com/newsletter/1">Newsletter abbestellen</a> <a href="https://example.com/unsubscribe?id=1">hier</a></p>',
   '<p>E-Mail: <a href="mailto:j.habegger@optadata-gruppe.de">j.habegger@optadata-gruppe.de</a></p>',
 ].join("\r\n");
 
@@ -65,6 +66,12 @@ function renderAttachments() {
   api.files.set(cvFileId, new Blob(["%PDF"], { type: "application/pdf" }));
   renderApp(`/app/applications/${application.id}`);
   return api;
+}
+
+async function closeAndDiscard(drawer: HTMLElement) {
+  await userEvent.click(within(drawer).getByRole("button", { name: "Close" }));
+  const dialog = await screen.findByRole("alertdialog", { name: "Discard changes?" });
+  await userEvent.click(within(dialog).getByRole("button", { name: "Discard" }));
 }
 
 async function findLog() {
@@ -205,6 +212,22 @@ test("imports an email with its text and links from an .eml file", async () => {
       { kind: "link", url: "https://stackblitz.com/edit/challenge", title: "" },
     ]),
   );
+});
+
+test("returns the focus to the add button after adding an attachment, so the shortcut saves", async () => {
+  const api = renderAttachments();
+  const form = await editSubmission();
+  await chooseAttachment(form, "Link");
+  const drawer = await screen.findByRole("dialog", { name: "Add link" });
+
+  await userEvent.type(within(drawer).getByRole("textbox", { name: "Link" }), "example.com");
+  await userEvent.click(within(drawer).getByRole("button", { name: "Add" }));
+
+  await waitFor(() =>
+    expect(within(form).getByRole("button", { name: "Add attachment" })).toHaveFocus(),
+  );
+  await userEvent.keyboard("{Control>}{Enter}{/Control}");
+  await waitFor(() => expect(api.requestsWith("PUT")).toHaveLength(1));
 });
 
 test("writes the sender of an email in lower case", async () => {
@@ -380,7 +403,7 @@ test("deletes a file chosen in the file drawer when it is closed without adding"
   await chooseFile(drawer, new File(["cv"], "CV.pdf", { type: "application/pdf" }));
   await within(drawer).findByText("CV.pdf");
 
-  await userEvent.click(within(drawer).getByRole("button", { name: "Close" }));
+  await closeAndDiscard(drawer);
 
   await waitFor(() => expect(api.files.size).toBe(1));
 });
@@ -404,7 +427,7 @@ test("deletes uploaded files when the activity is closed without saving", async 
   ]);
   await within(form).findByRole("button", { name: /^CV/ });
 
-  await userEvent.click(within(form).getByRole("button", { name: "Close" }));
+  await closeAndDiscard(form);
 
   await waitFor(() => expect(api.files.size).toBe(1));
   expect(api.files.has(cvFileId)).toBe(true);
@@ -476,7 +499,7 @@ test("deletes a file whose upload finishes after the activity was closed", async
   await within(form).findByText("CV_2026.pdf");
   const upload = api.stashRequests.find(({ method }) => method === "POST")!;
 
-  await userEvent.click(within(form).getByRole("button", { name: "Close" }));
+  await closeAndDiscard(form);
   await waitFor(() =>
     expect(screen.queryByRole("dialog", { name: "Application submitted" })).not.toBeInTheDocument(),
   );

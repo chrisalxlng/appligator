@@ -1,8 +1,10 @@
 import type { Phase } from "@appligator/shared";
-import { Drawer, ErrorMessage, useSuccessToast } from "@appligator/ui";
+import { ErrorMessage, useSuccessToast } from "@appligator/ui";
 import { IconPencil } from "@tabler/icons-react";
 import { useState, type FormEvent } from "react";
 import { useTranslation } from "react-i18next";
+import { FormDrawer } from "../forms/FormDrawer.tsx";
+import { useUnsavedChanges } from "../forms/useUnsavedChanges.ts";
 import styles from "../details/form.module.css";
 import { SubmitButton } from "../shortcuts/SubmitButton.tsx";
 import { PhaseNameField, phaseNameOf } from "./PhaseNameField.tsx";
@@ -24,14 +26,9 @@ export function EditPhaseDrawer({ phase, open, onOpenChange }: EditPhaseDrawerPr
   }
 
   return (
-    <Drawer
-      title={t("phases.editTitle")}
-      closeLabel={t("common.close")}
-      open={open}
-      onOpenChange={onOpenChange}
-    >
+    <FormDrawer title={t("phases.editTitle")} open={open} onOpenChange={onOpenChange}>
       <EditPhaseForm phase={phase} onSaved={handleSaved} />
-    </Drawer>
+    </FormDrawer>
   );
 }
 
@@ -39,6 +36,7 @@ function EditPhaseForm({ phase, onSaved }: { phase: Phase; onSaved: () => void }
   const { t } = useTranslation();
   const save = useSavePhase(phase.id);
   const [name, setName] = useState(phase.name ?? "");
+  useUnsavedChanges(name);
 
   function submit(event: FormEvent) {
     event.preventDefault();

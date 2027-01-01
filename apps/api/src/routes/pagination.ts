@@ -6,10 +6,14 @@ const defaultPageSize = 30;
 const maxPageSize = 100;
 const cursorSeparator = "|";
 
-const cursorSchema = z
+export const cursorPartsSchema = z
   .base64url()
-  .transform((cursor) => Buffer.from(cursor, "base64url").toString().split(cursorSeparator))
-  .pipe(z.tuple([z.enum(["pinned", "unpinned"]), z.iso.datetime({ precision: 6 }), z.uuid()]))
+  .transform((cursor) => Buffer.from(cursor, "base64url").toString().split(cursorSeparator));
+
+export const cursorTimestampSchema = z.iso.datetime({ precision: 6 });
+
+const cursorSchema = cursorPartsSchema
+  .pipe(z.tuple([z.enum(["pinned", "unpinned"]), cursorTimestampSchema, z.uuid()]))
   .transform(([pinned, createdAt, id]) => ({ pinned: pinned === "pinned", createdAt, id }));
 
 export const pageQuerySchema = z.object({
@@ -30,8 +34,8 @@ export function pageOrder({ id, pinned, createdAt }: PageColumns) {
 }
 
 // The cursor keeps the full microsecond precision of Postgres, which a JavaScript Date would lose.
-export function cursorCreatedAt({ createdAt }: PageColumns) {
-  return sql<string>`to_char(${createdAt} at time zone 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.US"Z"')`;
+export function cursorTimestamp(column: PgColumn) {
+  return sql<string>`to_char(${column} at time zone 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.US"Z"')`;
 }
 
 export function afterCursor({ id, pinned, createdAt }: PageColumns, cursor: Cursor | undefined) {
@@ -55,12 +59,17 @@ export function toPage<Row extends PageRow>(rows: Row[], limit: number) {
       ...row,
       createdAt: createdAt.toISOString(),
     })),
-    nextCursor: rows.length > limit && lastRow ? encodeCursor(lastRow) : null,
+    nextCursor:
+      rows.length > limit && lastRow
+        ? encodeCursor([
+            lastRow.pinned ? "pinned" : "unpinned",
+            lastRow.cursorCreatedAt,
+            lastRow.id,
+          ])
+        : null,
   };
 }
 
-function encodeCursor({ pinned, cursorCreatedAt, id }: PageRow) {
-  return Buffer.from(
-    [pinned ? "pinned" : "unpinned", cursorCreatedAt, id].join(cursorSeparator),
-  ).toString("base64url");
+export function encodeCursor(parts: string[]) {
+  return Buffer.from(parts.join(cursorSeparator)).toString("base64url");
 }

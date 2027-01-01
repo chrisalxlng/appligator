@@ -1,9 +1,11 @@
 import type { Phase } from "@appligator/shared";
-import { Drawer, ErrorMessage, useSuccessToast } from "@appligator/ui";
+import { ErrorMessage, useSuccessToast } from "@appligator/ui";
 import { IconPlus } from "@tabler/icons-react";
 import { useNavigate } from "@tanstack/react-router";
 import { useRef, useState, type FormEvent, type RefObject } from "react";
 import { useTranslation } from "react-i18next";
+import { FormDrawer } from "../forms/FormDrawer.tsx";
+import { useUnsavedChanges } from "../forms/useUnsavedChanges.ts";
 import { useSaveErrorText } from "../demo/useSaveErrorText.ts";
 import styles from "../details/form.module.css";
 import { SubmitButton } from "../shortcuts/SubmitButton.tsx";
@@ -36,15 +38,14 @@ export function StartPhaseDrawer({ open, onOpenChange, onStarted }: StartPhaseDr
   }
 
   return (
-    <Drawer
+    <FormDrawer
       title={t("phases.addTitle")}
-      closeLabel={t("common.close")}
       open={open}
       onOpenChange={onOpenChange}
       initialFocus={nameRef}
     >
       <StartPhaseForm nameRef={nameRef} onStarted={handleStarted} />
-    </Drawer>
+    </FormDrawer>
   );
 }
 
@@ -59,6 +60,7 @@ function StartPhaseForm({ nameRef, onStarted }: StartPhaseFormProps) {
   const saveErrorText = useSaveErrorText();
   const startPhase = useStartPhase();
   const [name, setName] = useState("");
+  useUnsavedChanges(name);
   const [startedAt] = useState(() => new Date());
   const [isConfirming, setIsConfirming] = useState(false);
 

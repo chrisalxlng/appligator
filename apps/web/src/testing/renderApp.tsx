@@ -5,6 +5,11 @@ import { createQueryClient } from "../api/queryClient.ts";
 import type { Auth } from "../auth/authenticate.ts";
 import { createAppRouter } from "../router.tsx";
 
+// Loads the lazy routes up front, as importing them during the first test may exceed its timeouts.
+import.meta.glob(["../pages/*Page.tsx", "../shell/AppShell.tsx", "../*/*Index.tsx"], {
+  eager: true,
+});
+
 export const testAuth: Auth = {
   user: { name: "Jane Doe", email: "jane@example.com", isDemo: false },
   getToken: async () => "token",

@@ -12,7 +12,13 @@ import type { Database } from "../db/database.ts";
 import { activities, applications, jobs } from "../db/schema.ts";
 import { idParamsSchema } from "./idParams.ts";
 import { notFoundSchema } from "./notFound.ts";
-import { afterCursor, cursorCreatedAt, pageQuerySchema, toPage } from "./pagination.ts";
+import {
+  cursorPartsSchema,
+  cursorTimestamp,
+  cursorTimestampSchema,
+  encodeCursor,
+  pageQuerySchema,
+} from "./pagination.ts";
 import { requireOwnPhase } from "./phaseAccess.ts";
 
 const timeZoneSchema = z.string().refine((timeZone) => {
@@ -22,6 +28,12 @@ const timeZoneSchema = z.string().refine((timeZone) => {
     return false;
   }
 });
+
+const activityCursorSchema = cursorPartsSchema
+  .pipe(z.tuple([cursorTimestampSchema, cursorTimestampSchema, z.uuid()]))
+  .transform(([occurredAt, createdAt, id]) => ({ occurredAt, createdAt, id }));
+
+const activityPageQuerySchema = pageQuerySchema.extend({ cursor: activityCursorSchema.optional() });
 
 const upcomingQuerySchema = z.object({
   timeZone: timeZoneSchema,
@@ -47,12 +59,13 @@ const activityColumns = {
   },
 };
 
-// Activities can't be pinned, but they share the pages with jobs and applications, which can.
-const pageColumns = {
-  id: activities.id,
-  pinned: sql<boolean>`false`,
-  createdAt: activities.occurredAt,
-};
+// Activities of the same minute are common, so the order they were added in decides between them.
+const latestFirst = [desc(activities.occurredAt), desc(activities.createdAt), desc(activities.id)];
+
+function afterActivity(cursor: z.infer<typeof activityCursorSchema> | undefined) {
+  if (!cursor) return undefined;
+  return sql`(${activities.occurredAt}, ${activities.createdAt}, ${activities.id}) < (${cursor.occurredAt}::timestamptz, ${cursor.createdAt}::timestamptz, ${cursor.id}::uuid)`;
+}
 
 function toPhaseActivity<Row extends { occurredAt: Date; appointmentAt: Date | null }>({
   occurredAt,
@@ -73,7 +86,7 @@ async function loadUpcomingSteps(db: Database, phaseId: string, timeZone: string
     .innerJoin(applications, eq(applications.id, activities.applicationId))
     .innerJoin(jobs, eq(jobs.id, applications.jobId))
     .where(eq(jobs.phaseId, phaseId))
-    .orderBy(desc(activities.occurredAt), desc(activities.createdAt));
+    .orderBy(...latestFirst);
   return upcomingStepsOf(rows.map(toPhaseActivity), timeZone);
 }
 
@@ -83,7 +96,7 @@ export const phaseActivityRoutes: FastifyPluginAsyncZod = async (app) => {
     {
       schema: {
         params: idParamsSchema,
-        querystring: pageQuerySchema,
+        querystring: activityPageQuerySchema,
         response: { 200: phaseActivityPageSchema, 404: notFoundSchema },
       },
       preHandler: requireOwnPhase,
@@ -93,18 +106,25 @@ export const phaseActivityRoutes: FastifyPluginAsyncZod = async (app) => {
       const rows = await app.db
         .select({
           ...activityColumns,
-          ...pageColumns,
-          cursorCreatedAt: cursorCreatedAt(pageColumns),
+          cursorOccurredAt: cursorTimestamp(activities.occurredAt),
+          cursorCreatedAt: cursorTimestamp(activities.createdAt),
         })
         .from(activities)
         .innerJoin(applications, eq(applications.id, activities.applicationId))
         .innerJoin(jobs, eq(jobs.id, applications.jobId))
-        .where(and(eq(jobs.phaseId, request.params.id), afterCursor(pageColumns, cursor)))
-        .orderBy(desc(activities.occurredAt), desc(activities.id))
+        .where(and(eq(jobs.phaseId, request.params.id), afterActivity(cursor)))
+        .orderBy(...latestFirst)
         .limit(limit + 1);
 
-      const { items, nextCursor } = toPage(rows, limit);
-      return { items: items.map(toPhaseActivity), nextCursor };
+      const pageRows = rows.slice(0, limit);
+      const lastRow = pageRows.at(-1);
+      return {
+        items: pageRows.map(toPhaseActivity),
+        nextCursor:
+          rows.length > limit && lastRow
+            ? encodeCursor([lastRow.cursorOccurredAt, lastRow.cursorCreatedAt, lastRow.id])
+            : null,
+      };
     },
   );
 

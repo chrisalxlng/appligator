@@ -17,6 +17,8 @@ function isWebLink(url: string) {
   }
 }
 
+const unsubscribePattern = /unsubscribe|opt-?out|abmelde|abbestell/i;
+
 function linksInHtml(html: string) {
   const anchors = new DOMParser().parseFromString(html, "text/html").querySelectorAll("a[href]");
   return [...anchors].map((anchor) => ({
@@ -34,6 +36,7 @@ function findLinks(html: string | undefined, text: string | undefined): LinkAtta
   const unique = new Map<string, LinkAttachment>();
   for (const { url, title } of links) {
     if (!isWebLink(url) || url.length > jobLimits.linkLength || unique.has(url)) continue;
+    if (unsubscribePattern.test(`${url} ${title}`)) continue;
     const useTitle = title !== url && title.length <= jobLimits.textLength;
     unique.set(url, { kind: "link", url, title: useTitle ? title : "" });
   }

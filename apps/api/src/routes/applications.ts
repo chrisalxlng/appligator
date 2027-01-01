@@ -18,7 +18,7 @@ import { maxActivityBodyBytes, toActivityColumns } from "./activityRows.ts";
 import { reviewTermsOfChangedDetails } from "./detailFills.ts";
 import { idParamsSchema } from "./idParams.ts";
 import { notFoundSchema } from "./notFound.ts";
-import { afterCursor, cursorCreatedAt, pageOrder, pageQuerySchema, toPage } from "./pagination.ts";
+import { afterCursor, cursorTimestamp, pageOrder, pageQuerySchema, toPage } from "./pagination.ts";
 import { findActivePhaseId, inPhase, requireActivePhaseOfApplication } from "./phaseAccess.ts";
 import { phaseQuerySchema } from "./phaseQuery.ts";
 import { fromSalaryColumns, toSalaryColumns } from "./salaryColumns.ts";
@@ -113,7 +113,7 @@ export const applicationRoutes: FastifyPluginAsyncZod = async (app) => {
           isNew: hasUnviewedActivity,
           pinned: applications.pinned,
           createdAt: applications.createdAt,
-          cursorCreatedAt: cursorCreatedAt(applications),
+          cursorCreatedAt: cursorTimestamp(applications.createdAt),
         })
         .from(applications)
         .innerJoin(jobs, eq(jobs.id, applications.jobId))

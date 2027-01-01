@@ -1,6 +1,5 @@
 import { aiProviders, detectLanguage, type AiProvider, type AiSettings } from "@appligator/shared";
 import {
-  Drawer,
   ErrorMessage,
   Field,
   Select,
@@ -11,6 +10,8 @@ import {
 import { IconPencil, IconPlus } from "@tabler/icons-react";
 import { useState, type FormEvent } from "react";
 import { useTranslation } from "react-i18next";
+import { FormDrawer } from "../forms/FormDrawer.tsx";
+import { useUnsavedChanges } from "../forms/useUnsavedChanges.ts";
 import { SubmitButton } from "../shortcuts/SubmitButton.tsx";
 import { accessError } from "./accessError.ts";
 import styles from "../details/form.module.css";
@@ -39,14 +40,13 @@ export function AiAccessDrawer({ settings, open, onOpenChange }: AiAccessDrawerP
   }
 
   return (
-    <Drawer
+    <FormDrawer
       title={t(settings ? "ai.access.editTitle" : "ai.access.addTitle")}
-      closeLabel={t("common.close")}
       open={open}
       onOpenChange={onOpenChange}
     >
       <AiAccessForm settings={settings} onSaved={handleSaved} />
-    </Drawer>
+    </FormDrawer>
   );
 }
 
@@ -62,6 +62,7 @@ function AiAccessForm({ settings, onSaved }: AiAccessFormProps) {
   const [values, setValues] = useState(() => toAiAccessFormValues(settings));
   const [errors, setErrors] = useState<AiAccessFormErrors>({});
   const formRef = useFocusFirstError(errors);
+  useUnsavedChanges(values);
 
   function setValue<Key extends keyof AiAccessFormValues>(key: Key) {
     return (value: AiAccessFormValues[Key]) =>
@@ -98,7 +99,7 @@ function AiAccessForm({ settings, onSaved }: AiAccessFormProps) {
 
   return (
     <form ref={formRef} className={styles.form} onSubmit={submit} noValidate>
-      <Field label={t("ai.access.provider")} error={errorFor("provider")}>
+      <Field required label={t("ai.access.provider")} error={errorFor("provider")}>
         <Select
           items={aiProviders.map((provider) => ({
             value: provider,
@@ -110,6 +111,7 @@ function AiAccessForm({ settings, onSaved }: AiAccessFormProps) {
         />
       </Field>
       <Field
+        required
         label={t("ai.access.model")}
         error={models.isLoadingError ? t("ai.access.modelsLoadError") : errorFor("model")}
       >
@@ -120,7 +122,7 @@ function AiAccessForm({ settings, onSaved }: AiAccessFormProps) {
           placeholder={t(models.isPending ? "ai.access.modelsLoading" : "fields.selectPlaceholder")}
         />
       </Field>
-      <Field label={t("ai.access.apiKey")} error={errorFor("apiKey")}>
+      <Field required={!keepsProvider} label={t("ai.access.apiKey")} error={errorFor("apiKey")}>
         <TextInput
           type="password"
           autoComplete="off"

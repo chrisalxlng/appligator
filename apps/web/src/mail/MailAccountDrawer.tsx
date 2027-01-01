@@ -1,6 +1,5 @@
 import type { MailAccount } from "@appligator/shared";
 import {
-  Drawer,
   ErrorMessage,
   Field,
   Select,
@@ -11,6 +10,8 @@ import {
 import { IconPencil, IconPlus } from "@tabler/icons-react";
 import { useState, type FormEvent } from "react";
 import { useTranslation } from "react-i18next";
+import { FormDrawer } from "../forms/FormDrawer.tsx";
+import { useUnsavedChanges } from "../forms/useUnsavedChanges.ts";
 import formStyles from "../details/form.module.css";
 import styles from "../settings/settingsSection.module.css";
 import { SubmitButton } from "../shortcuts/SubmitButton.tsx";
@@ -40,14 +41,13 @@ export function MailAccountDrawer({ account, open, onOpenChange }: MailAccountDr
   }
 
   return (
-    <Drawer
+    <FormDrawer
       title={t(account ? "mail.account.editTitle" : "mail.account.addTitle")}
-      closeLabel={t("common.close")}
       open={open}
       onOpenChange={onOpenChange}
     >
       <MailAccountForm account={account} onSaved={handleSaved} />
-    </Drawer>
+    </FormDrawer>
   );
 }
 
@@ -62,6 +62,7 @@ function MailAccountForm({ account, onSaved }: MailAccountFormProps) {
   const [values, setValues] = useState(() => toMailAccountFormValues(account));
   const [errors, setErrors] = useState<MailAccountFormErrors>({});
   const formRef = useFocusFirstError(errors);
+  useUnsavedChanges(values);
 
   function setValue<Key extends keyof MailAccountFormValues>(key: Key) {
     return (value: MailAccountFormValues[Key]) =>
@@ -89,7 +90,7 @@ function MailAccountForm({ account, onSaved }: MailAccountFormProps) {
   return (
     <form ref={formRef} className={formStyles.form} onSubmit={submit} noValidate>
       <p className={styles.description}>{t("mail.account.privacyHint")}</p>
-      <Field label={t("mail.account.provider")} error={errorFor("provider")}>
+      <Field required label={t("mail.account.provider")} error={errorFor("provider")}>
         <Select
           items={providerItems}
           value={values.provider}
@@ -105,7 +106,7 @@ function MailAccountForm({ account, onSaved }: MailAccountFormProps) {
         </p>
       )}
       {values.provider === "other" && (
-        <Field label={t("mail.account.host")} error={errorFor("host")}>
+        <Field required label={t("mail.account.host")} error={errorFor("host")}>
           <TextInput
             autoComplete="off"
             spellCheck={false}
@@ -115,7 +116,7 @@ function MailAccountForm({ account, onSaved }: MailAccountFormProps) {
           />
         </Field>
       )}
-      <Field label={t("mail.account.username")} error={errorFor("username")}>
+      <Field required label={t("mail.account.username")} error={errorFor("username")}>
         <TextInput
           name="username"
           autoComplete="username"
@@ -125,7 +126,7 @@ function MailAccountForm({ account, onSaved }: MailAccountFormProps) {
           onValueChange={setValue("username")}
         />
       </Field>
-      <Field label={t("mail.account.password")} error={errorFor("password")}>
+      <Field required label={t("mail.account.password")} error={errorFor("password")}>
         <TextInput
           type="password"
           name="password"

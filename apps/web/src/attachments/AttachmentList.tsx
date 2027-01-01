@@ -1,16 +1,9 @@
 import { activityLimits, type Attachment } from "@appligator/shared";
-import {
-  Drawer,
-  ErrorMessage,
-  Fieldset,
-  IconButton,
-  Menu,
-  MenuItem,
-  SpinnerCircle,
-} from "@appligator/ui";
+import { ErrorMessage, Fieldset, IconButton, Menu, MenuItem, SpinnerCircle } from "@appligator/ui";
 import { IconFile, IconMail, IconPlus, IconTrash, IconWorld } from "@tabler/icons-react";
 import { useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { FormDrawer } from "../forms/FormDrawer.tsx";
 import a11y from "../styles/visuallyHidden.module.css";
 import listStyles from "../details/list.module.css";
 import { EmailForm } from "./EmailForm.tsx";
@@ -37,6 +30,7 @@ export function AttachmentList({ attachments, uploads, error, onChange }: Attach
     index: null,
   });
   const inputRef = useRef<HTMLInputElement>(null);
+  const addButtonRef = useRef<HTMLButtonElement>(null);
   const editedAttachment = drawer.index === null ? undefined : attachments[drawer.index];
   const remaining = activityLimits.attachments - attachments.length - uploads.length;
 
@@ -133,6 +127,7 @@ export function AttachmentList({ attachments, uploads, error, onChange }: Attach
         <Menu
           trigger={
             <button
+              ref={addButtonRef}
               type="button"
               className={listStyles.addButton}
               aria-label={t("attachments.addTitle")}
@@ -167,15 +162,15 @@ export function AttachmentList({ attachments, uploads, error, onChange }: Attach
           {t(`attachments.errors.${error}`, { count: activityLimits.attachments })}
         </ErrorMessage>
       )}
-      <Drawer
+      <FormDrawer
         title={t(`attachments.${drawer.kind}.${editedAttachment ? "editTitle" : "addTitle"}`)}
-        closeLabel={t("common.close")}
         open={drawer.open}
         onOpenChange={(open) => setDrawer((current) => ({ ...current, open }))}
         initialFocus={inputRef}
+        finalFocus={drawer.index === null ? addButtonRef : undefined}
       >
         {form()}
-      </Drawer>
+      </FormDrawer>
     </Fieldset>
   );
 }

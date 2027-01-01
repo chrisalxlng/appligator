@@ -1,8 +1,10 @@
 import { jobLimits } from "@appligator/shared";
-import { Drawer, Field, Fieldset, IconButton, TextInput, useFocusFirstError } from "@appligator/ui";
+import { Field, Fieldset, IconButton, TextInput, useFocusFirstError } from "@appligator/ui";
 import { IconPencil, IconPlus, IconTrash } from "@tabler/icons-react";
 import { useRef, useState, type FormEvent, type RefObject } from "react";
 import { useTranslation } from "react-i18next";
+import { FormDrawer } from "../forms/FormDrawer.tsx";
+import { useUnsavedChanges } from "../forms/useUnsavedChanges.ts";
 import { SubmitButton } from "../shortcuts/SubmitButton.tsx";
 import a11y from "../styles/visuallyHidden.module.css";
 import formStyles from "./form.module.css";
@@ -72,11 +74,10 @@ export function TextList({ kind, legend, items, onChange }: TextListProps) {
           {t("textList.add")}
         </button>
       )}
-      <Drawer
+      <FormDrawer
         title={t(
           drawer.index === null ? `textList.${kind}.addTitle` : `textList.${kind}.editTitle`,
         )}
-        closeLabel={t("common.close")}
         open={drawer.open}
         onOpenChange={(open) => setDrawer((current) => ({ ...current, open }))}
         initialFocus={inputRef}
@@ -88,7 +89,7 @@ export function TextList({ kind, legend, items, onChange }: TextListProps) {
           isEditing={drawer.index !== null}
           onSave={save}
         />
-      </Drawer>
+      </FormDrawer>
     </Fieldset>
   );
 }
@@ -113,6 +114,7 @@ function TextForm({ kind, inputRef, initialValue, isEditing, onSave }: TextFormP
   const [value, setValue] = useState(initialValue);
   const [error, setError] = useState<TextError>();
   const formRef = useFocusFirstError({ error });
+  useUnsavedChanges(value);
 
   function submit(event: FormEvent) {
     event.preventDefault();
@@ -124,7 +126,11 @@ function TextForm({ kind, inputRef, initialValue, isEditing, onSave }: TextFormP
 
   return (
     <form ref={formRef} className={formStyles.form} onSubmit={submit} noValidate>
-      <Field label={t(`textList.${kind}.label`)} error={error && t(`textList.${kind}.${error}`)}>
+      <Field
+        required
+        label={t(`textList.${kind}.label`)}
+        error={error && t(`textList.${kind}.${error}`)}
+      >
         <TextInput ref={inputRef} value={value} onValueChange={setValue} />
       </Field>
       <SubmitButton icon={isEditing ? IconPencil : IconPlus}>

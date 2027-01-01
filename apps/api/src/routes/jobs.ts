@@ -19,7 +19,7 @@ import { notFoundSchema } from "./notFound.ts";
 import { findActivePhaseId, inPhase, requireActivePhaseOfJob } from "./phaseAccess.ts";
 import { phaseQuerySchema } from "./phaseQuery.ts";
 import { matchesSearch } from "./search.ts";
-import { afterCursor, cursorCreatedAt, pageOrder, pageQuerySchema, toPage } from "./pagination.ts";
+import { afterCursor, cursorTimestamp, pageOrder, pageQuerySchema, toPage } from "./pagination.ts";
 import { fromSalaryColumns, toSalaryColumns } from "./salaryColumns.ts";
 import { sortByStatus } from "./statusCounts.ts";
 
@@ -87,7 +87,7 @@ export const jobRoutes: FastifyPluginAsyncZod = async (app) => {
           isNew: sql<boolean>`${jobs.viewedAt} is null`,
           pinned: jobs.pinned,
           createdAt: jobs.createdAt,
-          cursorCreatedAt: cursorCreatedAt(jobs),
+          cursorCreatedAt: cursorTimestamp(jobs.createdAt),
         })
         .from(jobs)
         .leftJoin(applications, eq(applications.jobId, jobs.id))

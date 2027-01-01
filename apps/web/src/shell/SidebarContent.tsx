@@ -1,8 +1,7 @@
 import { Badge } from "@appligator/ui";
 import { Link } from "@tanstack/react-router";
-import { useRef } from "react";
+import { useRef, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
-import { DemoButton } from "../demo/DemoButton.tsx";
 import { usePendingMailCount } from "../mail/mailQueries.ts";
 import { PhasePicker } from "../phases/PhasePicker.tsx";
 import { ActiveIndicator } from "./ActiveIndicator.tsx";
@@ -14,10 +13,11 @@ import { useActiveLinkRect } from "./useActiveLinkRect.ts";
 import { UserMenu } from "./UserMenu.tsx";
 
 interface SidebarContentProps {
+  headerAction?: ReactNode;
   onNavigate?: () => void;
 }
 
-export function SidebarContent({ onNavigate }: SidebarContentProps) {
+export function SidebarContent({ headerAction, onNavigate }: SidebarContentProps) {
   const { t } = useTranslation();
   const navRef = useRef<HTMLElement>(null);
   const navigationItems = useNavigationItems();
@@ -28,7 +28,7 @@ export function SidebarContent({ onNavigate }: SidebarContentProps) {
     <div className={styles.content}>
       <div className={styles.header}>
         <Brand onClick={onNavigate} />
-        <DemoButton />
+        {headerAction}
       </div>
       <nav ref={navRef} aria-label={t("navigation.label")} className={styles.nav}>
         <ActiveIndicator rect={activeLinkRect} className={styles.indicator} />

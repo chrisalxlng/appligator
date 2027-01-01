@@ -3,6 +3,7 @@ import { Button, ErrorMessage, Field, Fieldset, TextInput } from "@appligator/ui
 import { IconPencil, IconPlus } from "@tabler/icons-react";
 import { useEffect, useRef, useState, type FormEvent, type RefObject } from "react";
 import { useTranslation } from "react-i18next";
+import { useUnsavedChanges } from "../forms/useUnsavedChanges.ts";
 import formStyles from "../details/form.module.css";
 import listStyles from "../details/list.module.css";
 import { SubmitButton } from "../shortcuts/SubmitButton.tsx";
@@ -30,6 +31,7 @@ export function FileForm({ titleRef, attachment, onSave }: FileFormProps) {
   const [isUploading, setIsUploading] = useState(false);
   const [error, setError] = useState<AttachmentError | "titleTooLong">();
   const fileInputRef = useRef<HTMLInputElement>(null);
+  useUnsavedChanges([file, title, isUploading]);
   const uploadedFileIds = useRef<string[]>([]);
   const savedFileId = useRef<string | null>(null);
   const deleteFilesRef = useRef(deleteFiles);

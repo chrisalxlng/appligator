@@ -3,6 +3,7 @@ import { Field, TextInput, useFocusFirstError } from "@appligator/ui";
 import { IconPencil, IconPlus } from "@tabler/icons-react";
 import { useState, type FormEvent, type RefObject } from "react";
 import { useTranslation } from "react-i18next";
+import { useUnsavedChanges } from "../forms/useUnsavedChanges.ts";
 import formStyles from "../details/form.module.css";
 import { parseLink } from "../details/parseLink.ts";
 import { SubmitButton } from "../shortcuts/SubmitButton.tsx";
@@ -20,6 +21,7 @@ export function LinkForm({ inputRef, attachment, onSave }: LinkFormProps) {
   const [title, setTitle] = useState(attachment?.title ?? "");
   const [errors, setErrors] = useState<{ url?: string; title?: string }>({});
   const formRef = useFocusFirstError(errors);
+  useUnsavedChanges([url, title]);
 
   function submit(event: FormEvent) {
     event.preventDefault();
@@ -38,7 +40,7 @@ export function LinkForm({ inputRef, attachment, onSave }: LinkFormProps) {
 
   return (
     <form ref={formRef} className={formStyles.form} onSubmit={submit} noValidate>
-      <Field label={t("attachments.link.url")} error={errors.url}>
+      <Field required label={t("attachments.link.url")} error={errors.url}>
         <TextInput ref={inputRef} type="url" value={url} onValueChange={setUrl} />
       </Field>
       <Field label={t("attachments.link.title")} error={errors.title}>
