@@ -10,6 +10,7 @@ import {
 import { useTranslation } from "react-i18next";
 import styles from "./CardList.module.css";
 import { EndTrigger } from "./EndTrigger.tsx";
+import sectionActionStyles from "./sectionAction.module.css";
 import { useCreatedLabel } from "./useCreatedLabel.ts";
 import a11y from "../styles/visuallyHidden.module.css";
 
@@ -147,7 +148,7 @@ export function CardList<Item extends CardItem>({
             action={
               <button
                 type="button"
-                className={styles.sectionToggle}
+                className={`${sectionActionStyles.sectionAction} ${styles.sectionToggle}`}
                 aria-label={t(pinnedCollapsed ? "common.showPinned" : "common.hidePinned")}
                 aria-expanded={!pinnedCollapsed}
                 aria-controls={pinnedCollapsed ? undefined : pinnedListId}

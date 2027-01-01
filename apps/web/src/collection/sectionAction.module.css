@@ -1,0 +1,27 @@
+.sectionAction {
+  flex-shrink: 0;
+  padding: var(--spacing-0-5) var(--spacing-2);
+  border: none;
+  border-radius: var(--radius-full);
+  background: none;
+  color: var(--active-text-secondary);
+  font: var(--font-label-s);
+  letter-spacing: var(--tracking-label-s);
+  text-decoration: none;
+  cursor: pointer;
+
+  @media (hover: hover) {
+    &:hover {
+      background: var(--surface-hover);
+    }
+  }
+
+  &:active {
+    background: var(--surface-press);
+  }
+
+  &:focus-visible {
+    outline: var(--focus-ring-width) solid var(--active-separator);
+    outline-offset: var(--focus-ring-offset);
+  }
+}

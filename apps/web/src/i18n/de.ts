@@ -737,6 +737,29 @@ export const de: Translations = {
   shortcuts: {
     submit: "Strg+Enter",
   },
+  onboarding: {
+    title: "Erste Schritte",
+    dismiss: "Ausblenden",
+    done: "(erledigt)",
+    steps: {
+      ai: {
+        title: "KI-Zugang hinzufügen",
+        description: "Optional: Die KI füllt die Details deiner Stellen für dich aus.",
+      },
+      job: {
+        title: "Stelle hinzufügen",
+        description: "Sammle Stellen, die dich interessieren.",
+      },
+      application: {
+        title: "Bewerben",
+        description: "Wähle eine Stelle und verfolge ab jetzt jeden Schritt.",
+      },
+      mail: {
+        title: "Postfach-Zugang hinzufügen",
+        description: "Optional: Ordne Antworten direkt deinen Bewerbungen zu.",
+      },
+    },
+  },
   phases: {
     since: "seit {{date}}",
     activePhase: "Aktive Bewerbungsphase",
@@ -759,7 +782,7 @@ export const de: Translations = {
       description: "Prüfe deine Verbindung und versuche es erneut.",
     },
     empty: {
-      title: "Noch keine Bewerbungsphase",
+      title: "Willkommen bei Appligator",
       description:
         "Starte deine Jobsuche mit einer Bewerbungsphase. Sie bündelt alle Stellen und Bewerbungen.",
     },

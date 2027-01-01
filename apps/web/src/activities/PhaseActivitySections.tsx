@@ -3,6 +3,7 @@ import { Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Section } from "../collection/DetailView.tsx";
+import sectionActionStyles from "../collection/sectionAction.module.css";
 import { ActivitiesLoader } from "./ActivitiesLoader.tsx";
 import { PastActivityList, UpcomingActivityList } from "./PhaseActivityList.tsx";
 import {
@@ -32,7 +33,7 @@ function ShowAllLink({ show, section }: { show: ActivityKind; section: string })
       to="/app/activities"
       search={{ show }}
       aria-label={`${section}: ${label}`}
-      className={styles.showAll}
+      className={sectionActionStyles.sectionAction}
     >
       {label}
     </Link>

@@ -725,6 +725,29 @@ export const en = {
   shortcuts: {
     submit: "Ctrl+Enter",
   },
+  onboarding: {
+    title: "First steps",
+    dismiss: "Hide",
+    done: "(done)",
+    steps: {
+      ai: {
+        title: "Add AI access",
+        description: "Optional: The AI fills in the details of your jobs for you.",
+      },
+      job: {
+        title: "Add job",
+        description: "Collect jobs you are interested in.",
+      },
+      application: {
+        title: "Apply",
+        description: "Choose a job and keep track of every step from now on.",
+      },
+      mail: {
+        title: "Add inbox access",
+        description: "Optional: Assign replies directly to your applications.",
+      },
+    },
+  },
   phases: {
     since: "since {{date}}",
     activePhase: "Active application phase",
@@ -747,7 +770,7 @@ export const en = {
       description: "Check your connection and try again.",
     },
     empty: {
-      title: "No application phase yet",
+      title: "Welcome to Appligator",
       description:
         "Start your job search with an application phase. It holds all jobs and applications.",
     },
