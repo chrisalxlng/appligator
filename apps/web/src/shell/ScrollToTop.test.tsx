@@ -45,7 +45,7 @@ const scrollToTopButton = () => screen.queryByRole("button", { name: "Scroll to 
 test.each(["mobile", "tablet"] as const)(
   "offers to scroll back to the top only after two screen heights on %s",
   async (viewport) => {
-    renderApp(`/jobs/${jobFixture.id}`, { viewport });
+    renderApp(`/app/jobs/${jobFixture.id}`, { viewport });
     await screen.findByRole("article");
     forgetRouterScrolling();
 
@@ -66,7 +66,7 @@ test("scrolls smoothly unless motion is reduced", async () => {
   vi.spyOn(window, "matchMedia").mockImplementation((query) =>
     query.includes("reduced-motion") ? ({ matches: false } as MediaQueryList) : matchMedia(query),
   );
-  renderApp("/jobs", { viewport: "mobile" });
+  renderApp("/app/jobs", { viewport: "mobile" });
   await screen.findByRole("link", { name: /Lead Developer Frontend/ });
   forgetRouterScrolling();
 
@@ -77,7 +77,7 @@ test("scrolls smoothly unless motion is reduced", async () => {
 });
 
 test("scrolls the list and the opened job on their own on wide screens", async () => {
-  renderApp(`/jobs/${jobFixture.id}`, { viewport: "desktop" });
+  renderApp(`/app/jobs/${jobFixture.id}`, { viewport: "desktop" });
   const detail = (await screen.findByRole("article")).parentElement!;
   const list = screen
     .getByRole("heading", { level: 1, name: "Jobs" })

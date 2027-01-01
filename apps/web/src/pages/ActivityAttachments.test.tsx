@@ -63,7 +63,7 @@ function dropFiles(target: HTMLElement, files: File[]) {
 function renderAttachments() {
   const api = createFakeApi([jobFixture], [application], { [application.id]: [submission] });
   api.files.set(cvFileId, new Blob(["%PDF"], { type: "application/pdf" }));
-  renderApp(`/applications/${application.id}`);
+  renderApp(`/app/applications/${application.id}`);
   return api;
 }
 
@@ -431,7 +431,7 @@ test("downloads an SVG file instead of opening it with the origin of the app", a
   const open = vi.spyOn(window, "open");
   const click = vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(() => {});
   URL.createObjectURL = vi.fn(() => "blob:logo");
-  renderApp(`/applications/${application.id}`);
+  renderApp(`/app/applications/${application.id}`);
   const log = await findLog();
 
   await userEvent.click(await within(log).findByRole("button", { name: /^logo/ }));

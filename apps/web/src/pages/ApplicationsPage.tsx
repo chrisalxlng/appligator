@@ -62,7 +62,7 @@ function ApplicationsOfPhase({ phase }: { phase: Phase }) {
           newHint={t("applications.newActivity")}
           renderLink={(application, props) => (
             <Link
-              to="/applications/$applicationId"
+              to="/app/applications/$applicationId"
               params={{ applicationId: application.id }}
               {...props}
             />

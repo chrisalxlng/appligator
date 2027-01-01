@@ -27,7 +27,7 @@ import { SettingsPage } from "./pages/SettingsPage.tsx";
 import { AppShell } from "./shell/AppShell.tsx";
 
 interface RouterContext {
-  authentication: Promise<Auth>;
+  authenticate: () => Promise<Auth>;
 }
 
 const rootRoute = createRootRouteWithContext<RouterContext>()({
@@ -36,21 +36,29 @@ const rootRoute = createRootRouteWithContext<RouterContext>()({
   errorComponent: ErrorPage,
 });
 
-const shellRoute = createRoute({
+const rootIndexRoute = createRoute({
   getParentRoute: () => rootRoute,
-  id: "shell",
-  beforeLoad: async ({ context }) => ({ auth: await context.authentication }),
+  path: "/",
+  beforeLoad: () => {
+    throw redirect({ to: "/app", replace: true });
+  },
+});
+
+const appRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "/app",
+  beforeLoad: async ({ context }) => ({ auth: await context.authenticate() }),
   component: AppShell,
 });
 
 const homeRoute = createRoute({
-  getParentRoute: () => shellRoute,
+  getParentRoute: () => appRoute,
   path: "/",
   component: HomePage,
 });
 
 const jobsRoute = createRoute({
-  getParentRoute: () => shellRoute,
+  getParentRoute: () => appRoute,
   path: "/jobs",
   component: JobsPage,
 });
@@ -68,7 +76,7 @@ const jobDetailRoute = createRoute({
 });
 
 const applicationsRoute = createRoute({
-  getParentRoute: () => shellRoute,
+  getParentRoute: () => appRoute,
   path: "/applications",
   component: ApplicationsPage,
 });
@@ -86,7 +94,7 @@ const applicationDetailRoute = createRoute({
 });
 
 const emailsRoute = createRoute({
-  getParentRoute: () => shellRoute,
+  getParentRoute: () => appRoute,
   path: "/emails",
   component: EmailsPage,
 });
@@ -104,7 +112,7 @@ const emailDetailRoute = createRoute({
 });
 
 const activitiesRoute = createRoute({
-  getParentRoute: () => shellRoute,
+  getParentRoute: () => appRoute,
   path: "/activities",
   validateSearch: ({ show }: Record<string, unknown>): { show?: "upcoming" | "past" } =>
     show === "upcoming" || show === "past" ? { show } : {},
@@ -112,29 +120,20 @@ const activitiesRoute = createRoute({
 });
 
 const settingsRoute = createRoute({
-  getParentRoute: () => shellRoute,
+  getParentRoute: () => appRoute,
   path: "/settings",
   component: SettingsPage,
 });
 
-// The settings used to be part of the profile page, which may still be bookmarked.
-const profileRoute = createRoute({
-  getParentRoute: () => shellRoute,
-  path: "/profile",
-  beforeLoad: () => {
-    throw redirect({ to: "/settings", replace: true });
-  },
-});
-
 const routeTree = rootRoute.addChildren([
-  shellRoute.addChildren([
+  rootIndexRoute,
+  appRoute.addChildren([
     homeRoute,
     jobsRoute.addChildren([jobsIndexRoute, jobDetailRoute]),
     applicationsRoute.addChildren([applicationsIndexRoute, applicationDetailRoute]),
     emailsRoute.addChildren([emailsIndexRoute, emailDetailRoute]),
     activitiesRoute,
     settingsRoute,
-    profileRoute,
   ]),
 ]);
 
@@ -144,13 +143,15 @@ interface AppRouterOptions {
 }
 
 export function createAppRouter(
-  authentication: Promise<Auth>,
+  authenticate: () => Promise<Auth>,
   { history, queryClient = createQueryClient() }: AppRouterOptions = {},
 ) {
+  let authentication: Promise<Auth> | undefined;
+
   return createRouter({
     routeTree,
     history,
-    context: { authentication },
+    context: { authenticate: () => (authentication ??= authenticate()) },
     Wrap: ({ children }) => (
       <QueryClientProvider client={queryClient}>
         <ToastProvider>{children}</ToastProvider>

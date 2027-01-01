@@ -6,7 +6,7 @@ import { createRoot } from "react-dom/client";
 import { authenticate } from "./auth/authenticate.ts";
 import { createAppRouter } from "./router.tsx";
 
-const router = createAppRouter(authenticate());
+const router = createAppRouter(authenticate);
 
 declare module "@tanstack/react-router" {
   interface Register {

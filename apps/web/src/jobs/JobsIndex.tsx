@@ -10,5 +10,5 @@ export function JobsIndex() {
   const firstJobId = firstVisibleId(useJobs(useSelectedPhase()!.id).data ?? [], pinnedCollapsed);
 
   if (!isWide || !firstJobId) return null;
-  return <Navigate to="/jobs/$jobId" params={{ jobId: firstJobId }} replace />;
+  return <Navigate to="/app/jobs/$jobId" params={{ jobId: firstJobId }} replace />;
 }

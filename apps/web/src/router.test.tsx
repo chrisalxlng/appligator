@@ -22,18 +22,16 @@ afterEach(async () => {
   vi.restoreAllMocks();
 });
 
-function renderAt(path: string, authentication = Promise.resolve(testAuth)) {
-  renderApp(path, { authentication });
-}
+const failingAuthentication = () => Promise.reject(new Error("Keycloak unavailable"));
 
 test("renders the page for the current route", async () => {
-  renderAt("/jobs");
+  renderApp("/app/jobs");
 
   expect(await screen.findByRole("heading", { name: "Jobs" })).toBeInTheDocument();
 });
 
 test("marks the current route as active in the navigation", async () => {
-  renderAt("/applications");
+  renderApp("/app/applications");
 
   const [sidebarLink] = await screen.findAllByRole("link", { name: "Applications" });
   const [homeLink] = screen.getAllByRole("link", { name: "Home" });
@@ -43,38 +41,49 @@ test("marks the current route as active in the navigation", async () => {
 });
 
 test("renders the not found page for unknown routes", async () => {
-  renderAt("/does-not-exist");
+  renderApp("/does-not-exist");
 
   expect(await screen.findByRole("heading", { name: "Page not found" })).toBeInTheDocument();
-  expect(screen.getByRole("link", { name: "Open home page" })).toHaveAttribute("href", "/");
+  expect(screen.getByRole("link", { name: "Open home page" })).toHaveAttribute("href", "/app");
   expect(document.title).toBe("Page not found • Appligator");
 });
 
 test("links the app logo to the home page", async () => {
-  renderAt("/settings");
+  renderApp("/app/settings");
 
   const [logoLink] = await screen.findAllByRole("link", { name: "Open Appligator home page" });
 
-  expect(logoLink).toHaveAttribute("href", "/");
+  expect(logoLink).toHaveAttribute("href", "/app");
 });
 
 test("renders German texts when the language is German", async () => {
   await i18n.changeLanguage("de");
-  renderAt("/jobs");
+  renderApp("/app/jobs");
 
   expect(await screen.findByRole("heading", { name: "Stellen" })).toBeInTheDocument();
   expect(document.title).toBe("Stellen • Appligator");
 });
 
-test("opens the settings under the address of the former profile page", async () => {
-  renderAt("/profile");
+test("opens the home page below /app", async () => {
+  const router = renderApp("/");
+
+  expect(await screen.findByRole("link", { name: "Jobs" })).toBeInTheDocument();
+  expect(router.state.location.pathname).toBe("/app");
+});
+
+test("logs the user in once for all pages of the app", async () => {
+  const authenticate = vi.fn(() => Promise.resolve(testAuth));
+  const router = renderApp("/app/jobs", { authenticate });
+  await screen.findByRole("heading", { name: "Jobs" });
+
+  await router.navigate({ to: "/app/settings" });
 
   expect(await screen.findByRole("heading", { level: 1, name: "Settings" })).toBeInTheDocument();
-  expect(document.title).toBe("Settings • Appligator");
+  expect(authenticate).toHaveBeenCalledOnce();
 });
 
 test("shows the logged in user in the sidebar and logs them out", async () => {
-  renderAt("/jobs");
+  renderApp("/app/jobs");
 
   const account = await screen.findByRole("button", { name: "Open account menu of Jane Doe" });
   expect(account).toHaveTextContent("Jane Doejane@example.com");
@@ -86,7 +95,7 @@ test("shows the logged in user in the sidebar and logs them out", async () => {
 
 test("shows the error page when the authentication fails", async () => {
   vi.spyOn(console, "error").mockImplementation(() => {});
-  renderAt("/jobs", Promise.reject(new Error("Keycloak unavailable")));
+  renderApp("/app/jobs", { authenticate: failingAuthentication });
 
   expect(await screen.findByRole("heading", { name: "Something went wrong" })).toBeInTheDocument();
   expect(screen.queryByRole("navigation")).not.toBeInTheDocument();
@@ -98,7 +107,7 @@ test("shows the error page when a page fails to render", async () => {
   vi.mocked(JobsPage).mockImplementation(() => {
     throw new Error("Render failed");
   });
-  renderAt("/jobs");
+  renderApp("/app/jobs");
 
   expect(await screen.findByRole("heading", { name: "Something went wrong" })).toBeInTheDocument();
   expect(screen.queryByRole("navigation")).not.toBeInTheDocument();
@@ -108,7 +117,7 @@ test("reloads the app from the error page", async () => {
   vi.spyOn(console, "error").mockImplementation(() => {});
   const reload = vi.fn();
   vi.spyOn(window, "location", "get").mockReturnValue({ reload } as unknown as Location);
-  renderAt("/jobs", Promise.reject(new Error("Keycloak unavailable")));
+  renderApp("/app/jobs", { authenticate: failingAuthentication });
 
   await userEvent.click(await screen.findByRole("button", { name: "Reload page" }));
 

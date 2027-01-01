@@ -27,7 +27,7 @@ function pauseScrolling() {
 }
 
 async function renderHomePage(viewport: "mobile" | "desktop") {
-  renderApp("/", { viewport });
+  renderApp("/app", { viewport });
   await screen.findByRole("heading", { level: 1, name: "Home" });
   vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
   return document.querySelector<HTMLElement>("[style*='--bars-hidden']");

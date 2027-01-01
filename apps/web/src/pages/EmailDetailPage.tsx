@@ -7,7 +7,7 @@ import { useMailMessage } from "../mail/mailQueries.ts";
 export function EmailDetailPage() {
   const { t } = useTranslation();
   const navigate = useNavigate();
-  const { messageId } = useParams({ from: "/shell/emails/$messageId" });
+  const { messageId } = useParams({ from: "/app/emails/$messageId" });
 
   return (
     <DetailPage
@@ -18,8 +18,8 @@ export function EmailDetailPage() {
         loadError: t("emails.detailLoadError", { returnObjects: true }),
       }}
       query={useMailMessage(messageId)}
-      onClose={() => void navigate({ to: "/emails" })}
-      backLink={<Link to="/emails" />}
+      onClose={() => void navigate({ to: "/app/emails" })}
+      backLink={<Link to="/app/emails" />}
     >
       {(message) => <MailMessageDetail message={message} />}
     </DetailPage>

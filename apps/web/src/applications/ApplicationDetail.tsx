@@ -39,7 +39,9 @@ export function ApplicationDetail({ application }: { application: Application })
             )}
           </Property>
           <Property icon={IconBriefcase2} label={t("applications.properties.job")}>
-            <LinkChip render={<Link to="/jobs/$jobId" params={{ jobId: application.job.id }} />}>
+            <LinkChip
+              render={<Link to="/app/jobs/$jobId" params={{ jobId: application.job.id }} />}
+            >
               {application.job.position}
             </LinkChip>
           </Property>

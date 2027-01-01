@@ -57,7 +57,7 @@ async function selectPhase(name: RegExp) {
 
 test("shows the active phase on the home page", async () => {
   createApi();
-  renderApp("/");
+  renderApp("/app");
 
   expect(await screen.findByRole("heading", { level: 1, name: "October 2026" })).toBeVisible();
   const main = screen.getByRole("main");
@@ -69,7 +69,7 @@ test("shows the active phase on the home page", async () => {
 
 test("shows an archived phase with its period and without actions", async () => {
   createApi();
-  renderApp("/");
+  renderApp("/app");
 
   await selectPhase(/^Berlin/);
 
@@ -85,7 +85,7 @@ test("selects a phase even if the browser blocks its storage", async () => {
   vi.spyOn(Storage.prototype, "getItem").mockImplementation(block);
   vi.spyOn(Storage.prototype, "setItem").mockImplementation(block);
   createApi();
-  renderApp("/");
+  renderApp("/app");
 
   await selectPhase(/^Berlin/);
 
@@ -94,7 +94,7 @@ test("selects a phase even if the browser blocks its storage", async () => {
 
 test("filters the phases and marks the active and the selected one", async () => {
   createApi();
-  renderApp("/");
+  renderApp("/app");
   const picker = await openPicker();
 
   expect(within(picker).getByRole("option", { name: /October 2026/ })).toHaveTextContent(
@@ -108,7 +108,7 @@ test("filters the phases and marks the active and the selected one", async () =>
 
 test("lists the jobs and applications of the selected phase without actions", async () => {
   createApi();
-  const router = renderApp("/jobs", { viewport: "tablet" });
+  const router = renderApp("/app/jobs", { viewport: "tablet" });
   await screen.findByRole("link", { name: /Lead Developer Frontend/ });
 
   await selectPhase(/^Berlin/);
@@ -117,25 +117,25 @@ test("lists the jobs and applications of the selected phase without actions", as
   expect(screen.queryByRole("link", { name: /Lead Developer Frontend/ })).toBeNull();
   expect(screen.queryByRole("button", { name: "Add" })).toBeNull();
 
-  await router.navigate({ to: "/applications" });
+  await router.navigate({ to: "/app/applications" });
   expect(await screen.findByRole("link", { name: /Archived Developer/ })).toBeInTheDocument();
   expect(screen.queryByRole("button", { name: "Apply" })).toBeNull();
 });
 
 test("leaves the opened job when selecting another phase", async () => {
   createApi();
-  const router = renderApp(`/jobs/${jobFixture.id}`, { viewport: "tablet" });
+  const router = renderApp(`/app/jobs/${jobFixture.id}`, { viewport: "tablet" });
   await screen.findByRole("article");
 
   await selectPhase(/^Berlin/);
 
-  await waitFor(() => expect(router.state.location.pathname).toBe("/jobs"));
+  await waitFor(() => expect(router.state.location.pathname).toBe("/app/jobs"));
   expect(await screen.findByRole("link", { name: /Archived Developer/ })).toBeInTheDocument();
 });
 
 test.each([
-  ["/jobs", jobFixture.id, archivedJob.id],
-  ["/applications", activeApplication.id, archivedApplication.id],
+  ["/app/jobs", jobFixture.id, archivedJob.id],
+  ["/app/applications", activeApplication.id, archivedApplication.id],
 ])("opens the first item of the selected phase in %s on wide screens", async (path, id, nextId) => {
   createApi();
   const router = renderApp(path);
@@ -160,7 +160,7 @@ test("selects the phase of an opened application, which can't be changed once ar
     { [archivedApplication.id]: [activityWith({ type: "noResponse" })] },
     [phaseWith(), archivedPhase],
   );
-  renderApp(`/applications/${archivedApplication.id}`);
+  renderApp(`/app/applications/${archivedApplication.id}`);
 
   expect(
     await screen.findByRole("button", { name: "Select application phase, currently Berlin" }),
@@ -172,7 +172,7 @@ test("selects the phase of an opened application, which can't be changed once ar
 
 test("offers only the application of an archived job", async () => {
   createApi();
-  renderApp(`/jobs/${archivedJob.id}`);
+  renderApp(`/app/jobs/${archivedJob.id}`);
   const article = await screen.findByRole("article");
 
   await waitFor(() => expect(within(article).queryAllByRole("button")).toEqual([]));
@@ -192,7 +192,7 @@ test("doesn't offer to unassign an email of an archived application", async () =
       },
     },
   ]);
-  renderApp(`/emails/${mailMessageFixture.id}`);
+  renderApp(`/app/emails/${mailMessageFixture.id}`);
   const article = await screen.findByRole("article");
 
   await waitFor(() => expect(within(article).queryAllByRole("button")).toEqual([]));
@@ -200,7 +200,7 @@ test("doesn't offer to unassign an email of an archived application", async () =
 
 test("completes the active phase after a confirmation", async () => {
   const api = createApi();
-  renderApp("/");
+  renderApp("/app");
 
   await userEvent.click(await screen.findByRole("button", { name: "Complete" }));
   const dialog = await screen.findByRole("alertdialog");
@@ -218,7 +218,7 @@ test("completes the active phase after a confirmation", async () => {
 test("keeps the dialog open when completing fails", async () => {
   const api = createApi();
   api.failWith("POST", 500);
-  renderApp("/");
+  renderApp("/app");
 
   await userEvent.click(await screen.findByRole("button", { name: "Complete" }));
   const dialog = await screen.findByRole("alertdialog");
@@ -229,7 +229,7 @@ test("keeps the dialog open when completing fails", async () => {
 
 test("starts a new phase only after confirming the completion of the active one", async () => {
   const api = createApi();
-  renderApp("/jobs");
+  renderApp("/app/jobs");
 
   await userEvent.click(
     within(await openPicker()).getByRole("option", { name: "Add application phase" }),
@@ -252,7 +252,7 @@ test("starts a new phase only after confirming the completion of the active one"
 
 test("offers to start the first phase", async () => {
   const api = createFakeApi([], [], {}, []);
-  renderApp("/jobs");
+  renderApp("/app/jobs");
 
   await userEvent.click(await screen.findByRole("button", { name: "Add application phase" }));
   const drawer = await screen.findByRole("dialog", { name: "Add application phase" });
@@ -264,7 +264,7 @@ test("offers to start the first phase", async () => {
 
 test("renames the active phase", async () => {
   const api = createApi();
-  renderApp("/");
+  renderApp("/app");
 
   await userEvent.click(await screen.findByRole("button", { name: "Show more actions" }));
   await userEvent.click(await screen.findByRole("menuitem", { name: "Edit" }));
@@ -279,7 +279,7 @@ test("renames the active phase", async () => {
 test("offers to retry when the phases can't be loaded", async () => {
   const api = createApi();
   api.failPhases();
-  renderApp("/jobs");
+  renderApp("/app/jobs");
 
   expect(await screen.findByText("The application phases could not be loaded")).toBeVisible();
   api.recover();
@@ -303,7 +303,7 @@ const archivedMail = {
 test("shows only the emails of the selected phase", async () => {
   createApi();
   createFakeMailApi(mailAccountFixture, [mailMessageFixture, archivedMail]);
-  const router = renderApp("/emails");
+  const router = renderApp("/app/emails");
 
   expect(await screen.findByRole("link", { name: /^Einladung/ })).toBeVisible();
   expect(screen.queryByRole("link", { name: /^Archived mail/ })).toBeNull();
@@ -314,20 +314,25 @@ test("shows only the emails of the selected phase", async () => {
   expect(await screen.findByRole("link", { name: /^Archived mail/ })).toBeVisible();
   expect(screen.queryByRole("link", { name: /^Einladung/ })).toBeNull();
   expect(screen.queryByRole("button", { name: "Retrieve" })).toBeNull();
-  await waitFor(() => expect(router.state.location.pathname).toBe(`/emails/${archivedMail.id}`));
+  await waitFor(() =>
+    expect(router.state.location.pathname).toBe(`/app/emails/${archivedMail.id}`),
+  );
   expect(screen.getByRole("link", { name: /^Emails/ })).toHaveTextContent("Emails1");
 });
 
 test("selects the phase of an opened email", async () => {
   createApi();
   createFakeMailApi(mailAccountFixture, [mailMessageFixture, archivedMail]);
-  const router = renderApp(`/emails/${archivedMail.id}`);
+  const router = renderApp(`/app/emails/${archivedMail.id}`);
 
   expect(
     await screen.findByRole("button", { name: "Select application phase, currently Berlin" }),
   ).toBeVisible();
 
-  await router.navigate({ to: "/emails/$messageId", params: { messageId: mailMessageFixture.id } });
+  await router.navigate({
+    to: "/app/emails/$messageId",
+    params: { messageId: mailMessageFixture.id },
+  });
 
   expect(
     await screen.findByRole("button", { name: /^Select application phase, currently October/ }),
@@ -337,7 +342,7 @@ test("selects the phase of an opened email", async () => {
 test("hides unassigned emails and their number without an active phase", async () => {
   createApi([archivedPhase]);
   const api = createFakeMailApi(mailAccountFixture, [mailMessageFixture]);
-  renderApp("/emails");
+  renderApp("/app/emails");
 
   expect(await screen.findByRole("heading", { name: "No emails" })).toBeVisible();
   await waitFor(() =>

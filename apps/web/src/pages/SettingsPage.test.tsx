@@ -37,7 +37,7 @@ async function openEditDrawer() {
 
 test("offers to add an AI access when none is configured", async () => {
   createFakeAiApi();
-  renderApp("/settings");
+  renderApp("/app/settings");
 
   const section = await aiSection();
 
@@ -48,7 +48,7 @@ test("offers to add an AI access when none is configured", async () => {
 
 test("shows the configured AI access and language", async () => {
   createFakeAiApi(aiSettingsFixture);
-  renderApp("/settings");
+  renderApp("/app/settings");
 
   const section = await aiSection();
 
@@ -61,7 +61,7 @@ test("shows the configured AI access and language", async () => {
 
 test("adds an AI access with the UI language", async () => {
   const api = createFakeAiApi();
-  renderApp("/settings");
+  renderApp("/app/settings");
 
   const drawer = await openAddDrawer();
   await choose(drawer, "Provider", "Anthropic");
@@ -84,7 +84,7 @@ test("adds an AI access with the UI language", async () => {
 
 test("validates the AI access before saving", async () => {
   const api = createFakeAiApi();
-  renderApp("/settings");
+  renderApp("/app/settings");
 
   const drawer = await openAddDrawer();
   await userEvent.click(within(drawer).getByRole("button", { name: "Add" }));
@@ -97,7 +97,7 @@ test("validates the AI access before saving", async () => {
 
 test("offers only the models of the selected provider and resets the model on change", async () => {
   createFakeAiApi();
-  renderApp("/settings");
+  renderApp("/app/settings");
 
   const drawer = await openAddDrawer();
   await choose(drawer, "Provider", "OpenAI");
@@ -115,7 +115,7 @@ test("offers only the models of the selected provider and resets the model on ch
 test("shows why the provider rejected the AI access", async () => {
   const api = createFakeAiApi();
   api.failWith("PUT /ai/settings", 422, "accessRejected");
-  renderApp("/settings");
+  renderApp("/app/settings");
 
   const drawer = await openAddDrawer();
   await choose(drawer, "Provider", "OpenAI");
@@ -131,7 +131,7 @@ test("shows why the provider rejected the AI access", async () => {
 test("asks for the key again when the stored one is no longer usable", async () => {
   const api = createFakeAiApi(aiSettingsFixture);
   api.failWith("PUT /ai/settings", 422, "apiKeyRequired");
-  renderApp("/settings");
+  renderApp("/app/settings");
 
   const drawer = await openEditDrawer();
   await choose(drawer, "Model", "gpt-6-sol");
@@ -142,7 +142,7 @@ test("asks for the key again when the stored one is no longer usable", async () 
 
 test("edits the model while keeping the stored key", async () => {
   const api = createFakeAiApi(aiSettingsFixture);
-  renderApp("/settings");
+  renderApp("/app/settings");
 
   const drawer = await openEditDrawer();
   expect(within(drawer).getByLabelText("Key")).toHaveValue("");
@@ -160,7 +160,7 @@ test("edits the model while keeping the stored key", async () => {
 
 test("requires a new key when changing the provider", async () => {
   const api = createFakeAiApi(aiSettingsFixture);
-  renderApp("/settings");
+  renderApp("/app/settings");
 
   const drawer = await openEditDrawer();
   await choose(drawer, "Provider", "Mistral");
@@ -173,7 +173,7 @@ test("requires a new key when changing the provider", async () => {
 
 test("changes the AI language", async () => {
   const api = createFakeAiApi(aiSettingsFixture);
-  renderApp("/settings");
+  renderApp("/app/settings");
 
   await userEvent.click(await screen.findByRole("button", { name: /^German/ }));
   const drawer = await screen.findByRole("dialog", { name: "Edit AI language" });
@@ -193,7 +193,7 @@ test("changes the AI language", async () => {
 test("checks the connection of the stored AI access", async () => {
   const api = createFakeAiApi(aiSettingsFixture);
   const release = api.holdResponses("POST /ai/settings/verification");
-  renderApp("/settings");
+  renderApp("/app/settings");
 
   const check = await screen.findByRole("button", { name: "Check connection" });
   await userEvent.click(check);
@@ -214,7 +214,7 @@ test.each([
 ])("shows why checking the connection failed with %s", async (error, message) => {
   const api = createFakeAiApi(aiSettingsFixture);
   api.failWith("POST /ai/settings/verification", error ? 422 : 500, error);
-  renderApp("/settings");
+  renderApp("/app/settings");
 
   await userEvent.click(await screen.findByRole("button", { name: "Check connection" }));
 
@@ -224,7 +224,7 @@ test.each([
 test("clears a failed connection check once the AI access is updated", async () => {
   const api = createFakeAiApi(aiSettingsFixture);
   api.failWith("POST /ai/settings/verification", 422, "accessRejected");
-  renderApp("/settings");
+  renderApp("/app/settings");
   await userEvent.click(await screen.findByRole("button", { name: "Check connection" }));
   await screen.findByRole("alert");
 
@@ -238,7 +238,7 @@ test("clears a failed connection check once the AI access is updated", async () 
 
 test("deletes the AI access after confirmation", async () => {
   createFakeAiApi(aiSettingsFixture);
-  renderApp("/settings");
+  renderApp("/app/settings");
 
   await userEvent.click(await screen.findByRole("button", { name: "Delete AI access" }));
   const dialog = await screen.findByRole("alertdialog", { name: "Delete AI access?" });
@@ -253,7 +253,7 @@ test("deletes the AI access after confirmation", async () => {
 test("offers to retry when the AI settings cannot be loaded", async () => {
   const api = createFakeAiApi(aiSettingsFixture);
   api.failWith("GET /ai/settings", 500);
-  renderApp("/settings");
+  renderApp("/app/settings");
 
   const section = await aiSection();
   const loadError = await within(section).findByRole("alert");
@@ -271,7 +271,7 @@ test("offers to retry when the AI settings cannot be loaded", async () => {
 test("names the AI languages in the UI language", async () => {
   await i18n.changeLanguage("de");
   createFakeAiApi(aiSettingsFixture);
-  renderApp("/settings");
+  renderApp("/app/settings");
 
   await userEvent.click(await screen.findByRole("button", { name: /^Deutsch/ }));
   const drawer = await screen.findByRole("dialog", { name: "KI-Sprache bearbeiten" });
@@ -284,7 +284,7 @@ test("names the AI languages in the UI language", async () => {
 test("shows the AI section in German", async () => {
   await i18n.changeLanguage("de");
   createFakeAiApi(aiSettingsFixture);
-  renderApp("/settings");
+  renderApp("/app/settings");
 
   const section = await screen.findByRole("region", { name: "KI-Funktionen" });
 

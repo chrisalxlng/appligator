@@ -63,7 +63,7 @@ async function openEditDrawer() {
 
 test("shows an empty state with an add button when there are no jobs", async () => {
   createFakeApi();
-  renderApp("/jobs");
+  renderApp("/app/jobs");
 
   expect(await screen.findByRole("heading", { name: "No jobs yet" })).toBeInTheDocument();
   expect(screen.getByText("Add your first job.")).toBeInTheDocument();
@@ -72,7 +72,7 @@ test("shows an empty state with an add button when there are no jobs", async () 
 
 test("lists the jobs with their creation day", async () => {
   createFakeApi([jobFixture, olderJob]);
-  renderApp("/jobs");
+  renderApp("/app/jobs");
 
   const [newest, older] = await screen.findAllByRole("link", { name: /Developer/ });
 
@@ -84,7 +84,7 @@ test("lists the jobs with their creation day", async () => {
 test("marks new jobs until they are opened", async () => {
   const newJob = jobWith({ isNew: true });
   const api = createFakeApi([newJob, olderJob]);
-  renderApp("/jobs", { viewport: "mobile" });
+  renderApp("/app/jobs", { viewport: "mobile" });
 
   const card = await screen.findByRole("link", { name: /Lead Developer Frontend/ });
   expect(card).toHaveTextContent("NewLead Developer Frontend");
@@ -106,7 +106,7 @@ test("marks new jobs until they are opened", async () => {
 
 test("explains the new indicator in a tooltip without adding a tab stop", async () => {
   createFakeApi([jobWith({ isNew: true }), olderJob]);
-  renderApp("/jobs", { viewport: "mobile" });
+  renderApp("/app/jobs", { viewport: "mobile" });
 
   const card = await screen.findByRole("link", { name: /Lead Developer Frontend/ });
   await userEvent.hover(within(card).getByText("New"));
@@ -117,7 +117,7 @@ test("explains the new indicator in a tooltip without adding a tab stop", async 
 
 test("does not mark a job as viewed again", async () => {
   const api = createFakeApi([jobFixture]);
-  renderApp(`/jobs/${jobFixture.id}`);
+  renderApp(`/app/jobs/${jobFixture.id}`);
 
   await screen.findByRole("article");
 
@@ -134,7 +134,7 @@ const findPositionLinks = () => screen.findAllByRole("link", { name: /^Position 
 
 test("loads more jobs when scrolling to the end of the list", async () => {
   const api = createFakeApi(manyJobs(fakePageSize + 5));
-  renderApp("/jobs", { viewport: "mobile" });
+  renderApp("/app/jobs", { viewport: "mobile" });
 
   expect(await findPositionLinks()).toHaveLength(fakePageSize);
 
@@ -151,7 +151,7 @@ test("loads more jobs when scrolling to the end of the list", async () => {
 
 test("retries loading more jobs after an error", async () => {
   const api = createFakeApi(manyJobs(fakePageSize + 1));
-  renderApp("/jobs", { viewport: "mobile" });
+  renderApp("/app/jobs", { viewport: "mobile" });
   await findPositionLinks();
 
   api.failWith("GET", 500);
@@ -178,7 +178,7 @@ async function tabIntoJobList() {
 
 test("makes the job list a single tab stop that is navigated with arrow keys", async () => {
   createFakeApi(manyJobs(3));
-  renderApp("/jobs", { viewport: "tablet" });
+  renderApp("/app/jobs", { viewport: "tablet" });
   const [first, second, third] = await findPositionLinks();
 
   await tabIntoJobList();
@@ -202,7 +202,7 @@ test("makes the job list a single tab stop that is navigated with arrow keys", a
 test("enters the job list at the opened job", async () => {
   const [first, opened] = manyJobs(2);
   createFakeApi([first!, opened!]);
-  renderApp(`/jobs/${opened!.id}`);
+  renderApp(`/app/jobs/${opened!.id}`);
   await screen.findByRole("article");
 
   await tabIntoJobList();
@@ -212,12 +212,12 @@ test("enters the job list at the opened job", async () => {
 
 test("opens the first job on desktop", async () => {
   createFakeApi([jobFixture, olderJob]);
-  const router = renderApp("/jobs");
+  const router = renderApp("/app/jobs");
 
   expect(
     await screen.findByRole("heading", { level: 2, name: "Lead Developer Frontend" }),
   ).toBeInTheDocument();
-  expect(router.state.location.pathname).toBe(`/jobs/${jobFixture.id}`);
+  expect(router.state.location.pathname).toBe(`/app/jobs/${jobFixture.id}`);
   expect(screen.getByRole("link", { name: /Lead Developer Frontend/ })).toHaveAttribute(
     "data-status",
     "active",
@@ -226,7 +226,7 @@ test("opens the first job on desktop", async () => {
 
 test("loads the jobs only once when opening the first job", async () => {
   const api = createFakeApi([jobFixture, olderJob]);
-  renderApp("/jobs");
+  renderApp("/app/jobs");
 
   await screen.findByRole("heading", { level: 2, name: "Lead Developer Frontend" });
 
@@ -235,19 +235,19 @@ test("loads the jobs only once when opening the first job", async () => {
 
 test("shows the list and an opened job one at a time on medium screens", async () => {
   createFakeApi([jobFixture]);
-  const router = renderApp("/jobs", { viewport: "tablet" });
+  const router = renderApp("/app/jobs", { viewport: "tablet" });
 
   await userEvent.click(await screen.findByRole("link", { name: /Lead Developer Frontend/ }));
 
   expect(await screen.findByRole("article")).toBeInTheDocument();
   expect(screen.getByRole("button", { name: "Edit" }).querySelector("svg")).toBeNull();
   await userEvent.click(screen.getByRole("button", { name: "Close" }));
-  await waitFor(() => expect(router.state.location.pathname).toBe("/jobs"));
+  await waitFor(() => expect(router.state.location.pathname).toBe("/app/jobs"));
 });
 
 test("moves editing into the actions menu on small screens", async () => {
   createFakeApi([jobFixture]);
-  renderApp(`/jobs/${jobFixture.id}`, { viewport: "mobile" });
+  renderApp(`/app/jobs/${jobFixture.id}`, { viewport: "mobile" });
   await screen.findByRole("article");
 
   expect(screen.queryByRole("button", { name: "Edit" })).not.toBeInTheDocument();
@@ -261,7 +261,7 @@ test.each(["mobile", "tablet", "desktop"] as const)(
   "shows the position and company in a compact header once the title scrolled away on %s",
   async (viewport) => {
     createFakeApi([jobFixture]);
-    renderApp(`/jobs/${jobFixture.id}`, { viewport });
+    renderApp(`/app/jobs/${jobFixture.id}`, { viewport });
     const detail = await screen.findByRole("article");
     expect(screen.queryByText(jobFixture.position, { selector: "p" })).not.toBeInTheDocument();
 
@@ -281,7 +281,7 @@ test.each(["mobile", "tablet", "desktop"] as const)(
 
 test("shows a spinner while the jobs take long to load", async () => {
   createFakeApi().holdResponses("GET");
-  renderApp("/jobs");
+  renderApp("/app/jobs");
 
   expect(screen.queryByRole("status")).not.toBeInTheDocument();
   expect(await screen.findByRole("status")).toHaveTextContent("Loading jobs …");
@@ -289,7 +289,7 @@ test("shows a spinner while the jobs take long to load", async () => {
 
 test("shows the details of a job", async () => {
   createFakeApi([jobFixture]);
-  renderApp(`/jobs/${jobFixture.id}`);
+  renderApp(`/app/jobs/${jobFixture.id}`);
 
   const detail = await screen.findByRole("article");
   const property = (name: string) =>
@@ -348,7 +348,7 @@ test("shows the details of a job", async () => {
 
 test("marks missing details as not specified", async () => {
   createFakeApi([olderJob]);
-  renderApp(`/jobs/${olderJob.id}`);
+  renderApp(`/app/jobs/${olderJob.id}`);
 
   const detail = await screen.findByRole("article");
 
@@ -384,7 +384,7 @@ test.each([
       employeeCount: 1,
     });
     createFakeApi([job]);
-    renderApp(`/jobs/${job.id}`);
+    renderApp(`/app/jobs/${job.id}`);
 
     const detail = await screen.findByRole("article");
     const property = (name: string) =>
@@ -400,17 +400,17 @@ test.each([
 
 test("shows that a job does not exist", async () => {
   createFakeApi([jobFixture]);
-  renderApp("/jobs/00000000-0000-4000-8000-000000000000");
+  renderApp("/app/jobs/00000000-0000-4000-8000-000000000000");
 
   expect(await screen.findByRole("heading", { name: "Job not found" })).toBeInTheDocument();
-  expect(screen.getByRole("link", { name: "Show all jobs" })).toHaveAttribute("href", "/jobs");
+  expect(screen.getByRole("link", { name: "Show all jobs" })).toHaveAttribute("href", "/app/jobs");
   expect(document.title).toBe("Job not found • Appligator");
 });
 
 test("retries loading the jobs after an error", async () => {
   const api = createFakeApi([jobFixture]);
   api.failWith("GET", 500);
-  renderApp("/jobs");
+  renderApp("/app/jobs");
 
   const alert = await screen.findByRole("alert");
   expect(within(alert).getByRole("heading", { name: "Jobs could not be loaded" })).toBeVisible();
@@ -423,7 +423,7 @@ test("retries loading the jobs after an error", async () => {
 
 test("shows the list on mobile and closes an opened job", async () => {
   createFakeApi([jobFixture]);
-  const router = renderApp("/jobs", { viewport: "mobile" });
+  const router = renderApp("/app/jobs", { viewport: "mobile" });
 
   await userEvent.click(await screen.findByRole("link", { name: /Lead Developer Frontend/ }));
   expect(await screen.findByRole("article")).toBeInTheDocument();
@@ -431,14 +431,14 @@ test("shows the list on mobile and closes an opened job", async () => {
 
   await userEvent.click(screen.getByRole("button", { name: "Close" }));
 
-  await waitFor(() => expect(router.state.location.pathname).toBe("/jobs"));
+  await waitFor(() => expect(router.state.location.pathname).toBe("/app/jobs"));
   expect(screen.queryByRole("article")).not.toBeInTheDocument();
   expect(document.title).toBe("Jobs • Appligator");
 });
 
 test("adds a job and opens it", async () => {
   const api = createFakeApi();
-  const router = renderApp("/jobs");
+  const router = renderApp("/app/jobs");
   const drawer = await openAddDrawer();
 
   await userEvent.type(within(drawer).getByRole("textbox", { name: "Link" }), "stepstone.de/1");
@@ -461,7 +461,7 @@ test("adds a job and opens it", async () => {
     workModel: "remote",
     salary: null,
   });
-  expect(router.state.location.pathname).toMatch(/^\/jobs\/[\w-]+$/);
+  expect(router.state.location.pathname).toMatch(/^\/app\/jobs\/[\w-]+$/);
   await waitFor(() =>
     expect(screen.queryByRole("dialog", { name: "Add job" })).not.toBeInTheDocument(),
   );
@@ -470,7 +470,7 @@ test("adds a job and opens it", async () => {
 
 test("enters a salary range", async () => {
   const api = createFakeApi();
-  renderApp("/jobs");
+  renderApp("/app/jobs");
   const drawer = await openAddDrawer();
 
   await userEvent.type(within(drawer).getByRole("textbox", { name: "Company" }), "Initech");
@@ -495,7 +495,7 @@ test("enters a salary range", async () => {
 
 test("enters the details of a job", async () => {
   const api = createFakeApi();
-  renderApp("/jobs");
+  renderApp("/app/jobs");
   const drawer = await openAddDrawer();
   const textbox = (name: string) => within(drawer).getByRole("textbox", { name });
   async function choose(combobox: string, option: string) {
@@ -539,7 +539,7 @@ test("enters the details of a job", async () => {
 
 test("requires the duration of a fixed-term contract", async () => {
   const api = createFakeApi();
-  renderApp("/jobs");
+  renderApp("/app/jobs");
   const drawer = await openAddDrawer();
 
   await userEvent.type(within(drawer).getByRole("textbox", { name: "Company" }), "Initech");
@@ -554,7 +554,7 @@ test("requires the duration of a fixed-term contract", async () => {
 
 test("focuses the first field when adding a job", async () => {
   createFakeApi();
-  renderApp("/jobs");
+  renderApp("/app/jobs");
   const drawer = await openAddDrawer();
 
   await waitFor(() => expect(within(drawer).getByRole("textbox", { name: "Link" })).toHaveFocus());
@@ -562,7 +562,7 @@ test("focuses the first field when adding a job", async () => {
 
 test("focuses the drawer instead of a field when editing a job", async () => {
   createFakeApi([jobFixture]);
-  renderApp(`/jobs/${jobFixture.id}`);
+  renderApp(`/app/jobs/${jobFixture.id}`);
   const drawer = await openEditDrawer();
 
   await waitFor(() => expect(drawer).toHaveFocus());
@@ -570,7 +570,7 @@ test("focuses the drawer instead of a field when editing a job", async () => {
 
 test("validates the job before saving it", async () => {
   const api = createFakeApi();
-  renderApp("/jobs");
+  renderApp("/app/jobs");
   const drawer = await openAddDrawer();
 
   await userEvent.type(within(drawer).getByRole("textbox", { name: "Minimum salary" }), "50000");
@@ -587,7 +587,7 @@ test("validates the job before saving it", async () => {
 test("keeps the drawer open and shows an error when saving fails", async () => {
   const api = createFakeApi();
   api.failWith("POST", 500);
-  renderApp("/jobs");
+  renderApp("/app/jobs");
   const drawer = await openAddDrawer();
 
   await userEvent.type(within(drawer).getByRole("textbox", { name: "Company" }), "Initech");
@@ -601,7 +601,7 @@ test("keeps the drawer open and shows an error when saving fails", async () => {
 
 test("adds, edits and removes locations in a nested drawer", async () => {
   const api = createFakeApi([olderJob]);
-  renderApp(`/jobs/${olderJob.id}`);
+  renderApp(`/app/jobs/${olderJob.id}`);
   const drawer = await openEditDrawer();
 
   await userEvent.click(within(drawer).getByRole("button", { name: "Add location" }));
@@ -636,7 +636,7 @@ test("adds, edits and removes locations in a nested drawer", async () => {
 
 test("rejects a location longer than a job allows", async () => {
   createFakeApi([olderJob]);
-  renderApp(`/jobs/${olderJob.id}`);
+  renderApp(`/app/jobs/${olderJob.id}`);
   const drawer = await openEditDrawer();
 
   await userEvent.click(within(drawer).getByRole("button", { name: "Add location" }));
@@ -653,7 +653,7 @@ test("rejects a location longer than a job allows", async () => {
 test("offers no further location once a job has the most locations it allows", async () => {
   const locations = Array.from({ length: jobLimits.listItems }, (_, index) => `City ${index}`);
   createFakeApi([{ ...olderJob, locations }]);
-  renderApp(`/jobs/${olderJob.id}`);
+  renderApp(`/app/jobs/${olderJob.id}`);
   const drawer = await openEditDrawer();
 
   expect(within(drawer).getByRole("button", { name: /^City 0/ })).toBeInTheDocument();
@@ -662,7 +662,7 @@ test("offers no further location once a job has the most locations it allows", a
 
 test("edits a job", async () => {
   const api = createFakeApi([jobFixture]);
-  renderApp(`/jobs/${jobFixture.id}`);
+  renderApp(`/app/jobs/${jobFixture.id}`);
   const drawer = await openEditDrawer();
 
   const position = within(drawer).getByRole("textbox", { name: "Position" });
@@ -693,7 +693,7 @@ test("edits a job", async () => {
 test("shows the update as pending and saves only once", async () => {
   const api = createFakeApi([jobFixture]);
   const releaseUpdate = api.holdResponses("PUT");
-  renderApp(`/jobs/${jobFixture.id}`);
+  renderApp(`/app/jobs/${jobFixture.id}`);
   const drawer = await openEditDrawer();
 
   const position = within(drawer).getByRole("textbox", { name: "Position" });
@@ -713,7 +713,7 @@ test("shows the update as pending and saves only once", async () => {
 
 test("deletes a job after confirmation", async () => {
   const api = createFakeApi([jobFixture, olderJob]);
-  const router = renderApp(`/jobs/${jobFixture.id}`);
+  const router = renderApp(`/app/jobs/${jobFixture.id}`);
 
   await userEvent.click(await screen.findByRole("button", { name: "Show more actions" }));
   await userEvent.click(await screen.findByRole("menuitem", { name: "Delete" }));
@@ -723,7 +723,7 @@ test("deletes a job after confirmation", async () => {
   );
   await userEvent.click(within(dialog).getByRole("button", { name: "Delete" }));
 
-  await waitFor(() => expect(router.state.location.pathname).toBe(`/jobs/${olderJob.id}`));
+  await waitFor(() => expect(router.state.location.pathname).toBe(`/app/jobs/${olderJob.id}`));
   expect(api.requestsWith("DELETE")).toEqual([
     { method: "DELETE", path: `/jobs/${jobFixture.id}`, body: undefined },
   ]);
@@ -733,7 +733,7 @@ test("deletes a job after confirmation", async () => {
 
 test("keeps the job when deleting is cancelled", async () => {
   const api = createFakeApi([jobFixture]);
-  renderApp(`/jobs/${jobFixture.id}`);
+  renderApp(`/app/jobs/${jobFixture.id}`);
 
   await userEvent.click(await screen.findByRole("button", { name: "Show more actions" }));
   await userEvent.click(await screen.findByRole("menuitem", { name: "Delete" }));
@@ -746,7 +746,7 @@ test("keeps the job when deleting is cancelled", async () => {
 
 test("shows an error when deleting fails", async () => {
   const api = createFakeApi([jobFixture]);
-  renderApp(`/jobs/${jobFixture.id}`);
+  renderApp(`/app/jobs/${jobFixture.id}`);
   await screen.findByRole("article");
   api.failWith("DELETE", 500);
 
@@ -762,7 +762,7 @@ test("shows an error when deleting fails", async () => {
 
 test("opens the add drawer with Alt+N and shows the shortcut", async () => {
   createFakeApi([jobFixture]);
-  renderApp("/jobs");
+  renderApp("/app/jobs");
 
   const addButton = await screen.findByRole("button", { name: "Add" });
   await userEvent.hover(addButton);
@@ -775,7 +775,7 @@ test("opens the add drawer with Alt+N and shows the shortcut", async () => {
 
 test("edits a job with Alt+E and saves it with Ctrl+Enter", async () => {
   const api = createFakeApi([jobFixture]);
-  renderApp(`/jobs/${jobFixture.id}`);
+  renderApp(`/app/jobs/${jobFixture.id}`);
   await screen.findByRole("button", { name: "Edit" });
 
   await userEvent.keyboard("{Alt>}e{/Alt}");
@@ -790,7 +790,7 @@ test("edits a job with Alt+E and saves it with Ctrl+Enter", async () => {
 
 test("confirms deleting with Ctrl+Enter", async () => {
   const api = createFakeApi([jobFixture]);
-  renderApp(`/jobs/${jobFixture.id}`);
+  renderApp(`/app/jobs/${jobFixture.id}`);
 
   await userEvent.click(await screen.findByRole("button", { name: "Show more actions" }));
   await userEvent.click(await screen.findByRole("menuitem", { name: "Delete" }));
@@ -811,7 +811,7 @@ test("hides shortcut hints on touch devices", async () => {
     vi.stubGlobal("matchMedia", matchMedia);
   });
   createFakeApi();
-  renderApp("/jobs");
+  renderApp("/app/jobs");
 
   const drawer = await openAddDrawer();
 
@@ -821,7 +821,7 @@ test("hides shortcut hints on touch devices", async () => {
 test("shows the status of the jobs and filters them by status", async () => {
   const openJob = jobWith({ id: crypto.randomUUID(), position: "Open Developer" });
   createFakeApi([jobFixture, olderJob, openJob], [applicationFor(jobFixture)]);
-  renderApp("/jobs/" + olderJob.id);
+  renderApp("/app/jobs/" + olderJob.id);
 
   const filter = await screen.findByRole("group", { name: "Filter by status" });
   expect(
@@ -847,7 +847,7 @@ test("shows the status of the jobs and filters them by status", async () => {
 
 test("hides the status filter while all jobs have the same status", async () => {
   createFakeApi([jobFixture, olderJob]);
-  renderApp("/jobs");
+  renderApp("/app/jobs");
 
   await screen.findAllByRole("link", { name: /Developer/ });
 
@@ -856,7 +856,7 @@ test("hides the status filter while all jobs have the same status", async () => 
 
 test("pins a job to a section above the other jobs and unpins it again", async () => {
   const api = createFakeApi([jobFixture, olderJob]);
-  renderApp(`/jobs/${olderJob.id}`);
+  renderApp(`/app/jobs/${olderJob.id}`);
 
   await chooseFromActionsMenu("Pin");
 
@@ -886,7 +886,7 @@ test("pins a job to a section above the other jobs and unpins it again", async (
 test("moves through the pinned and the other jobs as one list", async () => {
   const [first, second, third] = manyJobs(3);
   createFakeApi([first!, second!, { ...third!, pinned: true }]);
-  renderApp("/jobs", { viewport: "tablet" });
+  renderApp("/app/jobs", { viewport: "tablet" });
   const [pinned, ...others] = await findPositionLinks();
 
   await tabIntoJobList();
@@ -902,7 +902,7 @@ test("moves through the pinned and the other jobs as one list", async () => {
 test("hides the pinned jobs until they are shown again, also after reloading", async () => {
   const [first, second] = manyJobs(2);
   createFakeApi([first!, { ...second!, pinned: true }]);
-  renderApp("/jobs", { viewport: "mobile" });
+  renderApp("/app/jobs", { viewport: "mobile" });
   const pinned = await screen.findByRole("region", { name: "Pinned" });
   expect(pinned).toHaveTextContent("Pinned1");
 
@@ -916,7 +916,7 @@ test("hides the pinned jobs until they are shown again, also after reloading", a
   expect(await findPositionLinks()).toHaveLength(1);
 
   cleanup();
-  renderApp("/jobs", { viewport: "mobile" });
+  renderApp("/app/jobs", { viewport: "mobile" });
   const reloaded = await screen.findByRole("region", { name: "Pinned" });
   expect(within(reloaded).queryByRole("link")).toBeNull();
 
@@ -927,17 +927,17 @@ test("hides the pinned jobs until they are shown again, also after reloading", a
 test("opens the first visible job on desktop while the pinned jobs are hidden", async () => {
   localStorage.setItem("appligator.pinnedCollapsed.jobs", "true");
   createFakeApi([{ ...jobFixture, pinned: true }, olderJob]);
-  const router = renderApp("/jobs");
+  const router = renderApp("/app/jobs");
 
   await screen.findByRole("heading", { level: 2, name: "Frontend Developer" });
-  expect(router.state.location.pathname).toBe(`/jobs/${olderJob.id}`);
+  expect(router.state.location.pathname).toBe(`/app/jobs/${olderJob.id}`);
 });
 
 test("skips the hidden pinned jobs when tabbing into the list", async () => {
   localStorage.setItem("appligator.pinnedCollapsed.jobs", "true");
   const [first, second] = manyJobs(2);
   createFakeApi([{ ...first!, pinned: true }, second!]);
-  renderApp("/jobs", { viewport: "tablet" });
+  renderApp("/app/jobs", { viewport: "tablet" });
   await findPositionLinks();
 
   await tabIntoJobList();
@@ -947,7 +947,7 @@ test("skips the hidden pinned jobs when tabbing into the list", async () => {
 
 test("pins a job with an application", async () => {
   const api = createFakeApi([jobFixture], [applicationFor(jobFixture)]);
-  renderApp(`/jobs/${jobFixture.id}`);
+  renderApp(`/app/jobs/${jobFixture.id}`);
 
   await chooseFromActionsMenu("Pin");
 
@@ -956,7 +956,7 @@ test("pins a job with an application", async () => {
 
 test("shows an error when pinning a job fails", async () => {
   const api = createFakeApi([jobFixture]);
-  renderApp(`/jobs/${jobFixture.id}`);
+  renderApp(`/app/jobs/${jobFixture.id}`);
   await screen.findByRole("article");
 
   api.failWith("PUT", 500);
@@ -971,7 +971,7 @@ test("shows an error when pinning a job fails", async () => {
 
 test("applies for a job from its detail view with the time and notes of the submission", async () => {
   const api = createFakeApi([jobFixture]);
-  renderApp(`/jobs/${jobFixture.id}`);
+  renderApp(`/app/jobs/${jobFixture.id}`);
   const detail = await screen.findByRole("article");
   const property = (name: string) =>
     within(detail).getByText(name, { selector: "dt > span" }).parentElement!.nextElementSibling;
@@ -1012,7 +1012,7 @@ test("applies for a job from its detail view with the time and notes of the subm
 test("shows an error when applying fails", async () => {
   const api = createFakeApi([jobFixture]);
   api.failWith("POST", 500);
-  renderApp(`/jobs/${jobFixture.id}`);
+  renderApp(`/app/jobs/${jobFixture.id}`);
 
   await userEvent.click(await screen.findByRole("button", { name: "Apply" }));
   const drawer = await screen.findByRole("dialog", { name: "Apply" });
@@ -1026,16 +1026,16 @@ test("shows an error when applying fails", async () => {
 test("links an applied job to its application instead of offering to change it", async () => {
   const application = applicationFor(jobFixture);
   createFakeApi([jobFixture], [application]);
-  renderApp(`/jobs/${jobFixture.id}`);
+  renderApp(`/app/jobs/${jobFixture.id}`);
   const detail = await screen.findByRole("article");
 
   expect(within(detail).getByRole("link", { name: "Open application" })).toHaveAttribute(
     "href",
-    `/applications/${application.id}`,
+    `/app/applications/${application.id}`,
   );
   expect(
     within(detail).getByRole("link", { name: /Lead Developer Frontend.*Applied/ }),
-  ).toHaveAttribute("href", `/applications/${application.id}`);
+  ).toHaveAttribute("href", `/app/applications/${application.id}`);
   for (const name of ["Apply", "Edit"]) {
     expect(within(detail).queryByRole("button", { name })).not.toBeInTheDocument();
   }
@@ -1045,7 +1045,7 @@ test("links an applied job to its application instead of offering to change it",
 
 test("does not open the edit drawer of an applied job with Alt+E", async () => {
   createFakeApi([jobFixture], [applicationFor(jobFixture)]);
-  renderApp(`/jobs/${jobFixture.id}`);
+  renderApp(`/app/jobs/${jobFixture.id}`);
   await screen.findByRole("article");
 
   await userEvent.keyboard("{Alt>}e{/Alt}");
@@ -1055,7 +1055,7 @@ test("does not open the edit drawer of an applied job with Alt+E", async () => {
 
 test("moves to the first invalid field when saving fails the validation", async () => {
   createFakeApi([]);
-  renderApp("/jobs");
+  renderApp("/app/jobs");
 
   await userEvent.click(await screen.findByRole("button", { name: "Add" }));
   const drawer = await screen.findByRole("dialog", { name: "Add job" });
@@ -1068,7 +1068,7 @@ test("moves to the first invalid field when saving fails the validation", async 
 
 test("moves to the group of a field with an error", async () => {
   createFakeApi([]);
-  renderApp("/jobs");
+  renderApp("/app/jobs");
 
   await userEvent.click(await screen.findByRole("button", { name: "Add" }));
   const drawer = await screen.findByRole("dialog", { name: "Add job" });
@@ -1084,7 +1084,7 @@ test("moves to the group of a field with an error", async () => {
 
 test("offers to skip to the content and announces new pages", async () => {
   createFakeApi([jobFixture]);
-  const router = renderApp("/jobs");
+  const router = renderApp("/app/jobs");
   await screen.findByRole("heading", { level: 1, name: "Jobs" });
 
   await userEvent.click(screen.getByRole("link", { name: "Skip to content" }));
@@ -1092,7 +1092,7 @@ test("offers to skip to the content and announces new pages", async () => {
 
   await userEvent.keyboard("{Tab}");
   (document.activeElement as HTMLElement).blur();
-  await router.navigate({ to: "/settings" });
+  await router.navigate({ to: "/app/settings" });
 
   await waitFor(() =>
     expect(document.querySelector('[aria-live="polite"]')).toHaveTextContent("Settings"),
@@ -1102,7 +1102,7 @@ test("offers to skip to the content and announces new pages", async () => {
 
 test("keeps the skip link as the first tab stop after loading a page", async () => {
   createFakeApi([jobFixture]);
-  renderApp(`/jobs/${jobFixture.id}`);
+  renderApp(`/app/jobs/${jobFixture.id}`);
   await screen.findByRole("article");
 
   await userEvent.tab();
@@ -1111,8 +1111,8 @@ test("keeps the skip link as the first tab stop after loading a page", async () 
 });
 
 test.each([
-  ["the job list and details", `/jobs/${jobFixture.id}`, "article"],
-  ["the settings", "/settings", "main"],
+  ["the job list and details", `/app/jobs/${jobFixture.id}`, "article"],
+  ["the settings", "/app/settings", "main"],
 ])("has no automatically detectable accessibility issues on %s", async (_, path, role) => {
   createFakeApi([jobFixture]);
   renderApp(path);
@@ -1128,7 +1128,7 @@ test.each([
 
 test("has no automatically detectable accessibility issues in the job form", async () => {
   createFakeApi([jobFixture]);
-  renderApp(`/jobs/${jobFixture.id}`);
+  renderApp(`/app/jobs/${jobFixture.id}`);
   await userEvent.click(await screen.findByRole("button", { name: "Add" }));
   const drawer = await screen.findByRole("dialog", { name: "Add job" });
   await userEvent.click(within(drawer).getByRole("button", { name: "Add" }));

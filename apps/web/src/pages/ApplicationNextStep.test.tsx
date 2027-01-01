@@ -14,7 +14,7 @@ const offer = activityWith({
 
 function renderApplication(activities: Activity[]) {
   const api = createFakeApi([jobFixture], [application], { [application.id]: activities });
-  renderApp(`/applications/${application.id}`);
+  renderApp(`/app/applications/${application.id}`);
   return api;
 }
 

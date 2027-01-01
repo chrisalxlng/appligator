@@ -15,17 +15,17 @@ const viewportWidths = { mobile: 402, tablet: 1040, desktop: 1280 };
 
 interface RenderAppOptions {
   viewport?: keyof typeof viewportWidths;
-  authentication?: Promise<Auth>;
+  authenticate?: () => Promise<Auth>;
 }
 
 export function renderApp(
   path: string,
-  { viewport = "desktop", authentication = Promise.resolve(testAuth) }: RenderAppOptions = {},
+  { viewport = "desktop", authenticate = () => Promise.resolve(testAuth) }: RenderAppOptions = {},
 ) {
   window.innerWidth = viewportWidths[viewport];
   const queryClient = createQueryClient();
   queryClient.setQueryDefaults([], { retry: false });
-  const router = createAppRouter(authentication, {
+  const router = createAppRouter(authenticate, {
     history: createMemoryHistory({ initialEntries: [path] }),
     queryClient,
   });

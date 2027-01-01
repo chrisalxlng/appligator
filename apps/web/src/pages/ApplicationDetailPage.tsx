@@ -7,7 +7,7 @@ import { DetailPage } from "../collection/DetailPage.tsx";
 export function ApplicationDetailPage() {
   const { t } = useTranslation();
   const navigate = useNavigate();
-  const { applicationId } = useParams({ from: "/shell/applications/$applicationId" });
+  const { applicationId } = useParams({ from: "/app/applications/$applicationId" });
 
   return (
     <DetailPage
@@ -18,8 +18,8 @@ export function ApplicationDetailPage() {
         loadError: t("applications.detailLoadError", { returnObjects: true }),
       }}
       query={useApplication(applicationId)}
-      onClose={() => void navigate({ to: "/applications" })}
-      backLink={<Link to="/applications" />}
+      onClose={() => void navigate({ to: "/app/applications" })}
+      backLink={<Link to="/app/applications" />}
     >
       {(application) => <ApplicationDetail application={application} />}
     </DetailPage>

@@ -31,9 +31,9 @@ export function PhasePicker({ onSelected }: { onSelected?: () => void }) {
   async function select(phase: Phase) {
     setOpen(false);
     await switchPhase(phase.id, async () => {
-      if (jobId) await navigate({ to: "/jobs" });
-      if (applicationId) await navigate({ to: "/applications" });
-      if (messageId) await navigate({ to: "/emails" });
+      if (jobId) await navigate({ to: "/app/jobs" });
+      if (applicationId) await navigate({ to: "/app/applications" });
+      if (messageId) await navigate({ to: "/app/emails" });
     });
     onSelected?.();
   }

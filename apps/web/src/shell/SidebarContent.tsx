@@ -34,13 +34,13 @@ export function SidebarContent({ onNavigate }: SidebarContentProps) {
             to={to}
             onClick={onNavigate}
             className={styles.link}
-            activeOptions={{ exact: to === "/" }}
+            activeOptions={{ exact: to === "/app" }}
           >
             {({ isActive }) => (
               <>
                 <Icon size={20} stroke={2.4} aria-hidden />
                 {t(`navigation.${labelKey}`)}
-                {to === "/emails" && !!pendingMailCount && (
+                {to === "/app/emails" && !!pendingMailCount && (
                   <span className={styles.count}>
                     <Badge tone={isActive ? "active" : "info"}>{pendingMailCount}</Badge>
                   </span>

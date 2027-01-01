@@ -15,7 +15,7 @@ const linkedApplication = {
   position: application.position,
   phaseId: application.phaseId,
 };
-const messagePath = `/emails/${mailMessageFixture.id}`;
+const messagePath = `/app/emails/${mailMessageFixture.id}`;
 const listRequest = `GET /mail/messages?phaseId=${activePhaseId}`;
 const newMail = {
   ...mailMessageFixture,
@@ -41,19 +41,19 @@ function retrieveButton() {
 
 test("offers to add an access when no inbox is connected", async () => {
   createFakeMailApi();
-  renderApp("/emails");
+  renderApp("/app/emails");
 
   expect(await screen.findByRole("heading", { name: "No inbox connected" })).toBeVisible();
   expect(screen.getByRole("link", { name: "Add inbox access" })).toHaveAttribute(
     "href",
-    "/settings",
+    "/app/settings",
   );
   expect(screen.queryByRole("button", { name: "Retrieve" })).toBeNull();
 });
 
 test("shows an empty state with the option to retrieve emails", async () => {
   createFakeMailApi(mailAccountFixture);
-  renderApp("/emails");
+  renderApp("/app/emails");
 
   expect(await screen.findByRole("heading", { name: "No emails yet" })).toBeVisible();
   expect(await retrieveButton()).toBeVisible();
@@ -61,7 +61,7 @@ test("shows an empty state with the option to retrieve emails", async () => {
 
 test("explains a disrupted retrieval without emails", async () => {
   createFakeMailApi({ ...mailAccountFixture, syncError: "connectionFailed" });
-  renderApp("/emails");
+  renderApp("/app/emails");
 
   expect(await screen.findByRole("heading", { name: "Retrieving is disrupted" })).toBeVisible();
   expect(screen.getByText(/The server can't be reached/)).toBeVisible();
@@ -120,7 +120,7 @@ test("filters the emails by status", async () => {
 
 test("opens the first email next to the list on wide screens", async () => {
   createFakeMailApi(mailAccountFixture, [mailMessageFixture]);
-  const router = renderApp("/emails");
+  const router = renderApp("/app/emails");
 
   expect(await screen.findByText("Wir laden Sie ein.")).toBeVisible();
   expect(router.state.location.pathname).toBe(messagePath);
@@ -255,7 +255,7 @@ test("assigns an email from a popover and attaches it to the new activity", asyn
 test("retrieves emails on request and announces the new ones", async () => {
   const api = createFakeMailApi(mailAccountFixture);
   api.prepareNewMail(newMail);
-  renderApp("/emails");
+  renderApp("/app/emails");
 
   await userEvent.click(await retrieveButton());
 
@@ -266,7 +266,7 @@ test("retrieves emails on request and announces the new ones", async () => {
 
 test("says when retrieving found no new emails", async () => {
   createFakeMailApi(mailAccountFixture);
-  renderApp("/emails");
+  renderApp("/app/emails");
 
   await userEvent.click(await retrieveButton());
 
@@ -286,7 +286,7 @@ test("shows an error when retrieving fails unexpectedly", async () => {
 test("shows emails retrieved in the background without a reload and announces them", async () => {
   vi.useFakeTimers({ shouldAdvanceTime: true });
   const api = createFakeMailApi(mailAccountFixture);
-  renderApp("/emails");
+  renderApp("/app/emails");
   await screen.findByRole("heading", { name: "No emails yet" });
 
   api.receiveMail(newMail);
@@ -299,7 +299,7 @@ test("shows emails retrieved in the background without a reload and announces th
 test("announces new emails on other pages too, but not the existing ones", async () => {
   vi.useFakeTimers({ shouldAdvanceTime: true });
   const api = createFakeMailApi(mailAccountFixture, [mailMessageFixture]);
-  renderApp("/jobs");
+  renderApp("/app/jobs");
   const inboxLinks = await screen.findAllByRole("link", { name: /^Emails/ });
   await waitFor(() => expect(inboxLinks[0]).toHaveTextContent("Emails1"));
   expect(screen.queryByText(/new email/)).toBeNull();
@@ -323,7 +323,7 @@ test("shows the number of emails to review in the active color on the inbox page
 
 test("shows the number of emails to review in the info color on other pages", async () => {
   createFakeMailApi(mailAccountFixture, [mailMessageFixture]);
-  renderApp("/jobs");
+  renderApp("/app/jobs");
 
   const [link] = await screen.findAllByRole("link", { name: /^Emails/ });
   await waitFor(() => expect(link).toHaveTextContent("Emails1"));
@@ -333,7 +333,7 @@ test("shows the number of emails to review in the info color on other pages", as
 
 test("only counts the emails still to review", async () => {
   createFakeMailApi(mailAccountFixture, [{ ...mailMessageFixture, status: "assigned" }]);
-  renderApp("/jobs");
+  renderApp("/app/jobs");
 
   const [link] = await screen.findAllByRole("link", { name: /^Emails/ });
   await new Promise((resolve) => setTimeout(resolve, 50));
@@ -343,7 +343,7 @@ test("only counts the emails still to review", async () => {
 
 test("marks new emails in the mobile navigation", async () => {
   createFakeMailApi(mailAccountFixture, [mailMessageFixture]);
-  renderApp("/jobs", { viewport: "mobile" });
+  renderApp("/app/jobs", { viewport: "mobile" });
 
   expect(await screen.findByRole("button", { name: "Open menu, 1 email to review" })).toBeVisible();
 });
@@ -484,8 +484,9 @@ test("reloads the status of the job after undoing an assignment", async () => {
       application: linkedApplication,
     },
   ]);
-  const jobPath = `/jobs/${jobFixture.id}`;
-  const jobRequests = () => api.requestsWith("GET").filter(({ path }) => path === jobPath);
+  const jobPath = `/app/jobs/${jobFixture.id}`;
+  const jobRequests = () =>
+    api.requestsWith("GET").filter(({ path }) => path === `/jobs/${jobFixture.id}`);
   const router = renderApp(jobPath);
   await screen.findByRole("article");
 
@@ -514,7 +515,7 @@ test("announces automatically assigned emails instead of new ones", async () => 
 
 test("hides the emails page from the navigation without an inbox", async () => {
   createFakeMailApi();
-  renderApp("/jobs");
+  renderApp("/app/jobs");
 
   const [navigation] = await screen.findAllByRole("navigation", { name: "Main navigation" });
   await waitFor(() =>
@@ -527,7 +528,7 @@ test("hides the emails page from the navigation without an inbox", async () => {
 
 test("doesn't ask for new emails without an inbox", async () => {
   const api = createFakeMailApi();
-  renderApp("/jobs");
+  renderApp("/app/jobs");
 
   await waitFor(() => expect(api.requestsWith("GET").length).toBeGreaterThan(0));
   await new Promise((resolve) => setTimeout(resolve, 50));
@@ -537,7 +538,7 @@ test("doesn't ask for new emails without an inbox", async () => {
 
 test("shows the emails page in the navigation once an inbox is connected", async () => {
   createFakeMailApi();
-  renderApp("/settings");
+  renderApp("/app/settings");
 
   await userEvent.click(await screen.findByRole("button", { name: "Add inbox access" }));
   const drawer = await screen.findByRole("dialog", { name: "Add inbox access" });

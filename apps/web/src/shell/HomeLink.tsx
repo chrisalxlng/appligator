@@ -14,7 +14,7 @@ export function HomeLink({ children, className, onClick }: HomeLinkProps) {
 
   return (
     <Link
-      to="/"
+      to="/app"
       onClick={onClick}
       aria-label={t("brand.homeLink")}
       className={`${styles.homeLink} ${className ?? ""}`}

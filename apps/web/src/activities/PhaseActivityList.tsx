@@ -111,7 +111,11 @@ function ActivityCard({ activity, title, date, children }: ActivityCardProps) {
   const { id, company, position } = activity.application;
 
   return (
-    <Link to="/applications/$applicationId" params={{ applicationId: id }} className={styles.card}>
+    <Link
+      to="/app/applications/$applicationId"
+      params={{ applicationId: id }}
+      className={styles.card}
+    >
       <span
         className={`${styles.bar} ${toneStyles.tone}`}
         data-tone={activityToneOf(activity.type)}
