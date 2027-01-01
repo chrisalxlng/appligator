@@ -2,6 +2,48 @@ export const en = {
   brand: {
     homeLink: "Open Appligator home page",
   },
+  landing: {
+    title: "All your applications in one place",
+    description:
+      "Appligator guides you from the job ad to the offer. Collect jobs, keep track of interviews and deadlines, and always see what comes next.",
+    startDemo: "Try demo",
+    demoError: "The demo could not be started. Please try again.",
+    login: "Log in",
+    screenshot: "Appligator with a list of applications and their status",
+    features: {
+      title: "What Appligator does for you",
+      capture: {
+        title: "Save jobs with one click",
+        description:
+          "The browser extension imports job ads right from the website. Your AI fills in salary, location, benefits and more automatically.",
+      },
+      steps: {
+        title: "Know what comes next",
+        description:
+          "Every application has its own history. See the upcoming interviews, tasks and deadlines of all applications at a glance.",
+      },
+      emails: {
+        title: "Emails that assign themselves",
+        description:
+          "Connect your inbox, and replies end up with the matching application automatically. In unclear cases, the AI makes a suggestion.",
+      },
+      overview: {
+        title: "Your job search at a glance",
+        description:
+          "Follow how many applications turned into interviews and offers. You can download the summary as an image.",
+      },
+    },
+    sample: {
+      salary: "€68,000 – €80,000 / year",
+      vacation: "30 vacation days",
+      offerSubject: "Your offer",
+      interviewSubject: "Invitation to an interview",
+    },
+    closing: {
+      title: "Just try it out",
+      description: "The demo contains sample data and requires no registration.",
+    },
+  },
   navigation: {
     label: "Main navigation",
     skipToContent: "Skip to content",

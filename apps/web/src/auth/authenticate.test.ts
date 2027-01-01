@@ -1,9 +1,10 @@
-import { beforeEach, expect, test, vi } from "vite-plus/test";
-import { authenticate } from "./authenticate.ts";
+import { afterEach, beforeEach, expect, test, vi } from "vite-plus/test";
+import { authenticate, createDemoLoginUrl } from "./authenticate.ts";
 
 const keycloak = vi.hoisted(() => ({
   init: vi.fn(),
   login: vi.fn(),
+  createLoginUrl: vi.fn(),
   logout: vi.fn(),
   updateToken: vi.fn(),
   onTokenExpired: undefined as (() => void) | undefined,
@@ -16,6 +17,10 @@ vi.mock("keycloak-js", () => ({
     return keycloak;
   }),
 }));
+
+afterEach(() => {
+  vi.unstubAllEnvs();
+});
 
 beforeEach(() => {
   vi.clearAllMocks();
@@ -85,4 +90,19 @@ test("asks for a new login when no fresh token can be obtained", async () => {
   await getToken();
 
   expect(keycloak.login).toHaveBeenCalled();
+});
+
+test("fills in the access data of the demo on the login page", async () => {
+  vi.stubEnv("VITE_DEMO_EMAIL", "demo@example.com");
+  vi.stubEnv("VITE_DEMO_PASSWORD", "demo&password");
+  keycloak.createLoginUrl.mockResolvedValue("http://keycloak.test/auth?state=1");
+
+  const url = await createDemoLoginUrl();
+
+  expect(keycloak.createLoginUrl).toHaveBeenCalledWith({
+    redirectUri: `${window.location.origin}/app`,
+    loginHint: "demo@example.com",
+  });
+  expect(url).toBe("http://keycloak.test/auth?state=1&password=demo%26password");
+  expect(keycloak.init).not.toHaveBeenCalledWith({ onLoad: "login-required" });
 });

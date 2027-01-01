@@ -36,7 +36,7 @@ export function PhaseFlowSection({ phase }: { phase: Phase }) {
   );
 }
 
-function ResponsiveFlow({ flow }: { flow: PhaseFlow }) {
+export function ResponsiveFlow({ flow }: { flow: PhaseFlow }) {
   const [width, setWidth] = useState(initialWidth);
   const observeWidth = useCallback((element: HTMLElement | null) => {
     if (!element) return;

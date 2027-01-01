@@ -4,6 +4,48 @@ export const de: Translations = {
   brand: {
     homeLink: "Appligator Startseite öffnen",
   },
+  landing: {
+    title: "Alle deine Bewerbungen an einem Ort",
+    description:
+      "Appligator begleitet dich von der Stellenanzeige bis zum Angebot. Sammle Stellen, halte Gespräche und Fristen fest und sieh jederzeit, was als Nächstes ansteht.",
+    startDemo: "Demo ausprobieren",
+    demoError: "Die Demo konnte nicht gestartet werden. Bitte versuche es erneut.",
+    login: "Anmelden",
+    screenshot: "Appligator mit einer Liste von Bewerbungen und ihrem Status",
+    features: {
+      title: "Was Appligator für dich übernimmt",
+      capture: {
+        title: "Stellen mit einem Klick speichern",
+        description:
+          "Die Browser-Erweiterung übernimmt Stellenanzeigen direkt von der Webseite. Deine KI trägt Gehalt, Standort, Benefits und mehr automatisch ein.",
+      },
+      steps: {
+        title: "Wissen, was als Nächstes ansteht",
+        description:
+          "Jede Bewerbung hat ihren eigenen Verlauf. Anstehende Gespräche, Aufgaben und Fristen aller Bewerbungen siehst du auf einen Blick.",
+      },
+      emails: {
+        title: "E-Mails, die sich selbst zuordnen",
+        description:
+          "Verbinde dein Postfach, und Antworten landen automatisch bei der passenden Bewerbung. In unklaren Fällen macht dir die KI einen Vorschlag.",
+      },
+      overview: {
+        title: "Deine Jobsuche im Überblick",
+        description:
+          "Verfolge, aus wie vielen Bewerbungen Gespräche und Angebote geworden sind. Die Zusammenfassung lädst du als Bild herunter.",
+      },
+    },
+    sample: {
+      salary: "68.000 – 80.000 € / Jahr",
+      vacation: "30 Urlaubstage",
+      offerSubject: "Dein Angebot",
+      interviewSubject: "Einladung zum Gespräch",
+    },
+    closing: {
+      title: "Probier es einfach aus",
+      description: "Die Demo enthält Beispieldaten und braucht keine Registrierung.",
+    },
+  },
   navigation: {
     label: "Hauptnavigation",
     skipToContent: "Zum Inhalt springen",
