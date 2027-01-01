@@ -55,7 +55,11 @@ export function UpcomingActivityList({ activities }: { activities: PhaseActivity
           <li key={activity.id}>
             <ActivityCard activity={activity} title={t(`activities.overview.steps.${step.kind}`)}>
               {dueDate && (
-                <span className={styles.due} data-undated={step.timing === "undated" || undefined}>
+                <span
+                  className={styles.due}
+                  data-undated={step.timing === "undated" || undefined}
+                  data-missed={isMissed || undefined}
+                >
                   {dueDate}
                   {isMissed && <Badge tone="negative">{t("activities.overview.overdue")}</Badge>}
                 </span>

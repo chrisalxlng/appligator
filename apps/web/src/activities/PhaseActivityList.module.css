@@ -88,4 +88,9 @@
   &[data-undated] {
     color: var(--text-secondary);
   }
+
+  /* The badge is higher than the text and would touch the title otherwise. */
+  &[data-missed] {
+    margin-top: var(--spacing-1);
+  }
 }
