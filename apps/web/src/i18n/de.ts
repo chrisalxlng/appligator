@@ -88,6 +88,12 @@ export const de: Translations = {
     scrollToTop: "Nach oben scrollen",
     statusFilter: "Nach Status filtern",
   },
+  unsavedChanges: {
+    title: "Änderungen verwerfen?",
+    description: "Deine Eingaben sind noch nicht gespeichert und gehen verloren.",
+    confirm: "Verwerfen",
+    cancel: "Abbrechen",
+  },
   jobs: {
     add: "Hinzufügen",
     edit: "Bearbeiten",
@@ -222,7 +228,7 @@ export const de: Translations = {
     },
     properties: {
       status: "Status",
-      appliedAt: "Eingang",
+      appliedAt: "Beworben am",
       job: "Stelle",
     },
     form: {

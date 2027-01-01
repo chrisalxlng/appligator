@@ -1,6 +1,6 @@
 import type { Application } from "@appligator/shared";
 import { Badge, LinkChip } from "@appligator/ui";
-import { IconBriefcase2, IconMailbox, IconTag } from "@tabler/icons-react";
+import { IconBriefcase2, IconCalendar, IconTag } from "@tabler/icons-react";
 import { Link } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
 import { ActivityLog } from "../activities/ActivityLog.tsx";
@@ -31,7 +31,7 @@ export function ApplicationDetail({ application }: { application: Application })
           <Property icon={IconTag} label={t("applications.properties.status")}>
             <Badge tone={status.tone}>{status.label}</Badge>
           </Property>
-          <Property icon={IconMailbox} label={t("applications.properties.appliedAt")}>
+          <Property icon={IconCalendar} label={t("applications.properties.appliedAt")}>
             {application.appliedAt ? (
               formatDate(application.appliedAt, i18n.language, "long")
             ) : (

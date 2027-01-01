@@ -3,6 +3,7 @@ import { Drawer, useSuccessToast } from "@appligator/ui";
 import { IconPlus } from "@tabler/icons-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
+import { FormDrawer } from "../forms/FormDrawer.tsx";
 import { ActivityForm } from "./ActivityForm.tsx";
 import { useAddActivity, useDiffersFromDetails } from "./activityQueries.ts";
 import { rankActivityTypes } from "./activityRelevance.ts";
@@ -99,16 +100,15 @@ function NewActivityDrawer({
   const { t } = useTranslation();
 
   return (
-    <Drawer
+    <FormDrawer
       title={type ? t(`activities.types.${type}.label`) : ""}
-      closeLabel={t("common.close")}
       open={open}
       onOpenChange={onOpenChange}
     >
       {type && (
         <NewActivityForm key={type} applicationId={applicationId} type={type} onSaved={onSaved} />
       )}
-    </Drawer>
+    </FormDrawer>
   );
 }
 

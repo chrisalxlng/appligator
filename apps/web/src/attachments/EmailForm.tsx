@@ -11,6 +11,7 @@ import {
 import { IconPencil, IconPlus } from "@tabler/icons-react";
 import { useId, useRef, useState, type FormEvent, type RefObject } from "react";
 import { useTranslation } from "react-i18next";
+import { useUnsavedChanges } from "../forms/useUnsavedChanges.ts";
 import { richTextError, type FieldError } from "../details/detailsForm.ts";
 import formStyles from "../details/form.module.css";
 import { toIsoDateTime, toLocalDateTime } from "../details/localDateTime.ts";
@@ -55,6 +56,7 @@ export function EmailForm({ inputRef, attachment, onSave }: EmailFormProps) {
   const [values, setValues] = useState(() => toFormValues(attachment));
   const [errors, setErrors] = useState<Partial<Record<keyof EmailFormValues, FieldError>>>({});
   const formRef = useFocusFirstError(errors);
+  useUnsavedChanges(values);
   const [importError, setImportError] = useState<"importFailed" | "notAnEmail">();
   const [links, setLinks] = useState<LinkAttachment[]>([]);
   const fileInputRef = useRef<HTMLInputElement>(null);

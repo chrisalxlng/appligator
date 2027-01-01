@@ -2,6 +2,7 @@ import { Select as BaseSelect } from "@base-ui/react/select";
 import { IconCaretDownFilled, IconCheck } from "@tabler/icons-react";
 import { useRef } from "react";
 import { ClearableControl, type ClearableProps } from "../field/ClearableControl.tsx";
+import { useFieldContext } from "../field/Field.tsx";
 import styles from "./Select.module.css";
 
 export interface SelectItem<Value extends string> {
@@ -19,11 +20,17 @@ export type SelectProps<Value extends string> = {
 
 export function Select<Value extends string>(props: SelectProps<Value>) {
   const { items, value, onValueChange, placeholder, "aria-label": ariaLabel } = props;
+  const field = useFieldContext();
   const triggerRef = useRef<HTMLButtonElement>(null);
 
   const select = (
     <BaseSelect.Root items={items} value={value} onValueChange={onValueChange}>
-      <BaseSelect.Trigger ref={triggerRef} className={styles.trigger} aria-label={ariaLabel}>
+      <BaseSelect.Trigger
+        ref={triggerRef}
+        className={styles.trigger}
+        aria-label={ariaLabel}
+        aria-required={field?.required || undefined}
+      >
         <BaseSelect.Value className={styles.value} placeholder={placeholder} />
         <BaseSelect.Icon className={styles.icon}>
           <IconCaretDownFilled size={16} aria-hidden />

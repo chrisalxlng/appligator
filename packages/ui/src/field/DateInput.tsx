@@ -1,6 +1,7 @@
 import { Input } from "@base-ui/react/input";
 import { useRef } from "react";
 import { ClearableControl, type ClearableProps } from "./ClearableControl.tsx";
+import { useFieldContext } from "./Field.tsx";
 import styles from "./control.module.css";
 
 export type DateInputProps = {
@@ -12,6 +13,7 @@ export type DateInputProps = {
 
 export function DateInput(props: DateInputProps) {
   const { value, onValueChange, withTime = false, "aria-label": ariaLabel } = props;
+  const field = useFieldContext();
   const inputRef = useRef<HTMLInputElement>(null);
 
   const input = (
@@ -22,6 +24,7 @@ export function DateInput(props: DateInputProps) {
       value={value}
       onValueChange={onValueChange}
       aria-label={ariaLabel}
+      aria-required={field?.required || undefined}
     />
   );
 

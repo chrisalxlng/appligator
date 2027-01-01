@@ -69,21 +69,21 @@ test("shows the activities, latest first, with their fields and attachments", as
   );
 });
 
-test("takes the receipt of the application from its submission", async () => {
+test("takes the date of the application from its submission", async () => {
   renderActivities([interview, submission]);
   const detail = await screen.findByRole("article");
 
-  const received = within(detail).getByText("Received", { selector: "dt > span" });
-  expect(received.parentElement!.nextElementSibling).toHaveTextContent("October 17, 2026");
+  const appliedAt = within(detail).getByText("Applied on", { selector: "dt > span" });
+  expect(appliedAt.parentElement!.nextElementSibling).toHaveTextContent("October 17, 2026");
 });
 
-test("marks the receipt as not specified without a submission", async () => {
+test("marks the date as not specified without a submission", async () => {
   renderActivities([interview]);
   const detail = await screen.findByRole("article");
 
-  const received = within(detail).getByText("Received", { selector: "dt > span" });
+  const appliedAt = within(detail).getByText("Applied on", { selector: "dt > span" });
   await waitFor(() =>
-    expect(received.parentElement!.nextElementSibling).toHaveTextContent("Not specified"),
+    expect(appliedAt.parentElement!.nextElementSibling).toHaveTextContent("Not specified"),
   );
 });
 

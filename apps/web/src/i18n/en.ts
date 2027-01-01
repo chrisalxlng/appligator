@@ -86,6 +86,12 @@ export const en = {
     scrollToTop: "Scroll to top",
     statusFilter: "Filter by status",
   },
+  unsavedChanges: {
+    title: "Discard changes?",
+    description: "Your input has not been saved yet and will be lost.",
+    confirm: "Discard",
+    cancel: "Cancel",
+  },
   jobs: {
     add: "Add",
     edit: "Edit",
@@ -216,7 +222,7 @@ export const en = {
     },
     properties: {
       status: "Status",
-      appliedAt: "Received",
+      appliedAt: "Applied on",
       job: "Job",
     },
     form: {

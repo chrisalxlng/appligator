@@ -447,6 +447,18 @@ test("GET /phases/:id/activities pages through activities that happened at the s
   expect(new Set(seen).size).toBe(5);
 });
 
+test("GET /phases/:id/activities lists activities of the same time in the order they were added", async () => {
+  const { id } = await startPhase();
+  const applicationId = await createApplication();
+  const added: string[] = [];
+  for (let index = 0; index < 6; index += 1) added.push(await addActivity(applicationId, {}));
+
+  const first = await getJson(`/phases/${id}/activities?limit=4`);
+  const second = await getJson(`/phases/${id}/activities?limit=4&cursor=${first.nextCursor}`);
+
+  expect([...idsOf(first), ...idsOf(second)].slice(0, 6)).toEqual(added.toReversed());
+});
+
 test("GET /phases/:id/upcoming-activities pages through the open steps in the order they are due", async () => {
   const { id } = await startPhase();
   const applicationId = await createApplication();

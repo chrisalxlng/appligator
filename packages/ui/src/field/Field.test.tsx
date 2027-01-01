@@ -95,3 +95,13 @@ test("formats decimals with a unit", async () => {
   expect(onValueChange).toHaveBeenLastCalledWith(38.5);
   expect(input).toHaveValue("38,5 Std.");
 });
+
+test("announces a required field without changing its name", () => {
+  render(
+    <Field label="Company" required>
+      <TextInput />
+    </Field>,
+  );
+
+  expect(screen.getByRole("textbox", { name: "Company" })).toBeRequired();
+});

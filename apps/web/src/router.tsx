@@ -4,27 +4,15 @@ import {
   createRootRouteWithContext,
   createRoute,
   createRouter,
+  lazyRouteComponent,
   Outlet,
   type RouterHistory,
 } from "@tanstack/react-router";
 import { createQueryClient } from "./api/queryClient.ts";
-import { ApplicationsIndex } from "./applications/ApplicationsIndex.tsx";
 import type { Auth } from "./auth/authenticate.ts";
-import { JobsIndex } from "./jobs/JobsIndex.tsx";
 import { LandingPage } from "./landing/LandingPage.tsx";
-import { EmailsIndex } from "./mail/EmailsIndex.tsx";
-import { ActivitiesPage } from "./pages/ActivitiesPage.tsx";
-import { ApplicationDetailPage } from "./pages/ApplicationDetailPage.tsx";
-import { ApplicationsPage } from "./pages/ApplicationsPage.tsx";
 import { ErrorPage } from "./pages/ErrorPage.tsx";
-import { HomePage } from "./pages/HomePage.tsx";
-import { EmailDetailPage } from "./pages/EmailDetailPage.tsx";
-import { EmailsPage } from "./pages/EmailsPage.tsx";
-import { JobDetailPage } from "./pages/JobDetailPage.tsx";
-import { JobsPage } from "./pages/JobsPage.tsx";
 import { NotFoundPage } from "./pages/NotFoundPage.tsx";
-import { SettingsPage } from "./pages/SettingsPage.tsx";
-import { AppShell } from "./shell/AppShell.tsx";
 
 interface RouterContext {
   authenticate: () => Promise<Auth>;
@@ -46,67 +34,73 @@ const appRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: "/app",
   beforeLoad: async ({ context }) => ({ auth: await context.authenticate() }),
-  component: AppShell,
+  component: lazyRouteComponent(() => import("./shell/AppShell.tsx"), "AppShell"),
 });
 
 const homeRoute = createRoute({
   getParentRoute: () => appRoute,
   path: "/",
-  component: HomePage,
+  component: lazyRouteComponent(() => import("./pages/HomePage.tsx"), "HomePage"),
 });
 
 const jobsRoute = createRoute({
   getParentRoute: () => appRoute,
   path: "/jobs",
-  component: JobsPage,
+  component: lazyRouteComponent(() => import("./pages/JobsPage.tsx"), "JobsPage"),
 });
 
 const jobsIndexRoute = createRoute({
   getParentRoute: () => jobsRoute,
   path: "/",
-  component: JobsIndex,
+  component: lazyRouteComponent(() => import("./jobs/JobsIndex.tsx"), "JobsIndex"),
 });
 
 const jobDetailRoute = createRoute({
   getParentRoute: () => jobsRoute,
   path: "$jobId",
-  component: JobDetailPage,
+  component: lazyRouteComponent(() => import("./pages/JobDetailPage.tsx"), "JobDetailPage"),
 });
 
 const applicationsRoute = createRoute({
   getParentRoute: () => appRoute,
   path: "/applications",
-  component: ApplicationsPage,
+  component: lazyRouteComponent(() => import("./pages/ApplicationsPage.tsx"), "ApplicationsPage"),
 });
 
 const applicationsIndexRoute = createRoute({
   getParentRoute: () => applicationsRoute,
   path: "/",
-  component: ApplicationsIndex,
+  component: lazyRouteComponent(
+    () => import("./applications/ApplicationsIndex.tsx"),
+    "ApplicationsIndex",
+  ),
 });
 
 const applicationDetailRoute = createRoute({
   getParentRoute: () => applicationsRoute,
   path: "$applicationId",
-  component: ApplicationDetailPage,
+  component: lazyRouteComponent(
+    () => import("./pages/ApplicationDetailPage.tsx"),
+    "ApplicationDetailPage",
+  ),
 });
 
 const emailsRoute = createRoute({
   getParentRoute: () => appRoute,
   path: "/emails",
-  component: EmailsPage,
+  component: lazyRouteComponent(() => import("./pages/EmailsPage.tsx"), "EmailsPage"),
 });
 
 const emailsIndexRoute = createRoute({
   getParentRoute: () => emailsRoute,
   path: "/",
-  component: EmailsIndex,
+  component: lazyRouteComponent(() => import("./mail/EmailsIndex.tsx"), "EmailsIndex"),
 });
 
 const emailDetailRoute = createRoute({
   getParentRoute: () => emailsRoute,
   path: "$messageId",
-  component: EmailDetailPage,
+  component: lazyRouteComponent(() => import("./pages/EmailDetailPage.tsx"), "EmailDetailPage"),
 });
 
 const activitiesRoute = createRoute({
@@ -114,13 +108,13 @@ const activitiesRoute = createRoute({
   path: "/activities",
   validateSearch: ({ show }: Record<string, unknown>): { show?: "upcoming" | "past" } =>
     show === "upcoming" || show === "past" ? { show } : {},
-  component: ActivitiesPage,
+  component: lazyRouteComponent(() => import("./pages/ActivitiesPage.tsx"), "ActivitiesPage"),
 });
 
 const settingsRoute = createRoute({
   getParentRoute: () => appRoute,
   path: "/settings",
-  component: SettingsPage,
+  component: lazyRouteComponent(() => import("./pages/SettingsPage.tsx"), "SettingsPage"),
 });
 
 const routeTree = rootRoute.addChildren([

@@ -1,7 +1,6 @@
 import type { Job, JobExtraction } from "@appligator/shared";
 import {
   DateInput,
-  Drawer,
   ErrorMessage,
   Field,
   RichTextEditor,
@@ -12,6 +11,8 @@ import {
 import { IconPencil, IconPlus } from "@tabler/icons-react";
 import { useEffect, useRef, useState, type FormEvent, type RefObject } from "react";
 import { useTranslation } from "react-i18next";
+import { FormDrawer } from "../forms/FormDrawer.tsx";
+import { useUnsavedChanges } from "../forms/useUnsavedChanges.ts";
 import { useSaveErrorText } from "../demo/useSaveErrorText.ts";
 import { DetailsFields } from "../details/DetailsFields.tsx";
 import { NotesField } from "../details/NotesField.tsx";
@@ -55,16 +56,15 @@ export function JobFormDrawer({
   }
 
   return (
-    <Drawer
+    <FormDrawer
       title={t(job ? "jobs.form.editTitle" : "jobs.form.addTitle")}
-      closeLabel={t("common.close")}
       open={open}
       onOpenChange={onOpenChange}
       initialFocus={job ? undefined : firstFieldRef}
       finalFocus={finalFocus}
     >
       <JobForm job={job} firstFieldRef={firstFieldRef} onSaved={handleSaved} />
-    </Drawer>
+    </FormDrawer>
   );
 }
 
@@ -82,6 +82,7 @@ function JobForm({ job, firstFieldRef, onSaved }: JobFormProps) {
   const [values, setValues] = useState(() => toFormValues(job));
   const [errors, setErrors] = useState<JobFormErrors>({});
   const formRef = useFocusFirstError(errors);
+  useUnsavedChanges(values);
   const valuesRef = useRef(values);
   const { analysis, analyzePaste, retry, dismiss } = useJobAnalysis(applyExtraction);
 
@@ -147,10 +148,10 @@ function JobForm({ job, firstFieldRef, onSaved }: JobFormProps) {
           formatLabels={formatLabels}
         />
       </Field>
-      <Field label={t("fields.company")} error={errorFor("company")}>
+      <Field required label={t("fields.company")} error={errorFor("company")}>
         <TextInput value={values.company} onValueChange={setValue("company")} />
       </Field>
-      <Field label={t("fields.position")} error={errorFor("position")}>
+      <Field required label={t("fields.position")} error={errorFor("position")}>
         <TextInput value={values.position} onValueChange={setValue("position")} />
       </Field>
       <Field label={t("fields.applicationDeadline")}>

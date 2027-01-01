@@ -15,7 +15,7 @@ import { IconButton } from "../button/IconButton.tsx";
 import { isSubmitShortcut } from "../shortcut/submitShortcut.ts";
 import styles from "./Drawer.module.css";
 
-const IsNestedContext = createContext(false);
+const ParentPopupContext = createContext<RefObject<HTMLElement | null> | null>(null);
 
 export interface DrawerProps {
   title: string;
@@ -42,11 +42,21 @@ function stopSubmitAtDrawer(event: FormEvent) {
   event.stopPropagation();
 }
 
+interface OpeningFocusProps {
+  popupRef: RefObject<HTMLElement | null>;
+  returnTargetRef: RefObject<Element | null>;
+  initialFocus?: RefObject<HTMLElement | null>;
+}
+
 // iOS only opens the keyboard for a focus call during the tap, but Base UI focuses a frame later.
-function FocusDuringTap({ target }: { target: RefObject<HTMLElement | null> }) {
+// The element to return to has to be remembered before that.
+function OpeningFocus({ popupRef, returnTargetRef, initialFocus }: OpeningFocusProps) {
   useLayoutEffect(() => {
-    target.current?.focus({ preventScroll: true });
-  }, [target]);
+    if (!popupRef.current?.contains(document.activeElement)) {
+      returnTargetRef.current = document.activeElement;
+    }
+    initialFocus?.current?.focus({ preventScroll: true });
+  }, [popupRef, returnTargetRef, initialFocus]);
 
   return null;
 }
@@ -61,31 +71,29 @@ export function Drawer({
   finalFocus,
   children,
 }: DrawerProps) {
-  const isNested = useContext(IsNestedContext);
+  const parentPopupRef = useContext(ParentPopupContext);
   const popupRef = useRef<HTMLDivElement>(null);
   const returnTargetRef = useRef<Element | null>(null);
 
-  useLayoutEffect(() => {
-    if (open) returnTargetRef.current = document.activeElement;
-  }, [open]);
+  function focusAfterClose() {
+    const returnTarget = returnTargetRef.current;
+    if (!returnTarget || returnTarget === document.body) return true;
+    if (returnTarget.isConnected) return returnTarget as HTMLElement;
+    // Anything outside of a surrounding drawer can't be reached while that is open.
+    return parentPopupRef?.current ?? document.querySelector<HTMLElement>("main");
+  }
 
   return (
     <BaseDrawer.Root open={open} onOpenChange={onOpenChange}>
       {trigger && <BaseDrawer.Trigger render={trigger} />}
       <BaseDrawer.VirtualKeyboardProvider>
         <BaseDrawer.Portal>
-          {!isNested && <BaseDrawer.Backdrop className={styles.backdrop} />}
+          {!parentPopupRef && <BaseDrawer.Backdrop className={styles.backdrop} />}
           <BaseDrawer.Viewport className={styles.viewport}>
             <BaseDrawer.Popup
               ref={popupRef}
               initialFocus={initialFocus ?? popupRef}
-              finalFocus={
-                finalFocus ??
-                (() =>
-                  returnTargetRef.current?.isConnected === false
-                    ? document.querySelector<HTMLElement>("main")
-                    : true)
-              }
+              finalFocus={finalFocus ?? focusAfterClose}
               className={styles.popup}
               onKeyDown={submitOnShortcut}
               onSubmit={stopSubmitAtDrawer}
@@ -102,9 +110,13 @@ export function Drawer({
                 />
               </div>
               <BaseDrawer.Content className={styles.content}>
-                <IsNestedContext value>{children}</IsNestedContext>
+                <ParentPopupContext value={popupRef}>{children}</ParentPopupContext>
               </BaseDrawer.Content>
-              {initialFocus && <FocusDuringTap target={initialFocus} />}
+              <OpeningFocus
+                popupRef={popupRef}
+                returnTargetRef={returnTargetRef}
+                initialFocus={initialFocus}
+              />
             </BaseDrawer.Popup>
           </BaseDrawer.Viewport>
         </BaseDrawer.Portal>

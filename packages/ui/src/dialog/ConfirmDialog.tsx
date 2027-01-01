@@ -36,6 +36,8 @@ export function ConfirmDialog({
   function confirmOnShortcut(event: KeyboardEvent) {
     if (!isSubmitShortcut(event)) return;
 
+    // React bubbles events through portals, so a surrounding drawer would submit its form as well.
+    event.stopPropagation();
     event.preventDefault();
     if (!pending) onConfirm();
   }

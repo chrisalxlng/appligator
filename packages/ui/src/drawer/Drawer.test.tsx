@@ -1,6 +1,6 @@
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { useRef, type ReactNode } from "react";
+import { useRef, useState, type ReactNode } from "react";
 import { expect, test, vi } from "vite-plus/test";
 import { Button } from "../button/Button.tsx";
 import { TextInput } from "../field/TextInput.tsx";
@@ -83,6 +83,55 @@ test("focuses the given element during the opening tap, so iOS opens the keyboar
   fireEvent.click(screen.getByRole("button", { name: "Add" }));
 
   expect(screen.getByRole("textbox", { name: "Location" })).toHaveFocus();
+});
+
+function DrawerWithList({ removesTrigger = false }: { removesTrigger?: boolean }) {
+  const inputRef = useRef<HTMLInputElement>(null);
+  const [isOpen, setIsOpen] = useState(false);
+  const [hasTrigger, setHasTrigger] = useState(true);
+
+  return (
+    <Drawer title="Edit job" closeLabel="Close" open>
+      <TextInput aria-label="Link" />
+      {hasTrigger && <Button onClick={() => setIsOpen(true)}>Add location</Button>}
+      <Drawer
+        title="Location"
+        closeLabel="Close location"
+        open={isOpen}
+        onOpenChange={(open) => {
+          setIsOpen(open);
+          if (removesTrigger) setHasTrigger(false);
+        }}
+        initialFocus={inputRef}
+      >
+        <TextInput ref={inputRef} aria-label="City" />
+      </Drawer>
+    </Drawer>
+  );
+}
+
+async function openAndCloseLocation() {
+  await waitFor(() => expect(screen.getByRole("dialog", { name: "Edit job" })).toHaveFocus());
+  await userEvent.click(screen.getByRole("button", { name: "Add location" }));
+  await waitFor(() => expect(screen.getByRole("textbox", { name: "City" })).toHaveFocus());
+  await userEvent.click(screen.getByRole("button", { name: "Close location" }));
+}
+
+test("returns the focus to the element that opened a nested drawer", async () => {
+  render(<DrawerWithList />);
+
+  await openAndCloseLocation();
+
+  await waitFor(() => expect(screen.getByRole("button", { name: "Add location" })).toHaveFocus());
+});
+
+test("keeps the focus in the surrounding drawer when the opening element is gone", async () => {
+  render(<DrawerWithList removesTrigger />);
+
+  await openAndCloseLocation();
+
+  const drawer = screen.getByRole("dialog", { name: "Edit job" });
+  await waitFor(() => expect(within(drawer).getByRole("button", { name: "Close" })).toHaveFocus());
 });
 
 function FormDrawer({

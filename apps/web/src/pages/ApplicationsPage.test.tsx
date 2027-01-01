@@ -59,7 +59,7 @@ test("shows the details of an application", async () => {
 
   expect(within(detail).getByRole("heading", { name: "Lead Developer Frontend" })).toBeVisible();
   expect(property("Status")).toHaveTextContent("Applied");
-  expect(property("Received")).toHaveTextContent("October 30, 2026");
+  expect(property("Applied on")).toHaveTextContent("October 30, 2026");
   expect(within(property("Job") as HTMLElement).getByRole("link")).toHaveAttribute(
     "href",
     `/app/jobs/${jobFixture.id}`,

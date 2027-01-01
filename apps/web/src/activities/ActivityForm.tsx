@@ -11,6 +11,7 @@ import type { Icon } from "@tabler/icons-react";
 import type { UseMutationResult } from "@tanstack/react-query";
 import { useState, type FormEvent, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
+import { useUnsavedChanges } from "../forms/useUnsavedChanges.ts";
 import { useSaveErrorText } from "../demo/useSaveErrorText.ts";
 import { NotesField } from "../details/NotesField.tsx";
 import formStyles from "../details/form.module.css";
@@ -60,6 +61,7 @@ export function ActivityForm<Result>({
     (attachments) => updateAttachments((current) => [...current, ...attachments]),
   );
   const isUploading = addedFiles.uploads.length > 0;
+  useUnsavedChanges([values, isUploading]);
   const fields = activityTypeFields[type];
   const clearLabel = t("fields.clear");
 
@@ -101,7 +103,7 @@ export function ActivityForm<Result>({
     <DropZone label={t("attachments.dropHere")} onFiles={addedFiles.addFiles}>
       <form ref={formRef} className={formStyles.form} onSubmit={submitForm} noValidate>
         {header}
-        <Field label={t("activities.form.occurredAt")} error={errorFor("occurredAt")}>
+        <Field required label={t("activities.form.occurredAt")} error={errorFor("occurredAt")}>
           <DateInput value={values.occurredAt} onValueChange={setValue("occurredAt")} withTime />
         </Field>
         {fields.includes("appointmentAt") && (

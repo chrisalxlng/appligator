@@ -1,8 +1,9 @@
 import { activityTermsSchema, type Application, type Job } from "@appligator/shared";
-import { Drawer, Fieldset, Spinner, useSuccessToast } from "@appligator/ui";
+import { Fieldset, Spinner, useSuccessToast } from "@appligator/ui";
 import { IconSend } from "@tabler/icons-react";
 import type { RefObject } from "react";
 import { useTranslation } from "react-i18next";
+import { FormDrawer } from "../forms/FormDrawer.tsx";
 import { ActivityForm } from "../activities/ActivityForm.tsx";
 import { useJob } from "../jobs/jobQueries.ts";
 import { LoadError } from "../loading/LoadError.tsx";
@@ -27,9 +28,8 @@ export function ApplyDrawer({
   const { t } = useTranslation();
 
   return (
-    <Drawer
+    <FormDrawer
       title={t("applications.applyForm.title")}
-      closeLabel={t("common.close")}
       open={open}
       onOpenChange={onOpenChange}
       finalFocus={finalFocus}
@@ -44,7 +44,7 @@ export function ApplyDrawer({
           }}
         />
       )}
-    </Drawer>
+    </FormDrawer>
   );
 }
 

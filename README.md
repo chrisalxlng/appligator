@@ -19,6 +19,8 @@ The app requires a login via Keycloak. Locally, the Keycloak of the [cl-dev](htt
 
 The web app calls the API directly at `VITE_API_URL` (http://localhost:3001 in development, https://api.appligator.christopherlang.dev in production). The API therefore allows cross-origin requests from the web app's origin, which it requires as `WEB_APP_ORIGIN` (http://localhost:5173 in `apps/api/.env.development`).
 
+`VITE_APP_URL` is the web app's own URL (http://localhost:5173 in development, https://appligator.christopherlang.dev in production). Link previews need it, as they only accept absolute URLs.
+
 The web app stores file attachments in [stash](https://github.com/chrisalxlng/stash) at `VITE_STASH_URL` (http://localhost:3000 in development, run by cl-dev), under the client ID `appligator`. Stash only accepts tokens with its audience, which the `appligator-app` client adds with an audience mapper, and requires the web app's origin in its `ALLOWED_ORIGINS`. The API only stores the IDs, names and types of the files.
 
 The API stores its data in PostgreSQL. Locally, the `appligator-db` database of the cl-dev setup must run at `localhost:5433`. The API requires `DATABASE_URL`; `vp run dev` and the database tasks load it from `apps/api/.env.development`, and a `DATABASE_URL` set in the environment takes precedence. Tests run against an in-memory PostgreSQL ([PGlite](https://pglite.dev)) and need no database.

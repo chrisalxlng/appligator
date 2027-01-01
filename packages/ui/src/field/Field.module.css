@@ -13,6 +13,11 @@
   color: var(--text-secondary);
   font: var(--font-label-m);
   letter-spacing: var(--tracking-label-m);
+
+  /* Assistive technologies get this from aria-required instead. */
+  &[data-required]::after {
+    content: " *" / "";
+  }
 }
 
 .error {
