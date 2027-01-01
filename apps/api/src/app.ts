@@ -10,6 +10,7 @@ import { serveApiDocs } from "./apiDocs.ts";
 import { createLanguageModelLoader } from "./ai/storedLanguageModel.ts";
 import { requireAuthentication, type AuthOptions } from "./auth.ts";
 import type { Database } from "./db/database.ts";
+import { protectDemo } from "./demo/protectDemo.ts";
 import { createMailSync, type MailSync } from "./mail/mailSync.ts";
 import { activityRoutes } from "./routes/activities.ts";
 import { aiRoutes, type AiOptions } from "./routes/ai.ts";
@@ -55,6 +56,7 @@ export function buildApp({ auth, db, ai, mail, webAppOrigin, apiDocs = false }: 
 
   app.register(fastifyCors, { origin: webAppOrigin, methods: ["GET", "POST", "PUT", "DELETE"] });
   requireAuthentication(app, auth);
+  protectDemo(app);
   app.register(fastifyRateLimit, {
     global: false,
     keyGenerator: (request) => request.userId || request.ip,

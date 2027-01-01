@@ -39,11 +39,13 @@ export {
   type ApplicationInput,
 } from "./application.ts";
 export { emailAddressesOf, escapeHtml, hostname, textToHtml, toIsoDateTime } from "./text.ts";
+export { demoLimits, type DemoErrorCode, type DemoResource } from "./demo.ts";
 export { detectLanguage } from "./language.ts";
 export { healthResponseSchema, type HealthResponse } from "./health.ts";
 export {
   currencies,
   employmentTypes,
+  jobDetailsSchema,
   jobInputSchema,
   jobLimits,
   jobListPageSchema,

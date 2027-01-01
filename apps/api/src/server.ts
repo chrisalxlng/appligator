@@ -8,6 +8,7 @@ import { createModelCatalog } from "./ai/modelCatalog.ts";
 import { buildApp } from "./app.ts";
 import { createSecretCipher } from "./crypto/secretCipher.ts";
 import * as schema from "./db/schema.ts";
+import { startDemoCleanup } from "./demo/demoSessions.ts";
 import { requireEnv } from "./env.ts";
 import { createMailAccessVerifier, createMailboxOpener } from "./mail/mailAccess.ts";
 import { createMailReader } from "./mail/mailReader.ts";
@@ -65,6 +66,7 @@ try {
   await migrate(db, { migrationsFolder: fileURLToPath(new URL("../drizzle", import.meta.url)) });
   const stopMailSync = startMailSync(app.mailSync, app.log);
   app.addHook("onClose", stopMailSync);
+  app.addHook("onClose", startDemoCleanup(db, app.log));
   await app.listen({ port, host });
 } catch (error) {
   app.log.error(error);
