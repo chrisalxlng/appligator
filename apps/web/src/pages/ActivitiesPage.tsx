@@ -1,4 +1,5 @@
 import type { Phase } from "@appligator/shared";
+import { EmptyState } from "@appligator/ui";
 import { getRouteApi } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
 import { ActivitiesLoader } from "../activities/ActivitiesLoader.tsx";
@@ -8,6 +9,7 @@ import {
   usePhaseActivityCounts,
   type ActivityKind,
 } from "../activities/phaseActivityQueries.ts";
+import emptyIllustration from "../assets/jobs-empty.svg";
 import { EndTrigger } from "../collection/EndTrigger.tsx";
 import { nextPageLoader, NextPageStatus } from "../collection/NextPageStatus.tsx";
 import { OptionFilter } from "../collection/OptionFilter.tsx";
@@ -68,21 +70,31 @@ function PagedActivities({ phaseId, kind }: { phaseId: string; kind: ActivityKin
 
   return (
     <ActivitiesLoader query={activities} headingLevel={2}>
-      {(loaded) => (
-        <>
-          <div className={styles.list}>
-            <List activities={loaded} />
-            {loadMore && <EndTrigger onReached={loadMore} />}
+      {(loaded) =>
+        loaded.length === 0 ? (
+          <div className={styles.empty}>
+            <EmptyState
+              illustration={<img src={emptyIllustration} alt="" width={210} height={281} />}
+              title={t(`activities.overview.empty.${kind}.title`)}
+              description={t(`activities.overview.empty.${kind}.description`)}
+            />
           </div>
-          <NextPageStatus
-            query={activities}
-            texts={{
-              loadingMore: t("activities.loadingMore"),
-              loadMoreError: t("activities.loadMoreError", { returnObjects: true }),
-            }}
-          />
-        </>
-      )}
+        ) : (
+          <>
+            <div className={styles.list}>
+              <List activities={loaded} />
+              {loadMore && <EndTrigger onReached={loadMore} />}
+            </div>
+            <NextPageStatus
+              query={activities}
+              texts={{
+                loadingMore: t("activities.loadingMore"),
+                loadMoreError: t("activities.loadMoreError", { returnObjects: true }),
+              }}
+            />
+          </>
+        )
+      }
     </ActivitiesLoader>
   );
 }

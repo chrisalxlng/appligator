@@ -342,6 +342,17 @@ export const en = {
         upcoming: "Upcoming",
         past: "Past",
       },
+      empty: {
+        upcoming: {
+          title: "No upcoming activities",
+          description:
+            "Here you can see appointments, deadlines and next steps of your applications.",
+        },
+        past: {
+          title: "No activities yet",
+          description: "Here you can see what has already happened with your applications.",
+        },
+      },
       steps: {
         offer: "Response: Offer",
         upcomingInterview: "Appointment: Interview",

@@ -167,6 +167,17 @@ test("shows either the upcoming or the past activities", async () => {
   expect(router.state.location.search).toEqual({ show: "past" });
 });
 
+test.each([
+  ["upcoming", "No upcoming activities"],
+  ["past", "No activities yet"],
+])("explains the page without %s activities", async (show, title) => {
+  createFakeApi([jobFixture], []);
+  renderApp(`/activities?show=${show}`);
+
+  expect(await screen.findByRole("heading", { name: title })).toBeVisible();
+  expect(screen.getByRole("group", { name: "Filter by period" })).toBeVisible();
+});
+
 test("opens the past activities from the home page", async () => {
   createApi();
   renderApp("/");
